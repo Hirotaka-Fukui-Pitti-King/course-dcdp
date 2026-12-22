@@ -1,0 +1,560 @@
+# 制約付き非線形最適化 {#sec-nf-constrained}
+
+@sec-math-constraints と @sec-math-inequality では制約を含む最適性条件を導きました。ここでは最小化の符号規約を用い、その条件を満たす点を数値的に求めます。
+
+本章では制約付き最適化の一階条件と数値解法を説明します [@judd1998, §4.7, pp. 122–127]。
+
+## 制約付き最適化問題 {#sec-nf-equality}
+
+目的関数 $f:\mathbb R^n\to\mathbb R$、等式制約 $g:\mathbb R^n\to\mathbb R^m$、不等式制約 $h:\mathbb R^n\to\mathbb R^l$ がいずれも2回連続微分可能であるとし、
+
+$$
+\begin{aligned}
+\min_x\quad &f(x)\\
+\text{subject to}\quad &g(x)=0,\\
+&h(x)\le0
+\end{aligned}
+$$ {#eq-nf-constrained-problem}
+
+を考えます。制約を満たすすべての $x$ の集合を実行可能集合といいます。$h_i(x)=0$ となる不等式制約を有効制約 (binding constraint)、$h_i(x)<0$ となる制約を非有効制約といいます。
+
+まず等式制約だけの場合を考えます。Lagrangian は
+
+$$
+\mathcal L(x,\lambda)=f(x)+\lambda'g(x)
+$$
+
+です。$G=Dg(x)$ を $m\times n$ の Jacobian とします。局所最小点 $x^*$ で正則性条件が成立するなら、Lagrange 乗数 $\lambda^*\in\mathbb R^m$ が存在し、
+
+$$
+\nabla f(x^*)+G(x^*)'\lambda^*=0,\qquad
+g(x^*)=0
+$$ {#eq-nf-equality-foc}
+
+を満たします。等式制約のもとでの微小な変化 $d$ は $G(x^*)d=0$ を満たします。従って上式から
+
+$$
+\nabla f(x^*)'d=-\lambda^{*\prime}G(x^*)d=0
+$$
+
+です。目的関数の勾配は制約の勾配の線形結合になります。
+
+例えば $f(x)=\frac12(x_1^2+x_2^2)$、$g(x)=x_1+2x_2-b$ とします。一階条件は $x_1+\lambda=0$、$x_2+2\lambda=0$ なので $-5\lambda=b$ となり、
+
+$$
+x^*=(b/5,2b/5)',\quad \lambda^*=-b/5.
+$$
+
+目的関数の最小値は $b^2/10$ です。制約の右辺に関する微分は $b/5=-\lambda^*$ です。
+
+等式制約の一階条件の導出を確認します。制約を満たす曲線 $x(t)$ が局所最小点 $x^*$ を通るとし、$x(0)=x^*$、$d=x'(0)$ とおきます。制約を $t$ で微分すると
+
+$$
+\frac{d}{dt}g(x(t))\bigg|_{t=0}=G(x^*)d=0.
+$$
+
+また局所最小点では目的関数の変化率も零なので
+
+$$
+\frac{d}{dt}f(x(t))\bigg|_{t=0}=\nabla f(x^*)'d=0.
+$$
+
+制約の勾配が一次独立なら、$Gd=0$ を満たすすべての方向に直交するベクトルは $G$ の行ベクトルの線形結合です。従って $\nabla f=-G'\lambda$ と表せます。乗数 $\lambda$ は制約面の法線方向に必要な補正の係数です。
+
+## Kuhn–Tucker 条件 {#sec-nf-kt}
+
+不等式制約を含む場合は
+
+$$
+\mathcal L(x,\lambda,\mu)=f(x)+\lambda'g(x)+\mu'h(x)
+$$
+
+とします。@judd1998 [eqs. (4.7.1)–(4.7.3)] の Kuhn–Tucker 条件を最小化問題の符号に合わせて書くと、
+
+$$
+\begin{aligned}
+\nabla f(x)+Dg(x)'\lambda+Dh(x)'\mu&=0,\\
+\mu_i h_i(x)&=0,\quad i=1,\ldots,l,\\
+g(x)&=0,\\
+h(x)&\le0,\\
+\mu&\ge0
+\end{aligned}
+$$ {#eq-nf-kt}
+
+です。ここでは、局所最小点において constraint qualification が成立することを仮定します。相補性条件 (complementary slackness) により $h_i(x)<0$ なら $\mu_i=0$ です。
+
+Kuhn–Tucker条件は、目的関数の勾配と制約の勾配が釣り合う条件、解が実行可能である条件、乗数の符号、相補性に分かれます。例えば $\min_x (x-2)^2/2$ に $x\le1$ を課すと、制約を無視した最小点2は実行不可能です。$h(x)=x-1$ と書けば一階条件は $x-2+\mu=0$、相補性は $\mu(x-1)=0$ です。制約が有効なら $x=1$ なので $\mu=1$、有効でないと仮定すれば $\mu=0$ から $x=2$ となって制約に違反します。従って解は1です。乗数が正であることは制約を緩めれば目的関数の値を下げられることに対応します。
+
+### Kuhn–Tucker 条件を用いた求解
+
+不等式制約の添字集合を $\mathcal I=\{1,\ldots,l\}$、有効と仮定する制約の集合を $\mathcal P\subseteq\mathcal I$ とします。次の非線形方程式を解きます。
+
+$$
+\begin{aligned}
+g(x)&=0,\\
+h_i(x)&=0,\quad i\in\mathcal P,\\
+\mu_i&=0,\quad i\in\mathcal I\setminus\mathcal P,\\
+\nabla f(x)+Dg(x)'\lambda+Dh(x)'\mu&=0.
+\end{aligned}
+$$
+
+各 $\mathcal P$ に対し方程式を解き、残りの不等式制約と乗数の符号を確認します。実行可能な候補の目的関数値を比較します。非線形方程式の求解法は @sec-nf-newton を参照してください。
+
+## 二次ペナルティ法 {#sec-nf-penalty}
+
+ペナルティ法では制約に違反した場合に目的関数に費用を加えます [@judd1998, eqs. (4.7.5)–(4.7.7), pp. 123–124]。
+
+$$
+\min_x f(x),\qquad g(x)=a,\quad h(x)\le b
+$$
+
+に対し、$P>0$ をペナルティパラメータとして
+
+$$
+F(x;P,a,b)=f(x)+\frac P2
+\left\{\sum_i[g_i(x)-a_i]^2+
+\sum_j[\max(0,h_j(x)-b_j)]^2\right\}
+$$ {#eq-nf-penalty}
+
+を最小化します。等式制約からの乖離および不等式制約の違反を二乗で評価します。
+
+各項を $x$ で微分すると
+
+$$
+\nabla_x F
+=\nabla f+Dg'P(g-a)+Dh'P(h-b)_+,
+$$
+
+ここで $(h-b)_+$ は要素ごとの正の部分です。一階条件を @eq-nf-kt と比較すると、乗数に対応する値は $P(g-a)$ と $P(h-b)_+$ です。
+
+$P$ を小さい値から増加させ、
+
+$$
+x^{k+1}\in\arg\min_x F(x;P_{k+1},a,b)
+$$
+
+と反復します。$x^k$ を次の最小化問題の初期値として用います。大きい $P$ は目的関数の曲率を大きく変化させるため、条件数と数値計算の関係は @sec-nf-conditioning を参照してください。
+
+::: {#thm-nf-penalty}
+コンパクト集合 $C$ 上で制約付き問題の解 $x^*$ が一意であり、$x^*$ における有効制約の Jacobian がフルランクであるとします。$P_k\to\infty$ のとき、ペナルティ問題の解で漸近的に $C$ に属し $x^*$ に収束する列が存在します。また対応する影の価格は制約付き問題の影の価格に収束します [@judd1998, Theorem 4.7.1, p. 124]。
+:::
+
+乗数が非零の有効制約では、制約違反は漸近的に $1/P$ に比例します。
+
+### ペナルティ法の収束と条件数
+
+等式制約 $g(x)=0$ の場合を考え、コンパクトな探索集合 $C$ 上で目的関数と制約が連続、制約付き最小点 $x^*$ が一意とします。$x_P$ を $C$ 上のペナルティ目的 $f(x)+P\|g(x)\|^2/2$ の大域最小点とします。$x^*$ は実行可能なので
+
+$$
+f(x_P)+\frac P2\|g(x_P)\|^2\le f(x^*).
+$$
+
+$C$ 上の $f$ の下限を $f_{\min}$ とすると
+
+$$
+\|g(x_P)\|^2\le\frac{2(f(x^*)-f_{\min})}{P}.
+$$
+
+従って $P\to\infty$ で制約違反は零へ収束します。コンパクト性により任意の部分列は収束部分列を持ち、その極限は連続性により実行可能です。さらに $f(x_P)\le f(x^*)$ なので集積点は制約付き最小点であり、一意性から $x_P\to x^*$ です。これはコンパクト集合上の大域最小点についての簡単な証明で、任意の局所最小点の列に同じ保証があるという意味ではありません。
+
+例えば $\min (x_1^2+x_2^2)/2$、$x_1+x_2=1$ では
+
+$$
+F_P(x)=\frac12(x_1^2+x_2^2)+\frac P2(x_1+x_2-1)^2.
+$$
+
+二つの一階条件を引くと $x_1=x_2=t$、一方に代入して $t+P(2t-1)=0$ なので $t=P/(1+2P)$ です。制約違反は $2t-1=-1/(1+2P)$、乗数の近似 $P(2t-1)\to-1/2$ です。一方Hessianは $I_2+P\mathbf1\mathbf1'$ で、$\mathbf1$ 方向の固有値は $1+2P$、直交方向は1です。2ノルムの条件数は $1+2P$ となります。制約を正確に満たすために $P$ を大きくすると、一方の方向だけ曲率が増加して数値求解が難しくなることが明示的に分かります。
+
+### 数値例
+
+次の制約付き最適化問題を考えます [@judd1998, eq. (4.7.8), p. 125]。
+
+$$
+\max_{y,z\ge0}\sqrt{yz},
+\qquad y+2z\le5.
+$$
+
+予算制約の乗数を $\mu$ とすると、内点で $\sqrt{z/y}/2=\mu$、$\sqrt{y/z}/2=2\mu$ です。従って $y=2z$、$\mu=1/\sqrt8$、$(y^*,z^*)=(5/2,5/4)$ です。
+
+ペナルティ問題は $\sqrt{yz}-P\max(0,y+2z-5)^2/2$ の最大化です。支出 $w=y+2z$ を固定すると $y=w/2,z=w/4$ が効用を最大化するので、目的関数は $w/\sqrt8-P\max(0,w-5)^2/2$ となります。最適支出は
+
+$$
+w_P=5+\frac1{P\sqrt8}
+$$
+
+です。従って制約違反 $w_P-5$ は $1/P$ に比例し、$P(w_P-5)=1/\sqrt8$ となります。
+
+```{r}
+#| label: setup-nf-constrained
+#| cache: false
+library(ggplot2)
+library(tinytable)
+source("R/visualization.R")
+source("R/constrained_optimization.R")
+theme_set(theme_dcdp())
+knitr::opts_chunk$set(cache.extra=tools::md5sum(c(
+  "R/visualization.R","R/constrained_optimization.R")))
+pen <- budget_penalty()
+```
+
+```{r}
+#| label: tbl-nf-penalty
+#| tbl-cap: "ペナルティパラメータと最適解"
+dcdp_table(pen)
+```
+
+```{r}
+#| label: fig-nf-penalty
+#| fig-cap: "ペナルティパラメータと制約違反"
+#| fig-width: 7
+#| fig-height: 4.2
+ggplot(pen,aes(P,violation))+
+  geom_line(color=okabe_ito[5],linewidth=.8)+
+  geom_point(color=okabe_ito[5])+
+  scale_x_log10(labels=dcdp_number)+scale_y_log10(labels=dcdp_number)+
+  labs(x="Penalty parameter",y="Budget constraint violation")
+```
+
+```{r}
+#| label: export-nf-penalty
+#| cache: false
+pen_all <- budget_penalty(10^seq(-1,2,by=.1))
+budget <- data.frame(y=c(0,5),z=c(2.5,0))
+ojs_define(nfPenalty=pen_all,nfBudget=budget)
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: ペナルティパラメータと最適消費
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+viewof nfPenaltyLog = Inputs.range([-1,2],{step:0.1,value:-1,label:"log10(P)"})
+nfPenaltyRows = transpose(nfPenalty)
+nfPenaltyPoint = nfPenaltyRows[Math.round((nfPenaltyLog+1)*10)]
+"P = "+dcdpNumber(nfPenaltyPoint.P)+"; budget violation = "+dcdpNumber(nfPenaltyPoint.violation)
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,650),height:330,
+  x:{label:"Consumption y",domain:[0,5.5]},
+  y:{label:"Consumption z",domain:[0,3]},
+  marks:[
+    Plot.line(transpose(nfBudget),{x:"y",y:"z",stroke:"#0072B2"}),
+    Plot.dot([{y:2.5,z:1.25}],{x:"y",y:"z",fill:"#0072B2",r:5}),
+    Plot.line(nfPenaltyRows,{x:"y",y:"z",stroke:"#D55E00",strokeDasharray:"5,3"}),
+    Plot.dot([nfPenaltyPoint],{x:"y",y:"z",stroke:"#D55E00",r:7,strokeWidth:2})
+  ]
+})
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,650),height:300,
+  x:{type:"log",label:"Penalty parameter",logValues:nfPenaltyRows.map(d=>d.P)},
+  y:{type:"log",label:"Budget constraint violation",logValues:nfPenaltyRows.map(d=>d.violation)},
+  marks:[
+    Plot.line(nfPenaltyRows,{x:"P",y:"violation",stroke:"#0072B2"}),
+    Plot.dot([nfPenaltyPoint],{x:"P",y:"violation",fill:"#D55E00",r:6})
+  ]
+})
+```
+
+:::
+
+
+青色の点は制約付き最適解、朱色の点はペナルティ問題の最適解です。小さいペナルティから出発し、係数を増やすと予算制約に近づきます。対数尺度では制約違反が $1/P$ に比例する関係を確認できます。
+
+ペナルティ問題の最適支出を導きます。$w>5$ における目的関数の微分は
+
+$$
+\frac{d}{dw}\left[\frac{w}{\sqrt8}-\frac P2(w-5)^2\right]
+=\frac1{\sqrt8}-P(w-5).
+$$
+
+第一項は支出を1単位増加させたときの効用増加、第二項は限界ペナルティです。微分を零とおけば $P(w-5)=1/\sqrt8$、従って $w=5+1/(P\sqrt8)$ です。二階微分は $-P<0$ なので最大点です。$P$ を10倍にすると制約違反は $1/10$ となり、乗数に対応する $P(w-5)$ は一定です。
+
+## 二次計画問題 {#sec-nf-qp}
+
+対称正定値行列 $B$、ベクトル $c$、線形等式制約 $Ad=b$ に対する二次計画問題
+
+$$
+\min_d c'd+\tfrac12 d'Bd,\qquad Ad=b
+$$
+
+を考えます。Lagrangian を $c'd+d'Bd/2+\lambda'(Ad-b)$ とすれば一階条件は $c+Bd+A'\lambda=0$ と $Ad=b$ です。従って
+
+$$
+\begin{bmatrix}B&A'\\ A&0\end{bmatrix}
+\begin{bmatrix}d\\\lambda\end{bmatrix}
+=\begin{bmatrix}-c\\b\end{bmatrix}
+$$ {#eq-nf-qp-system}
+
+となります。$A$ が行フルランクならこの連立方程式を解くことで最適解と乗数を得ます。線形方程式の解法は @sec-nf-linear を参照してください。
+
+第1式より $d=-B^{-1}(c+A'\lambda)$ なので、第2式に代入すると
+
+$$
+AB^{-1}A'\lambda=-b-AB^{-1}c
+$$
+
+です。乗数を求めてから $d$ を求めることもできます。
+
+二次計画の連立方程式をブロックごとに読むと、第1行は $Bd+A'\lambda=-c$、第2行は $Ad=b$ です。$d$ が $n$ 次元、制約が $m$ 本なら $B$ は $n\times n$、$A$ は $m\times n$、$\lambda$ は $m$ 次元です。全体は $n+m$ 本の連立方程式になります。第一式を $d=-B^{-1}(c+A'\lambda)$ と変形して第二式に代入すると $-AB^{-1}c-AB^{-1}A'\lambda=b$ です。乗数に関する式を先に解けば、残る移動量は第一式から復元できます。
+
+### 二次計画の解の存在と一意性
+
+$B$ が対称正定値、$A$ が行フルランクなら、$AB^{-1}A'$ は正定値です。任意の非零 $z$ について $A'z\ne0$ であり、
+
+$$
+z'AB^{-1}A'z=(A'z)'B^{-1}(A'z)>0
+$$
+
+だからです。従って乗数の方程式は一意に解けます。また、候補 $d^*$ と別の実行可能点 $d^*+s$ の差 $s$ は $As=0$ を満たします。一階条件 $c+Bd^*=-A'\lambda^*$ を用いれば
+
+$$
+q(d^*+s)-q(d^*)=(c+Bd^*)'s+\tfrac12s'Bs
+=-\lambda^{*\prime}As+\tfrac12s'Bs=\tfrac12s'Bs.
+$$
+
+$s\ne0$ の場合この差は正なので $d^*$ は一意な大域最小点です。ブロック連立方程式の解を得ることと、その解が最小点であることを区別して確認しました。一般のSQPでは $B_k$ が正定値でない場合もあり、その場合はこの保証をそのまま使えません。
+
+## 逐次二次計画法 (Sequential Quadratic Programming) {#sec-nf-sqp}
+
+sequential quadratic method では、非線形制約付き最適化を二次計画問題の列として解きます [@judd1998, pp. 125–126, eq. (4.7.9)]。
+
+現在の反復点を $x^k$、乗数を $(\lambda^k,\mu^k)$ とします。$B_k$ は Lagrangian の Hessian
+
+$$
+\nabla_{xx}^2\mathcal L=
+\nabla^2f+\sum_i\lambda_i\nabla^2g_i+
+\sum_j\mu_j\nabla^2h_j
+$$
+
+またはその近似です。制約を一次近似し、探索方向 $d$ に関する二次計画問題を構成します。
+
+$$
+\begin{aligned}
+\min_d\quad &\nabla f(x^k)'d+\tfrac12 d'B_kd\\
+\text{subject to}\quad
+&g(x^k)+Dg(x^k)d=0,\\
+&h(x^k)+Dh(x^k)d\le0.
+\end{aligned}
+$$ {#eq-nf-sqp-subproblem}
+
+線形化された等式制約だけなら @eq-nf-qp-system により方向と乗数を計算できます。これは等式制約付き一階条件に Newton 法を適用することにも対応します。実際、
+
+$$
+\begin{bmatrix}
+B_k&Dg(x^k)'\\
+Dg(x^k)&0
+\end{bmatrix}
+\begin{bmatrix}d\\\Delta\lambda\end{bmatrix}
+=-\begin{bmatrix}
+\nabla f(x^k)+Dg(x^k)'\lambda^k\\
+g(x^k)
+\end{bmatrix}
+$$
+
+とおき、$\lambda^{k+1}=\lambda^k+\Delta\lambda$ を代入すれば二次計画問題の一階条件を得ます。
+
+1. 初期点 $x^0$ と乗数を設定します。
+2. 目的関数の勾配、制約、Jacobian、Lagrangian の Hessian またはその近似を計算します。
+3. 二次計画問題を解き探索方向と乗数を求めます。
+4. $x^{k+1}=x^k+\alpha_k d^k$ と更新し、乗数を更新します。
+5. 最適性条件を満たすまで反復します。
+
+この方法は準 Newton 更新や line search と組み合わせることもできます [@judd1998, pp. 125–126]。BFGS と line search の基本は @sec-nf-optimization を参照してください。
+
+逐次二次計画では現在点 $x_k$ と移動量 $d$ を区別します。次の点は $x_k+d$ です。等式制約のTaylor近似を零にする条件は
+
+$$
+g(x_k)+G(x_k)d=0
+\quad\Longleftrightarrow\quad
+G(x_k)d=-g(x_k).
+$$
+
+右辺は現在の制約違反を打ち消すために必要な変化です。現在点が実行可能なら右辺は零となり、移動方向は制約面に接します。二次近似した目的関数をこの線形制約の下で最小化すると、移動量と乗数が同時に求まります。移動後にJacobianと曲率を再評価することで、制約面と目的関数の近似も更新されます。
+
+### Augmented Lagrangian
+
+Lagrangian に制約違反のペナルティを加える方法です。等式制約の場合は
+
+$$
+\mathcal L_P(x,\lambda)=
+f(x)+\lambda'g(x)+\frac P2 g(x)'g(x)
+$$
+
+となります。ペナルティ項は line search に利用する方法と二次近似に含める方法があります [@judd1998, pp. 125–126]。
+
+### 数値例：円周上の最適点
+
+$a=(2,1)'$ に対して
+
+$$
+\min_x\ \tfrac12\|x-a\|^2,\qquad g(x)=x'x-1=0
+$$
+
+を解きます。Lagrangian の勾配は $x-a+2\lambda x$、Hessian は $(1+2\lambda)I$ です。従って $x^*=a/\|a\|$、$\lambda^*=(\|a\|-1)/2$ となります。
+
+初期点 $(2.5,-1.5)'$、初期乗数 $0.5$ から、正確な Hessian と $\alpha_k=1$ を用いて反復します。
+
+```{r}
+#| label: tbl-nf-sqp
+#| tbl-cap: "逐次二次計画法の反復"
+hist <- circle_sqp(x=c(2.5,-1.5))
+dcdp_table(hist[,c("k","x","y","lambda","h")])
+```
+
+```{r}
+#| label: fig-nf-sqp
+#| fig-cap: "円周上の最適点への反復経路"
+#| fig-width: 6.3
+#| fig-height: 5
+ang <- seq(0,2*pi,length.out=361)
+circle <- data.frame(x=cos(ang),y=sin(ang))
+tangents <- sqp_plot_data(hist)
+ggplot()+
+  geom_path(data=circle,aes(x,y),color=okabe_ito[5],linewidth=.8)+
+  geom_path(data=hist,aes(x,y),color=okabe_ito[6],linewidth=.8)+
+  geom_point(data=hist,aes(x,y),color=okabe_ito[6])+
+  geom_point(aes(x=2,y=1),shape=4,size=3)+
+  coord_equal()+labs(x=expression(x[1]),y=expression(x[2])) +
+  scale_x_continuous(labels=dcdp_number) +
+  scale_y_continuous(labels=dcdp_number)
+```
+
+```{r}
+#| label: export-nf-sqp
+#| cache: false
+sqp <- circle_sqp_interactive()
+ojs_define(nfSQPHistory=sqp$history,nfSQPTangent=sqp$tangent,nfSQPCircle=circle)
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 制約の一次近似と探索方向
+
+```{ojs}
+nfSQPAll = transpose(nfSQPHistory)
+viewof nfSQPStart = Inputs.select(["Near solution","Far above","Far below"],{value:"Far below",label:"Initial point"})
+nfSQPPoints = nfSQPAll.filter(d=>d.start===nfSQPStart)
+viewof nfSQPK = Inputs.range([0,nfSQPPoints.length-1],{step:1,value:0,label:"Iteration"})
+nfSQPCurrent = nfSQPPoints[nfSQPK]
+"Iteration "+nfSQPK+" / "+(nfSQPPoints.length-1)+"; x₁ = "+dcdpNumber(nfSQPCurrent.x)+"; x₂ = "+dcdpNumber(nfSQPCurrent.y)+"; constraint = "+dcdpNumber(nfSQPCurrent.h)+"; stationarity error = "+dcdpNumber(nfSQPCurrent.stationarity)
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,650),height:440,
+  x:{label:"x₁",domain:[-1.6,2.8]},
+  y:{label:"x₂",domain:[-1.8,2.2]},
+  marks:[
+    Plot.line(transpose(nfSQPCircle),{x:"x",y:"y",stroke:"#0072B2"}),
+    Plot.line(transpose(nfSQPTangent).filter(d=>d.start===nfSQPStart&&d.k===nfSQPK),{x:"x",y:"y",stroke:"#009E73",strokeDasharray:"5,3",clip:true}),
+    Plot.dot([{x:2,y:1}],{x:"x",y:"y",stroke:"#000000",symbol:"cross",r:5}),
+    Plot.dot([{x:2/Math.sqrt(5),y:1/Math.sqrt(5)}],{x:"x",y:"y",stroke:"#0072B2",r:5}),
+    Plot.line(nfSQPPoints.slice(0,nfSQPK+1),{x:"x",y:"y",stroke:"#D55E00",strokeDasharray:"3,3"}),
+    Plot.dot(nfSQPPoints.slice(0,nfSQPK+1),{x:"x",y:"y",fill:"#D55E00",r:3}),
+    Plot.line([{x:nfSQPCurrent.x,y:nfSQPCurrent.y},{x:nfSQPCurrent.x+nfSQPCurrent.dx,y:nfSQPCurrent.y+nfSQPCurrent.dy}],{x:"x",y:"y",stroke:"#D55E00",strokeWidth:3}),
+    Plot.dot([nfSQPCurrent],{x:"x",y:"y",fill:"#D55E00",r:6})
+  ]
+})
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,650),height:300,
+  x:{label:"Iteration",domain:[0,nfSQPPoints.length-1],ticks:nfSQPPoints.length},
+  y:{type:"log",label:"Maximum optimality residual",logValues:[1e-12,...nfSQPPoints.map(d=>d.error)]},
+  marks:[
+    Plot.ruleY([1e-12],{stroke:"#777777",strokeDasharray:"4,4"}),
+    Plot.line(nfSQPPoints.filter(d=>d.error>0),{x:"k",y:"error",stroke:"#0072B2"}),
+    Plot.dot(nfSQPPoints.filter(d=>d.error>0),{x:"k",y:"error",fill:"#0072B2",r:3}),
+    Plot.dot([nfSQPCurrent].filter(d=>d.error>0),{x:"k",y:"error",fill:"#D55E00",r:6})
+  ]
+})
+```
+
+:::
+
+
+緑色の破線は制約の一次近似、朱色の実線は探索方向、朱色の点線はそれまでの反復経路です。黒色の十字は制約を課さない最適点、青色の円印は制約付き最適点を示します。初期点を選択して収束過程を比較できます。下図は制約違反の絶対値と一階条件残差の最大値を対数尺度で示し、灰色の破線は停止許容誤差です。残差が厳密にゼロの場合は数値表示で確認できます。
+
+## Reduced Gradient と Active Set {#sec-nf-reduced}
+
+reduced gradient method では、変数を独立変数 $x_I$ と従属変数 $x_D$ に分けます [@judd1998, pp. 126–127]。等式制約および有効な不等式制約を $G(x_I,x_D)=0$ とまとめ、その線形近似
+
+$$
+G_I dx_I+G_D dx_D=0
+$$
+
+から $dx_D=-G_D^{-1}G_I dx_I$ とします。目的関数の変化は
+
+$$
+df=(f_I-f_DG_D^{-1}G_I)dx_I
+$$
+
+なので、独立変数について縮約された勾配を用いて探索します。
+
+Active set method は、制約の部分集合 $\mathcal P$ を選び、$g(x)=0$ と $h_i(x)\le0$ ($i\in\mathcal P$) を課した部分問題を順に解きます。拘束しなくなった制約を集合から取り除き、違反している制約を追加します。この操作によって各段階で扱う制約を更新します。

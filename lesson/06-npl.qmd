@@ -1,0 +1,1456 @@
+# K-Stage Policy Iteration and Nested Pseudo Likelihood {#sec-npl}
+
+## 二段階 PML から NPL へ
+
+### 自動車買い替えモデルで考える
+
+@sec-model の自動車買い替えモデルを考えましょう。消費者は毎期、新車価格 $w$ と保有車の走行距離 $m$ を観察して、現在の車を継続使用するか ($a=0$)、新車に買い替えるか ($a=1$) を選択します。維持費用と買い替え費用を決めるパラメータを $\theta=(\theta_c,\theta_p)'$ とすると、一期効用は $u(x,0;\theta)=-\theta_c m$、$u(x,1;\theta)=-\theta_p w$ です。個人・時点・選択肢間で独立な標準 Gumbel 効用ショックを仮定します。選択別の遷移行列 $F_0,F_1$ はデータから推定して固定します。
+
+仮に買い替え確率 $p(x)$ が分かっていれば、その確率に従って今後行動する消費者の価値 $V_\theta^p$ は、@sec-ccp-policy と @sec-pml-iteration の政策評価 (Policy Valuation) により計算できます。状態 $x$ での買い替え価値と継続使用価値の差は
+
+$$
+\begin{aligned}
+\Delta_\theta^p(x)
+&=v_\theta^p(x,1)-v_\theta^p(x,0)\\
+&=\theta_c m-\theta_p w+
+\beta\sum_{x'}[F_1(x,x')-F_0(x,x')]V_\theta^p(x')
+\end{aligned}
+$$
+
+です。この価値差を用いれば、今期だけ最適に行動し、次期以降は $p$ に従う消費者の買い替え確率を
+
+$$
+q_\theta(x;p)=\frac{\exp(\Delta_\theta^p(x))}
+{1+\exp(\Delta_\theta^p(x))}
+$$
+
+と計算できます。この操作が政策改善 (Policy Improvement) です。
+
+**二段階擬似最尤推定 (Two-Step PML)** では、まず観測データから初期 CCP $\widehat p^{(0)}$ と遷移確率を推定し、次に $\widehat p^{(0)}$ を固定して
+
+$$
+\widehat\theta^{(1)}
+=\arg\max_\theta\sum_{i,t}\left[
+a_{it}\log q_\theta(x_{it};\widehat p^{(0)})
++(1-a_{it})\log(1-q_\theta(x_{it};\widehat p^{(0)}))
+\right]
+$$
+
+を計算します（@sec-pml）。各候補 $\theta$ について、Bellman 方程式を解いて最適 CCP を求める必要はありません。将来の行動を表す確率が固定されているからです。
+
+ただし、初期 CCP は有限標本から推定された値です。例えば、ある新車価格と走行距離での観測が少なければ、その状態の初期買い替え確率は不正確かもしれません。また、推定した効用パラメータ $\widehat\theta^{(1)}$ と初期確率 $\widehat p^{(0)}$ が同じ動的最適化問題の解になっているとは限りません。
+
+ここで、**推定した構造パラメータで選択確率を更新し、その新しい確率を使ってもう一度構造パラメータを推定すればよいのではないか**、と考えます。具体的に、すべての状態で
+
+$$
+\widehat p^{(1)}(x)
+=q_{\widehat\theta^{(1)}}(x;\widehat p^{(0)})
+$$
+
+を計算します。次の段階では、将来の買い替え確率を $\widehat p^{(1)}$ として政策評価をやり直し、
+
+$$
+\begin{aligned}
+\widehat\theta^{(2)}
+&=\arg\max_\theta\sum_{i,t}\left[
+a_{it}\log q_\theta(x_{it};\widehat p^{(1)})
++(1-a_{it})\log(1-q_\theta(x_{it};\widehat p^{(1)}))
+\right],\\
+\widehat p^{(2)}(x)&=q_{\widehat\theta^{(2)}}(x;\widehat p^{(1)})
+\end{aligned}
+$$
+
+と更新します。新しい CCP は観測された買い替え頻度を再集計したものではなく、推定された動的モデルに基づいて改善された確率です。データそのものと遷移推定量は変化しません。この「パラメータを推定する」「確率を改善する」という二つの操作を繰り返すのが K-Stage Policy Iteration と Nested Pseudo Likelihood (NPL) です [@aguirregabiriamira2002, §§3–4]。
+
+### K-Stage PI と NPL の違い
+
+推定の流れを並べると、次のようになります。矢印の上の操作は、直前までに得られた量を固定して計算することを表しています。
+
+$$
+\begin{aligned}
+\widehat p^{(0)}
+&\xrightarrow{\text{擬似尤度最大化}}\widehat\theta^{(1)}
+\xrightarrow{\text{政策改善}}\widehat p^{(1)},\\
+\widehat p^{(1)}
+&\xrightarrow{\text{擬似尤度最大化}}\widehat\theta^{(2)}
+\xrightarrow{\text{政策改善}}\widehat p^{(2)},\quad\ldots
+\end{aligned}
+$$
+
+| 方法 | 擬似尤度最大化の回数 | 最後の推定値 |
+|---|---|---|
+| Two-Step PML | 1回 | $\widehat\theta^{(1)}$ |
+| 2-Stage PI | 2回 | $\widehat\theta^{(2)}$ |
+| K-Stage PI | あらかじめ決めた $K$ 回 | $\widehat\theta^{(K)}$ |
+| NPL | パラメータと確率が収束するまで | $\widehat\theta_{\mathrm{NPL}}$ |
+
+Two-Step PML の「二段階」は、データから CCP・遷移を推定する第1段階と、擬似尤度を最大化する第2段階です。一方、K-Stage PI の $K$ は、最初の CCP 推定を済ませた後に行う擬似尤度最大化と政策改善の組の回数です。したがって Two-Step PML は $K=1$ に対応します。
+
+NPL では、最終的な確率が推定したパラメータのもとでの最適 CCP と一致するまで更新します。同時に、その確率を固定した擬似尤度も最大化されていることが重要です。通常の政策反復は $\theta$ を固定した上で最適な行動を**求解**しますが、NPL は政策を改善するたびに $\theta$ を**再推定**します。以下では、まずこの手続きを一般的な有限状態・有限選択の動的離散選択モデルで定式化します。
+
+## 推定写像 {#sec-npl-map}
+
+有限状態 $\mathcal X=\{x_1,\ldots,x_M\}$、有限選択集合 $\mathcal A=\{1,\ldots,J\}$、割引因子 $\beta\in(0,1)$ の無限期間モデルを考えます。効用は $u(x,a;\theta)+\epsilon(a)$ と加法分離でき、効用ショックは個人・時点・選択肢間で独立な標準 Gumbel 分布に従い、状態遷移は @sec-pml-iteration と同じ条件付き独立性を満たすとします。遷移パラメータを $\eta$、効用パラメータを $\theta$、基準選択以外の $M(J-1)$ 個の選択確率を並べたベクトルを $p$ とします。遷移推定量 $\widehat\eta$ は以下の反復を通じて固定します。
+
+### 政策評価と政策改善
+
+第 $a$ 選択の確率列ベクトルを $p_a$、一期効用ベクトルを $u_a(\theta)$、選択別遷移行列を $F_a(\eta)$ とします。$\sum_a p_a(x)=1$ です。固定政策 $p$ のもとでの遷移行列、一期期待効用、政策価値は @sec-pml-iteration より
+
+$$
+\begin{aligned}
+F_\eta^p&=\sum_{a=1}^J\operatorname{diag}(p_a)F_a(\eta),\\
+r_\theta^p(x)&=\sum_{a=1}^Jp_a(x)
+[u(x,a;\theta)+\gamma-\log p_a(x)],\\
+\Phi_{\theta,\eta}(p)
+&=V_{\theta,\eta}^p=(I-\beta F_\eta^p)^{-1}r_\theta^p.
+\end{aligned}
+$$
+
+次に、価値関数 $V$ を継続価値として今期の選択を最適化する写像を $\Lambda_{\theta,\eta}$ とします。すると
+
+$$
+\Lambda_{\theta,\eta}(V)(a\mid x)
+=\frac{\exp(u(x,a;\theta)+\beta[F_a(\eta)V]_x)}
+{\sum_{b=1}^J\exp(u(x,b;\theta)+\beta[F_b(\eta)V]_x)}.
+$$
+
+これらを合成すると
+
+$$
+\Psi_{\theta,\eta}(p)=\Lambda_{\theta,\eta}(\Phi_{\theta,\eta}(p))
+$$
+
+です。$\Phi$ は入力 CCP に従った長期の価値を計算し、$\Lambda$ はその価値を所与とした今期の最適 CCP を計算します。入力 $p$ と出力 $\Psi_{\theta,\eta}(p)$ は共に CCP ベクトルですが、一般には一致しません。両者が一致するときに、当該パラメータでの最適政策 $p_{\theta,\eta}$ が得られます。
+
+### 擬似尤度とパラメータ推定
+
+擬似対数尤度および固定した確率に対する推定写像を
+
+$$
+\begin{aligned}
+Q_n(\theta,p;\widehat\eta)
+&=\frac1n\sum_{i=1}^n \log\Psi_{\theta,\widehat\eta}(p)(a_i\mid x_i),\\
+\widehat\theta(p)&=\arg\max_{\theta\in\Theta_\theta} Q_n(\theta,p;\widehat\eta)
+\end{aligned}
+$$
+
+と定義します。ここでの $n$ は独立な観測を用いた理論での標本サイズです。パネルの実装では全観測について対数尤度の和を最大化し、推論では独立な消費者を単位とします。最適化の目的関数を $n$ で割っても最大点は変わりません。
+
+推定と政策改善を合成すると
+
+$$
+\widehat\varphi_n(p)=\Psi_{\widehat\theta(p),\widehat\eta}(p)
+$$ {#eq-npl-map}
+
+です。標本に依存する $\widehat\theta(p)$ は、同じ選択データを用いて、入力 CCP の値を変えた場合にどの構造パラメータが擬似尤度を最大にするかを表しています。従って合成写像の計算順序は
+
+$$
+p\ \longmapsto\ \widehat\theta(p)\
+\longmapsto\ \Psi_{\widehat\theta(p),\widehat\eta}(p)
+$$
+
+であり、最後の操作でも最初の入力 $p$ を用います。$\widehat\theta(p)$ で政策反復を収束まで行った結果を渡すのではなく、政策改善を一回だけ行います。
+
+以下では擬似対数尤度の和を $\ell(\theta;p)=nQ_n(\theta,p;\widehat\eta)$ と書きます。
+
+政策反復 $\Psi_{\theta,\eta}$ は構造パラメータを固定して動的計画問題を解く写像です。一方、$\widehat\varphi_n$ は標本から構造パラメータを推定し直した上で政策を改善する写像です。
+
+## K-stage Policy Iteration {#sec-npl-k-stage}
+
+::: {#def-npl-k-stage}
+初期 CCP 推定量 $\widehat p^{(0)}$ と遷移推定量 $\widehat\eta$ を用いて、$k=1,\ldots,K$ について順に
+
+$$
+\begin{aligned}
+\widehat\theta^{(k)}
+&=\widehat\theta(\widehat p^{(k-1)}),\\
+\widehat p^{(k)}
+&=\Psi_{\widehat\theta^{(k)},\widehat\eta}(\widehat p^{(k-1)})
+\end{aligned}
+$$ {#eq-npl-update}
+
+を計算します。$\widehat\theta^{(K)}$ を K-stage PI 推定量と呼びます [@aguirregabiriamira2002, eq. (13)]。
+:::
+
+@eq-npl-map と @eq-npl-update を組み合わせると、$\widehat p^{(k)}=\widehat\varphi_n(\widehat p^{(k-1)})$ です。$\widehat\varphi_n^{\circ k}$ を同じ写像の $k$ 回の合成と書けば、
+
+$$
+\widehat p^{(K)}=\widehat\varphi_n^{\circ K}(\widehat p^{(0)}),
+\qquad
+\widehat\theta^{(K)}
+=\widehat\theta\big(\widehat\varphi_n^{\circ(K-1)}(\widehat p^{(0)})\big).
+$$
+
+ここから、$\widehat\theta^{(K)}$ を推定するときには第 $K-1$ 段階までの CCP が使われることが分かります。最終段階で更新された $\widehat p^{(K)}$ を固定してもう一度最大化すれば、それは $K+1$-Stage PI になります。$K=1$ は二段階 PML です。
+
+同じ標本でも各段階の $Q_n(\theta,\widehat p^{(k-1)};\widehat\eta)$ は入力 CCP が異なるため、異なる目的関数です。内側の最大化で擬似尤度が改善することと、段階をまたいで同一の尤度が単調に増加することとは区別します。
+
+## Nested Pseudo Likelihood {#sec-npl-fixed-point}
+
+段階数を事前に固定せず、@eq-npl-update を収束するまで繰り返します。構造パラメータと選択確率の極限をそれぞれ $\widehat\theta_{\mathrm{NPL}},\widehat p_{\mathrm{NPL}}$ とすると、連続性のもとで
+
+$$
+\begin{aligned}
+\widehat\theta_{\mathrm{NPL}}&=\arg\max_{\theta\in\Theta_\theta}
+ Q_n(\theta,\widehat p_{\mathrm{NPL}};\widehat\eta),\\
+\widehat p_{\mathrm{NPL}}&=\Psi_{\widehat\theta_{\mathrm{NPL}},\widehat\eta}
+ (\widehat p_{\mathrm{NPL}})
+\end{aligned}
+$$ {#eq-npl-fixed}
+
+です。
+
+@eq-npl-fixed の第1式は標本に対する推定条件、第2式は意思決定者の最適化条件です。後者から $p_{\widehat\theta_{\mathrm{NPL}},\widehat\eta}=\widehat p_{\mathrm{NPL}}$ となります。従って政策の固定点だけでなく、推定条件も同じパラメータと確率の組で満たしていることが NPL の特徴です。
+
+### NFXP と NPL の入れ子構造
+
+最適 CCP を $p_{\theta,\widehat\eta}$ とすると、NFXP の部分尤度最大化は
+
+$$
+\widehat\theta_{\mathrm{partial\,ML}}=
+\arg\max_\theta\sum_i\log p_{\theta,\widehat\eta}(a_i\mid x_i),
+\qquad
+p_{\theta,\widehat\eta}=\Psi_{\theta,\widehat\eta}(p_{\theta,\widehat\eta})
+$$
+
+です。候補 $\theta$ を一つ選ぶたびに、内側で最適 CCP の固定点問題を解きます。一方 NPL では、外側の反復で一つの入力 CCP を選び、内側でその確率を固定したまま擬似尤度を最大化します。その後に確率を一度改善し、次の外側反復へ進みます。このように、外側と内側の計算を入れ替えています。
+
+| | NFXP | NPL |
+|---|---|---|
+| 外側の更新 | 構造パラメータ | CCP |
+| 内側の計算 | 固定されたパラメータで最適政策を求解 | 固定された CCP で擬似尤度を最大化 |
+| 最後の条件 | 部分尤度の score が零 | 擬似 score が零かつ CCP が固定点 |
+
+### 停止条件
+
+有限の $K$ の場合は、指定された段階数で停止します。NPL の場合は、まず
+
+$$
+\|\widehat\theta^{(k)}-\widehat\theta^{(k-1)}\|_\infty
+\le\tau_\theta,\qquad
+\|\widehat p^{(k)}-\widehat p^{(k-1)}\|_\infty\le\tau_p
+$$
+
+を確認します。$\theta$ の更新幅が小さくても確率が変化し続けている場合、またはその逆の場合には終了しません。さらに候補 $(\theta,p)=(\widehat\theta^{(k)},\widehat p^{(k)})$ を用いて政策評価を改めて行い、
+
+$$
+r_p=\|\Psi_{\theta,\widehat\eta}(p)-p\|_\infty,\qquad
+r_g=\|\nabla_\theta\ell(\theta;p)\|_\infty
+$$ {#eq-npl-residual}
+
+を計算します。さらに $T_{\theta,\widehat\eta}$ を最適 Bellman 作用素とし、
+
+$$
+r_B=\|T_{\theta,\widehat\eta}(V_{\theta,\widehat\eta}^p)-V_{\theta,\widehat\eta}^p\|_\infty
+$$
+
+を計算します。$r_p$ は確率が最適政策の固定点にどれだけ近いか、$r_g$ はパラメータが新しい入力確率のもとで擬似尤度の一階条件をどれだけ満たしているか、$r_B$ は政策価値が最適 Bellman 方程式をどれだけ満たしているかを表します。固定点残差と擬似 score がともに許容誤差以下であり、政策価値の Bellman residual も十分小さいときに終了します。内側反復が失敗した場合、二周期の循環が検出された場合、最大段階数に達した場合は収束と区別します。
+
+この追加評価では $p$ として更新後の確率を使うため、直前の擬似尤度最大化で使った確率と異なります。従ってその線形方程式の求解回数も推定本体とは分けて数えます。
+
+## 尤度方程式との同値性 {#sec-npl-equivalence}
+
+::: {#prp-npl-equivalence}
+擬似尤度が連続で、コンパクトなパラメータ集合上で各確率について一意な内点最大解を持つとします。NPL が収束するなら、その極限の構造パラメータは部分尤度方程式の解です [@aguirregabiriamira2002, Proposition 3]。
+:::
+
+::: {.proof}
+$\widehat\eta$ を固定し、$p_\theta=p_{\theta,\widehat\eta}$ と略記します。最適 CCP は $p_\theta=\Psi_{\theta,\widehat\eta}(p_\theta)$ を満たします。この恒等式の両辺を $\theta$ で微分する際に、右辺の直接的な $\theta$ への依存と $p_\theta$ を介した間接的な依存を区別します。
+
+$$
+D_\theta p_\theta
+=D_\theta\Psi_{\theta,\widehat\eta}(p_\theta)
++D_p\Psi_{\theta,\widehat\eta}(p_\theta)D_\theta p_\theta.
+$$
+
+従って $(I-D_p\Psi_{\theta,\widehat\eta}(p_\theta))D_\theta p_\theta=D_\theta\Psi_{\theta,\widehat\eta}(p_\theta)$ です。最適 CCP は政策反復写像の一意な固定点であり、Zero Jacobian Property (@prp-pml-zero) により $D_p\Psi_{\theta,\widehat\eta}(p_\theta)=0$ です。従って $I-D_p\Psi=I$ は非特異で、陰関数定理を適用して
+
+$$
+\begin{aligned}
+D_\theta p_{\theta,\widehat\eta}
+&=[I-D_p\Psi_{\theta,\widehat\eta}(p_{\theta,\widehat\eta})]^{-1}
+D_\theta\Psi_{\theta,\widehat\eta}(p_{\theta,\widehat\eta})\\
+&=D_\theta\Psi_{\theta,\widehat\eta}(p_{\theta,\widehat\eta}).
+\end{aligned}
+$$
+
+これは $M(J-1)\times\dim(\theta)$ の行列の等式です。基準選択の確率についても、それが $1$ から他の確率の和を引いたものなので、同じ微分の等式が成立します。
+
+部分対数尤度を $L_n(\theta)=\sum_i\log p_{\theta,\widehat\eta}(a_i\mid x_i)$ とすると、連鎖律により
+
+$$
+\nabla_\theta L_n(\theta)=\sum_i
+\frac{\nabla_\theta p_{\theta,\widehat\eta}(a_i\mid x_i)}
+{p_{\theta,\widehat\eta}(a_i\mid x_i)}.
+$$
+
+一方、確率 $p$ を固定した擬似尤度の微分は
+
+$$
+\nabla_\theta\ell(\theta;p)
+=\sum_i
+\frac{\nabla_\theta\Psi_{\theta,\widehat\eta}(p)(a_i\mid x_i)}
+{\Psi_{\theta,\widehat\eta}(p)(a_i\mid x_i)}
+$$
+
+です。$p=p_\theta$ と置くと分母は最適 CCP に一致します。Zero Jacobian Property により分子も最適 CCP の全微分と一致します。従って
+
+$$
+\nabla_\theta L_n(\theta)
+=\left.\nabla_\theta\ell(\theta;p)\right|_{p=p_{\theta,\widehat\eta}},
+$$ {#eq-npl-score-equal}
+
+となります。右辺の微分は $p$ を固定した偏微分です。
+
+最後に、反復が収束したときにこの等式を適用します。最大値定理から、一意な擬似尤度最大点 $\widehat\theta(p)$ は $p$ の連続関数です。確率の反復が $\widehat p_{\mathrm{NPL}}$ に収束するなら、構造パラメータも $\widehat\theta(\widehat p_{\mathrm{NPL}})$ に収束します。更新式の両辺の極限を取ると @eq-npl-fixed が成立します。政策反復写像の固定点の一意性から $\widehat p_{\mathrm{NPL}}=p_{\widehat\theta_{\mathrm{NPL}},\widehat\eta}$ です。内点解での一階条件と @eq-npl-score-equal により $\nabla_\theta L_n(\widehat\theta_{\mathrm{NPL}})=0$ を得ます。
+:::
+
+この結果の要点は、任意の入力 CCP では擬似尤度と部分尤度は異なるものの、**最適 CCP を入力している点では両方の score が厳密に一致する**ことです。NPL の終了時にはその点で擬似 score が零になるため、部分尤度の一階条件も満たします。この結果は収束を条件とする尤度方程式の同値性であり、大域最大点への収束を保証するものではありません。完全尤度の場合は遷移尤度の score が両方の一階条件に同じ形で加わります [@aguirregabiriamira2002, Appendix, p. 1540]。以下では遷移推定量を固定する部分尤度推定を扱います。
+
+## 固定された K の漸近理論 {#sec-npl-asymptotic}
+
+@sec-pml-asymptotic の仮定 (a)–(g) と情報行列の非特異性を維持します。$Q(\theta,\eta,p)$ を母集団擬似尤度、$s_i$ を真値での擬似 score、$A=Q_{\theta\theta'}$、$B_\eta=Q_{\theta\eta'}$、$B_p=Q_{\theta p'}$ とします。すべての微分は真値で評価します。第1段階の遷移推定量と CCP 推定量は強一致で、score とともに $\sqrt n$ の尺度で同時漸近正規であると仮定します。ここで知りたいのは、追加の政策改善を行うと二段階 PML とは異なる漸近分布が得られるのか、ということです。
+
+標本目的関数 $Q_n(\theta,p;\widehat\eta)$ の遷移パラメータを一般の $\eta$ に置き換えたものを $\widehat Q_n(\theta,\eta,p)$ と書きます。
+
+::: {#prp-npl-asymptotic}
+任意の固定された正の整数 $K$ について、K-stage PI 推定量は強一致であり、$\sqrt n$ 一致、漸近正規かつ部分最尤推定量と一次漸近同値です [@aguirregabiriamira2002, Proposition 4]。
+:::
+
+::: {.proof}
+**一致性。** $\widehat p^{(k-1)}\to_{a.s.}p_0$ と仮定します。状態・行動の標本頻度を $\widehat H_n(a,x)$、母集団頻度を $H_0(a,x)$ とおきます。正の確率とコンパクト性から対数確率の絶対値は一様に有界です。従って
+
+$$
+\sup_{\theta,\eta,p}|\widehat Q_n(\theta,\eta,p)-Q(\theta,\eta,p)|
+\le C\sum_{a,x}|\widehat H_n(a,x)-H_0(a,x)|
+\xrightarrow{a.s.}0.
+$$
+
+母集団目的関数の一様連続性から
+
+$$
+\begin{aligned}
+&\sup_\theta|\widehat Q_n(\theta,\widehat\eta,\widehat p^{(k-1)})
+-Q(\theta,\eta_0,p_0)|\\
+&\quad\le \sup_{\theta,\eta,p}|\widehat Q_n-Q|
++\sup_\theta|Q(\theta,\widehat\eta,\widehat p^{(k-1)})
+-Q(\theta,\eta_0,p_0)|\xrightarrow{a.s.}0.
+\end{aligned}
+$$
+
+母集団の真の CCP が $p_0=\Psi_{\theta_0,\eta_0}(p_0)$ であるため、目的関数の差を状態の分布 $\pi_0(x)=\Pr(x_i=x)$ で加重すると
+
+$$
+Q(\theta_0,\eta_0,p_0)-Q(\theta,\eta_0,p_0)
+=\sum_x\pi_0(x)\sum_a p_0(a\mid x)
+\log\frac{p_0(a\mid x)}{\Psi_{\theta,\eta_0}(p_0)(a\mid x)}.
+$$
+
+右辺は状態ごとの Kullback–Leibler divergence の加重平均です。情報不等式により非負で、仮定 (f) と状態確率の正値性から等号は $\theta=\theta_0$ の場合に限られます（@sec-pml-asymptotic）。従って母集団最大点は $\theta_0$ に一意です。argmax 定理から $\widehat\theta^{(k)}\to_{a.s.}\theta_0$ です。写像の連続性により
+
+$$
+\widehat p^{(k)}
+=\Psi_{\widehat\theta^{(k)},\widehat\eta}(\widehat p^{(k-1)})
+\xrightarrow{a.s.}\Psi_{\theta_0,\eta_0}(p_0)=p_0.
+$$
+
+仮定 (g) が $k=1$ の初期条件を与えるため、帰納法により任意の固定 $K$ で一致性が成立します。
+
+**漸近分布。** $S_n=n^{-1/2}\sum_i s_i$、$E_n=\sqrt n(\widehat\eta-\eta_0)$、$Z_{k-1}=\sqrt n(\widehat p^{(k-1)}-p_0)$ とおきます。$(S_n',E_n',Z_{k-1}')'$ が同時漸近正規であると仮定します。
+
+内点の一階条件は $\widehat Q_{n,\theta}(\widehat\theta^{(k)},\widehat\eta,\widehat p^{(k-1)})=0$ です。真値 $\xi_0=(\theta_0',\eta_0',p_0')'$ から $\widehat\xi_k=(\widehat\theta^{(k)\prime},\widehat\eta',\widehat p^{(k-1)\prime})'$ までの線分上で score の微分を積分し、それぞれのパラメータブロックの平均微分行列を $\bar A_n,\bar B_{\eta,n},\bar B_{p,n}$ とすると、
+
+$$
+\begin{aligned}
+0={}&\widehat Q_{n,\theta}(\theta_0,\eta_0,p_0)\\
+&+\bar A_n(\widehat\theta^{(k)}-\theta_0)
++\bar B_{\eta,n}(\widehat\eta-\eta_0)
++\bar B_{p,n}(\widehat p^{(k-1)}-p_0).
+\end{aligned}
+$$
+
+両辺に $\sqrt n$ を掛けます。各微分の標本平均は一致性と一様収束から母集団の微分に収束するため、
+
+$$
+0=S_n+(A+o_p(1))\sqrt n(\widehat\theta^{(k)}-\theta_0)
++(B_\eta+o_p(1))E_n+(B_p+o_p(1))Z_{k-1}.
+$$
+
+ここで Zero Jacobian Property が重要になります。真値で $q_a=\Psi_{\theta_0,\eta_0}(p_0)(a\mid x)$ とすると $D_p q_a=0$ です。従って確率についての score $s_{p,i}=\nabla_p\log q_{a_i}$ も零となり、情報行列等式より $B_p=-E[s_i s_{p,i}']=0$ です（@eq-pml-score-orthogonality）。
+
+帰納法の仮定から $E_n,Z_{k-1}=O_p(1)$ です。そこで $B_p=0$ を代入し、非特異な $\bar A_n$ について方程式を解くと
+
+$$
+\sqrt n(\widehat\theta^{(k)}-\theta_0)
+=-\bar A_n^{-1}
+\left[S_n+\bar B_{\eta,n}E_n+\bar B_{p,n}Z_{k-1}\right].
+$$
+
+$\bar A_n^{-1}\xrightarrow{p}A^{-1}$、$\bar B_{\eta,n}\xrightarrow{p}B_\eta$、$\bar B_{p,n}=o_p(1)$ であるため、最後の積は $o_p(1)$ です。従って
+
+$$
+\sqrt n(\widehat\theta^{(k)}-\theta_0)
+=-A^{-1}(S_n+B_\eta E_n)+o_p(1).
+$$ {#eq-npl-expansion}
+
+これは @eq-pml-expansion と同じ一次展開です。右辺の主項は段階 $k$ に依存せず、初期 CCP の一次の推定誤差も含まれていません。部分最尤推定量についても @eq-npl-score-equal および @eq-pml-implicit から真値での score が一致し、情報行列等式から期待微分も一致するため、同じ一次展開を持ちます。両方の一次展開を引けば、共通の遷移推定量を用いた場合
+
+$$
+\sqrt n(\widehat\theta^{(k)}-\widehat\theta_{\mathrm{partial\,ML}})
+\xrightarrow{p}0
+$$
+
+です。
+
+**確率の更新と帰納法。** 次の段階で必要となる同時漸近正規性を確認します。$G_\theta=D_\theta\Psi_{\theta_0,\eta_0}(p_0)$、$G_\eta=D_\eta\Psi_{\theta_0,\eta_0}(p_0)$、$G_p=D_p\Psi_{\theta_0,\eta_0}(p_0)=0$ とおきます。更新式を展開すると
+
+$$
+Z_k=G_\theta\sqrt n(\widehat\theta^{(k)}-\theta_0)
++G_\eta E_n+G_p Z_{k-1}+o_p(1).
+$$
+
+@eq-npl-expansion を代入して
+
+$$
+\begin{bmatrix}S_n\\E_n\\Z_k\end{bmatrix}
+=
+\begin{bmatrix}
+I&0&0\\
+0&I&0\\
+-G_\theta A^{-1}&G_\eta-G_\theta A^{-1}B_\eta&0
+\end{bmatrix}
+\begin{bmatrix}S_n\\E_n\\Z_{k-1}\end{bmatrix}+o_p(1).
+$$ {#eq-npl-induction}
+
+この行列で、$Z_{k-1}$ から $Z_k$ への係数のブロックが零であることに注目してください。これは、政策改善が入力 CCP 自身の誤差に一次では反応せず、推定したパラメータと遷移推定量の誤差が更新後の CCP の一次の誤差を決めることを意味します。$Z_k$ の式は $S_n,E_n$ の同じ線形結合であり、$k\ge1$ の固定された各段階で共通です。最後のブロック行は更新後の CCP の一次展開です。最初の二ブロックは変化しません。従って同時漸近正規性が次の段階に引き継がれ、$S_n,E_n$ の共分散も変化しません。初期確率についての同時 CLT が成立するため、帰納法によりすべての固定された有限 $K$ で結論が成立します。
+:::
+
+### 漸近共分散と反復回数の意味
+
+$W_n=S_n+B_\eta E_n$ とすれば、@eq-npl-expansion の右辺の主項は $-A^{-1}W_n$ です。$(S_n',E_n')'$ の極限の共分散行列をブロック $\Omega_{SS},\Omega_{SE},\Omega_{ES},\Omega_{EE}$ に分けると、
+
+$$
+V^*=A^{-1}
+[\Omega_{SS}+\Omega_{SE}B_\eta'+B_\eta\Omega_{ES}
++B_\eta\Omega_{EE}B_\eta'](A^{-1})'.
+$$
+
+$I_{00}=-A$、$H_f=-B_\eta$ とします。遷移尤度で $\eta$ を最尤推定する場合には @sec-pml-asymptotic で導出したように、選択 score と遷移 score の共分散は零であり、$\Omega_{SS}=I_{00}$、$\Omega_{EE}=V_\eta$、$\Omega_{SE}=\Omega_{ES}'=0$ です。上式に代入すると @eq-pml-variance と同じ
+
+$$
+V^*=I_{00}^{-1}+I_{00}^{-1}H_f V_\eta H_f'I_{00}^{-1}
+$$
+
+を得ます。初期 CCP の分散は一次の共分散に現れません。つまり、$K$ を増やす目的は一次漸近分散を低下させることではありません。有限標本では入力 CCP の違いを介した高次の項が残り、推定値、bias、標準偏差、RMSE は異なりえます。固定 $K$ についての結果だけから、$K\to\infty$ の反復の収束を導くことはできません。
+
+## 合成写像の局所的性質 {#sec-npl-local}
+
+### パラメータの再推定を含む Jacobian
+
+通常の政策反復の局所的な性質は $D_p\Psi_{\theta,\eta}$ によって決まります。しかし NPL では確率を変えると擬似尤度最大点も変わるので、その効果を含めて微分する必要があります。標本の擬似尤度最大点が内点であり、Hessian が非特異な近傍を考えます。一階条件 $Q_{n,\theta}(\widehat\theta(p),p;\widehat\eta)=0$ の両辺を $p$ について微分すると、連鎖律により
+
+$$
+Q_{n,\theta\theta'}D_p\widehat\theta(p)+Q_{n,\theta p'}=0
+$$
+
+です。従って Hessian が非特異であれば、
+
+$$
+D_p\widehat\theta(p)
+=-[Q_{n,\theta\theta'}]^{-1}Q_{n,\theta p'}.
+$$
+
+です。微分行列の評価点は $(\widehat\theta(p),p;\widehat\eta)$ であり、$D_p\widehat\theta(p)$ の各列は、入力 CCP の一成分を変えたときに擬似尤度最大点がどの方向に移動するかを表します。
+
+従って合成写像 @eq-npl-map の Jacobian は
+
+$$
+D_p\widehat\varphi_n(p)
+=D_p\Psi+D_\theta\Psi D_p\widehat\theta(p).
+$$ {#eq-npl-profile-jacobian}
+
+右辺に上の最大点の微分を代入すると、
+
+$$
+D_p\widehat\varphi_n
+=D_p\Psi-D_\theta\Psi
+[Q_{n,\theta\theta'}]^{-1}Q_{n,\theta p'}.
+$$
+
+第1項は構造パラメータを固定した政策改善の直接効果、第2項は擬似尤度最大点の変化を通じた間接効果です。母集団の合成写像 $\varphi(p)=\Psi_{\theta(p),\eta_0}(p)$ を考えると、$\theta(p_0)=\theta_0$ です。母集団の真値では $D_p\Psi=0$、$D_p\theta(p_0)=-A^{-1}B_p=0$ ですから、
+
+$$
+D_p\varphi(p_0)=0-G_\theta A^{-1}B_p=0.
+$$
+
+標本では固定されたパラメータの政策写像の Jacobian が最適 CCP で零であっても、擬似尤度の交差微分は一般に零ではありません。つまり、Zero Jacobian Property をそのまま有限標本の NPL 合成写像の Jacobian が零になるという主張に置き換えることはできません。
+
+### 固定点への局所収束
+
+一般の固定点制約付きモデルでの収束条件は、パラメータ更新を含む合成写像の Jacobian のスペクトル半径に関係します [@kasaharashimotsu2012, §2.2]。単一主体モデルでは真値におけるゼロ Jacobian により局所的な収束条件が満たされます。一般の固定点制約モデルにおける局所収束の議論は、母集団の真値での Jacobian と、十分大きい標本におけるその近傍での反復を結びつけます [@kasaharashimotsu2012, Proposition 1, Remark 1]。この条件の意味を確認するため、標本の固定点を $\bar p_n$、誤差を $e_k=\widehat p^{(k)}-\bar p_n$ とします。固定点を中心に一次展開すると
+
+$$
+\begin{aligned}
+e_{k+1}
+&=\widehat\varphi_n(\bar p_n+e_k)-\widehat\varphi_n(\bar p_n)\\
+&=J_n e_k+o(\|e_k\|),
+\qquad J_n=D_p\widehat\varphi_n(\bar p_n).
+\end{aligned}
+$$
+
+局所的には $J_n$ の繰り返しによって誤差が伝播します。$\rho(J_n)=\max_j|\lambda_j(J_n)|<1$ であれば、その固定点は局所的に安定です。母集団では $J=0$ ですからスペクトル半径は0です。標本の導関数が母集団の導関数に収束し、固定点も真値に近づくとき、この安定性が標本に引き継がれます。有限標本の任意の初期値からの大域収束とは区別されます。
+
+## 推定アルゴリズム
+
+**入力：** 観測された状態・行動・次期状態、効用と遷移のモデル、割引因子、固定された段階数 $K$ または収束判定の許容誤差と最大段階数。
+
+**出力：** 各段階の構造パラメータ推定値と政策確率、最後の推定値、収束判定。
+
+1. 遷移パラメータ $\widehat\eta$ と初期 CCP $\widehat p^{(0)}$ を推定する。遷移推定量は全段階で固定する。
+2. 外側の段階 $k=1,2,\ldots$ で入力政策 $p=\widehat p^{(k-1)}$ を固定する。
+3. 内側で、各候補 $\theta$ の政策価値を評価し、政策改善写像 $\Psi_{\theta,\widehat\eta}(p)$ を用いて $Q_n(\theta,p;\widehat\eta)$ を最大化する。効用がパラメータに線形の場合には、政策価値の係数を内側反復の前に計算できる（@sec-pml-estimator）。
+4. 最大点 $\widehat\theta^{(k)}$ で政策を一度改善し、@eq-npl-update に従い $\widehat p^{(k)}$ を得る。
+5. 固定 $K$ の推定では $k=K$ で終了する。NPL では更新幅と @eq-npl-residual の条件を確認し、満たさなければ手順2に戻る。最大段階数に達した場合は収束とは区別する。
+
+内側の最大化では $\widehat\theta(p)$ の計算だけに必要な資料を用い、外側の更新は $\Psi$ を一度評価します。例えば $K=3$ なら、入力政策は順に $\widehat p^{(0)},\widehat p^{(1)},\widehat p^{(2)}$ であり、構造パラメータの最大化を3回、政策改善を3回行います。最後の出力は $(\widehat\theta^{(3)},\widehat p^{(3)})$ です。NPL では $K$ をあらかじめ指定する代わりに収束条件を満たすまで同じ処理を繰り返します。
+
+固定された有限 $K$ の一次漸近理論と、標本内で反復を収束させることは別の結果です。初期 CCP の収束速度と部分最尤推定値への接近速度については、@sec-modified-npl-rate で高次の確率的オーダーを導きます [@kasaharashimotsu2008, Proposition 2]。
+
+## 自動車買い替えモデルでの推定 {#sec-npl-example}
+
+共通の自動車買い替えモデルを用いて、一般的な政策反復の各段階を具体的に計算します。これまでと同じ標本、同じ遷移推定量を利用します。
+
+### 固定した確率のもとでの計算
+
+まず、状態 $x_s=(w_j,m_l)$ を定義します。新車価格は $w_j=2+0.1(j-1)$ 百万円 ($j=1,\ldots,6$)、走行距離は $m_l=0.005(l-1)$ 百万 km ($l=1,\ldots,21$) です。状態の添字は $s=j+6(l-1)$ ですから、$S=6\times21=126$ です。割引因子は $\beta=0.95$ とします。シミュレーションデータの生成には $\theta_c=15,\theta_p=6$ を用いますが、この真値は推定時には用いません [@Shibainu2025, 第6章]。
+
+状態 $s$ の買い替え確率を $p_s$ とします。第1段階では価格遷移行列 $\widehat H$ と走行距離の増分確率を推定します。推定された選択別の走行距離遷移行列を $\widehat G_0,\widehat G_1$ とすると、価格が選択に依存しないため
+
+$$
+F_0=\widehat G_0\otimes\widehat H,\qquad
+F_1=\widehat G_1\otimes\widehat H.
+$$
+
+継続使用では走行距離が累積します。買い替えでは走行距離が零にリセットされてから新たな走行距離が加わるため、$\widehat G_1$ の全行は $\widehat G_0$ の第1行に等しくなります。これら二つの $126\times126$ 行列は全段階で共通です。
+
+報酬は $u_a(s)=D_a(s,:)\theta$ と書けます。$\theta=(\theta_c,\theta_p)'$ なので、具体的には
+
+$$
+D_0=\begin{bmatrix}
+-m_1&0\\
+-m_2&0\\
+\vdots&\vdots\\
+-m_S&0
+\end{bmatrix},\qquad
+D_1=\begin{bmatrix}
+0&-w_1\\
+0&-w_2\\
+\vdots&\vdots\\
+0&-w_S
+\end{bmatrix},
+$$
+
+です。ここでは $m_s,w_s$ は状態順に並べた各状態の走行距離と価格を指します。$D_0,D_1$ は $S\times2$ 行列です。
+
+また、観測パネルの状態と行動を集計し、$C_{sa}=\sum_{i,t}1\{x_{it}=x_s,a_{it}=a\}$ とします。状態別の観測数は $C_s=C_{s0}+C_{s1}$ です。初期 CCP $\widehat p^{(0)}$ は @sec-pml の第1段階と同様に観測データから推定します。状態別頻度を使う場合は $\widehat p^{(0)}_s=C_{s1}/C_s$ ですが、この章の既定の実装は、すべての状態に観測があれば頻度推定を用い、空の状態セルが一つでもあれば Gaussian kernel 平滑化を用います。以降の各段階ではこの初期 CCP をモデルに基づいて更新します。
+
+外側反復 $k$ の入力 $p=\widehat p^{(k-1)}$ を固定します。各状態の行ごとに報酬と遷移を平均すると
+
+$$
+\begin{aligned}
+F^p&=\operatorname{diag}(1-p)F_0+\operatorname{diag}(p)F_1,\\
+D^p&=\operatorname{diag}(1-p)D_0+\operatorname{diag}(p)D_1,\\
+e^p_s&=\gamma-(1-p_s)\log(1-p_s)-p_s\log p_s
+\end{aligned}
+$$
+
+です。$\gamma$ は Euler 定数です。境界の確率について $0\log 0=0$ とします。具体的に行列の各行は
+
+$$
+\begin{aligned}
+F^p_{ss'}&=(1-p_s)F_{0,ss'}+p_sF_{1,ss'},\\
+D^p_{s,:}&=\begin{bmatrix}-(1-p_s)m_s&-p_sw_s\end{bmatrix}
+\end{aligned}
+$$
+
+となります。$p_s$ が変化すれば、現在の期待効用の係数、選択ショックの期待値、将来の状態分布の三つが変化することに注意してください。例えば、価格220万円、走行距離5万 km の状態では $w_s=2.2$、$m_s=0.05$ です。この状態で入力確率が0.2であるとすると、第 $s$ 行の報酬係数は $(-0.04,-0.44)$、政策遷移の第 $s$ 行は $0.8 F_{0,s,:}+0.2 F_{1,s,:}$ です。
+
+政策価値は $V^p=D^p\theta+e^p+\beta F^pV^p$ を満たします。この式を移項し、$\theta$ に依存する項と依存しない項を分けると
+
+$$
+\begin{aligned}
+V^p
+&=(I-\beta F^p)^{-1}(D^p\theta+e^p)\\
+&=\underbrace{(I-\beta F^p)^{-1}D^p}_{A^p}\theta+
+\underbrace{(I-\beta F^p)^{-1}e^p}_{b^p}.
+\end{aligned}
+$$
+
+すなわち $V^p=A^p\theta+b^p$ です。実際には、逆行列を作る代わりに次の行列方程式から係数を同時に計算します。
+
+$$
+(I-\beta F^p)
+\begin{bmatrix} A^p & b^p\end{bmatrix}
+=\begin{bmatrix}D^p & e^p\end{bmatrix}.
+$$ {#eq-npl-linear}
+
+左辺の係数行列は $126\times126$、右辺は $126\times3$ です。第1・第2列は効用パラメータの係数、第3列は選択ショックの寄与です。逆行列を明示的に求める必要はありません。一つの係数行列を用いて三つの右辺を解きます。
+
+次に、今期に各選択を行ったときの価値は
+
+$$
+\begin{aligned}
+v_0^p&=D_0\theta+\beta F_0(A^p\theta+b^p),\\
+v_1^p&=D_1\theta+\beta F_1(A^p\theta+b^p).
+\end{aligned}
+$$
+
+です。第2式から第1式を引き、$\theta$ の係数をまとめれば
+
+$$
+v_1^p-v_0^p=
+[D_1-D_0+\beta(F_1-F_0)A^p]\theta
++\beta(F_1-F_0)b^p
+$$
+
+を得ます。従って選択価値差を
+
+$$
+\begin{aligned}
+X^p &= D_1-D_0+\beta(F_1-F_0)A^p,\\
+c^p &=\beta(F_1-F_0)b^p,\\
+\Delta^p(\theta)&=X^p\theta+c^p
+\end{aligned}
+$$ {#eq-npl-affine}
+
+とします。$X^p$ は $126\times2$、$c^p$ は長さ126のベクトルです。新しい確率は $q_s(\theta;p)=[1+\exp(-\Delta^p_s(\theta))]^{-1}$ です。
+
+### 擬似尤度最大化と Newton 法
+
+この確率を用いた選択データの対数尤度の和は
+
+$$
+\begin{aligned}
+\ell(\theta;p)
+&=\sum_{i,t}\left[a_{it}\log q_{s_{it}}+
+(1-a_{it})\log(1-q_{s_{it}})\right]\\
+&=\sum_s[C_{s1}\log q_s+C_{s0}\log(1-q_s)].
+\end{aligned}
+$$
+
+ここで $q_s=q_s(\theta;p)$ です。$\log q_s=\Delta_s^p-\log(1+\exp\Delta_s^p)$、$\log(1-q_s)=-\log(1+\exp\Delta_s^p)$ を代入して
+
+$$
+\ell(\theta;p)
+=\sum_s[C_{s1}\Delta_s^p-C_s\log(1+\exp\Delta_s^p)]
+$$
+
+となります。$\Delta_s^p=X^p_{s,:}\theta+c_s^p$ より、$\nabla_\theta\Delta_s^p=(X^p_{s,:})'$ です。log-sum-exp の微分が $q_s$ であることから、一階微分を計算すると
+
+$$
+g(\theta;p)=\sum_s (C_{s1}-C_s q_s)(X^p_{s,:})'.
+$$
+
+さらに $\nabla_\theta q_s=q_s(1-q_s)(X^p_{s,:})'$ を代入すれば
+
+$$
+H(\theta;p)
+=-\sum_s C_s q_s(1-q_s)(X^p_{s,:})'X^p_{s,:}
+$$
+
+です。従って、擬似対数尤度の和、score、Hessian を行列でまとめると
+
+$$
+\begin{aligned}
+\ell(\theta;p)&=\sum_s
+[C_{s1}\Delta^p_s(\theta)-C_s\log(1+\exp\Delta^p_s(\theta))],\\
+g(\theta;p)&=(X^p)'(C_1-C\odot q),\\
+H(\theta;p)&=-(X^p)'\operatorname{diag}(C_s q_s(1-q_s))X^p.
+\end{aligned}
+$$ {#eq-npl-inner}
+
+この段階では $X^p,c^p$ は変化しません。内側の最適化で $\theta$ を変えるたびに計算するのは $\Delta^p,q,\ell,g,H$ です。行列方程式 @eq-npl-linear を再び解くのは、外側反復で $p$ が更新されたときです。
+
+$X^p$ の観測された状態に対応する行が列フルランクであれば、任意の非零方向 $d\in\mathbb R^2$ について
+
+$$
+d'Hd=-\sum_s C_sq_s(1-q_s)(X^p_{s,:}d)^2<0
+$$
+
+です。従って有限の $\theta$ で Hessian は負定値です。内点の最大点が存在する場合、擬似尤度最大化の解は一意です。
+
+第 $j$ 内側反復の現在値を $\theta_j$ とします。score の線形近似 $g(\theta_j+d;p)\simeq g(\theta_j;p)+H(\theta_j;p)d$ を零にする Newton 方向は
+
+$$
+-H(\theta_j;p)d_j=g(\theta_j;p)
+$$
+
+という二元連立一次方程式の解です。$\theta_{j+1}=\theta_j+\alpha_j d_j$ と更新し、擬似尤度が増加するようにステップ幅を調整します。ここで解く $2\times2$ の方程式と、外側反復の開始時に解く $126\times126$ の政策評価の方程式は異なります。内側の最大化が終了すると、新しい政策は全状態について
+
+$$
+\widehat p^{(k)}_s=
+\operatorname{logistic}\big(X^{\widehat p^{(k-1)}}_{s,:}
+\widehat\theta^{(k)}+c_s^{\widehat p^{(k-1)}}\big)
+$$
+
+と得られます。観測されなかった状態でも $X^p,c^p$ と推定されたパラメータがあれば更新できます。
+
+### 詳細な数値計算アルゴリズム
+
+**入力：** 観測パネル、割引因子、状態と行動の報酬係数、段階数 $K$、構造パラメータの初期値。
+
+**出力：** $\widehat\theta^{(1)},\ldots,\widehat\theta^{(K)}$、各段階の更新確率、擬似尤度および計算履歴。
+
+1. 状態添字を価格と走行距離の格子から構成します。観測を集計して $C_{s0},C_{s1}$ を求めます。
+2. 遷移推定量から $F_0,F_1$ を構成します。頻度または kernel 推定から $\widehat p^{(0)}$ を求めます。
+3. $k=1$ とし、$p=\widehat p^{(0)}$ を固定します。
+4. 各状態 $s$ について $F^p$ の第 $s$ 行、$D^p$ の第 $s$ 行、$e^p_s$ を計算します。
+5. 係数行列 $I-\beta F^p$ と三列の右辺を作り、@eq-npl-linear を解きます。
+6. @eq-npl-affine の $X^p,c^p$ を計算して保存します。
+7. **内側反復：** 候補 $\theta_j$ を用いて @eq-npl-inner を計算します。Newton 法では方向 $d_j=(-H_j)^{-1}g_j$ を求めます。初めにステップ幅 $\alpha=1$ を試し、擬似尤度が数値誤差の許容幅 $10^{-12}$ を超えて減少する場合は $\alpha$ を半分にして再試行します。採択した更新 $\theta_{j+1}=\theta_j+\alpha d_j$ の score が許容値を満たすまで繰り返します。ここでは $p,X^p,c^p$ を固定します。
+8. 内側反復の解を $\widehat\theta^{(k)}$ として保存します。最終的な logit 確率 $q(\widehat\theta^{(k)};p)$ を $\widehat p^{(k)}$ とします。
+9. $k=K$ なら終了します。それ以外では $p=\widehat p^{(k)}$ とし、直前の推定値を次の内側反復の初期値にして、$k$ を1増やし手順4に戻ります。
+
+```text
+Estimate transitions F0, F1 and initial CCP p
+theta = starting parameter
+for k = 1, ..., K:
+    Q = (1-p) F0 + p F1     # row-wise weighting
+    D = (1-p) D0 + p D1
+    e = gamma + entropy(p)
+    [A, b] = solve(I - beta Q, [D, e])
+    X = D1 - D0 + beta (F1 - F0) A
+    c = beta (F1 - F0) b
+    repeat:                 # inner maximization, p fixed
+        delta = X theta + c
+        q = logistic(delta)
+        evaluate log likelihood, score, Hessian
+        if score is sufficiently small: break
+        theta = theta + accepted_step * Newton_direction
+    p = logistic(X theta + c)
+    save theta, p and log likelihood
+return final parameter and all stages
+```
+
+R では `ccp_precompute()` が手順4–6、`pml_optimize()` が手順7、`npl_step()` が一段階の計算、`fit_k_stage_pi()` が固定回数の反復を行います。BFGS や二項回帰による最適化も同じ係数を利用できます。NPL は同じ手順を収束するまで繰り返します。デフォルトの Newton 法では内側の初期値は $(10,4)'$、score の許容値は $10^{-6}$ です。外側は最大100段階、パラメータの更新幅 $10^{-7}$、CCP の更新幅と固定点残差 $10^{-9}$、最後の擬似 score $10^{-5}$、Bellman residual $10^{-9}$ を停止条件とします。各段階での政策評価と、収束を判定するための追加評価は区別して記録します。
+
+```{r}
+#| label: setup-npl
+#| cache: false
+library(ggplot2)
+library(tinytable)
+source("R/replacement.R")
+source("R/mpec.R")
+source("R/ccp.R")
+source("R/pml.R")
+source("R/npl.R")
+source("R/visualization.R")
+source("R/parquet_io.R")
+theme_set(theme_dcdp())
+knitr::opts_chunk$set(cache.extra=tools::md5sum(c(
+  "R/replacement.R","R/mpec.R","R/ccp.R","R/pml.R","R/npl.R","R/visualization.R")))
+knitr::opts_chunk$set(cache.extra=c(knitr::opts_chunk$get("cache.extra"),
+  tools::md5sum(c("R/parquet_io.R","static/data/teaching/npl_benchmark.parquet",
+  "static/data/teaching/npl_bootstrap_draws.parquet",
+  "static/data/teaching/npl_bootstrap_summary.parquet"))))
+truth <- replacement_truth()
+states <- replacement_states()
+data <- simulate_replacement()
+P <- estimate_transition(data)$P
+first <- ccp_first_stage(data)
+```
+
+### 最初の二段階
+
+ここでは入力と出力を明確に区別して最初の二段階を計算します。第1段階では `first$p` が入力 CCP、`a1$theta` が二段階 PML の推定値、`a1$p` が更新された CCP です。第2段階では `first$p` ではなく `a1$p` を入力し、`a1$theta` を内側の初期値とします。第1段階と同じ `first$counts` と `P` を使うので、二つの推定の違いは政策の更新によるものです。
+
+```{r}
+#| label: fit-npl-two-stage
+#| echo: true
+a1 <- npl_step(first$p,first$counts,P,truth$beta)
+a2 <- npl_step(a1$p,first$counts,P,truth$beta,start=a1$theta)
+```
+
+```{r}
+#| label: tbl-npl-first-stages
+#| tbl-cap: "最初の二段階のパラメータと擬似尤度"
+dcdp_table(data.frame(Stage=1:2,
+  theta_c=c(a1$theta[1],a2$theta[1]),
+  theta_p=c(a1$theta[2],a2$theta[2]),
+  Pseudo_loglik=c(a1$fit$loglik,a2$fit$loglik),
+  CCP_change=c(max(abs(a1$p-a1$input)),max(abs(a2$p-a2$input)))))
+```
+
+@tbl-npl-first-stages の Pseudo_loglik はその段階の入力 CCP を固定して最大化した対数尤度、CCP_change は入力確率と改善後の確率の全126状態での最大絶対差です。第1段階の政策価値 $V^{\widehat p^{(0)}}(\widehat\theta^{(1)})$ と第2段階の政策価値 $V^{\widehat p^{(1)}}(\widehat\theta^{(2)})$ を比べます。次の表は同一価格で走行距離の異なる状態を取り出したものです。
+
+```{r}
+#| label: tbl-npl-worked
+#| tbl-cap: "政策評価と選択確率の更新"
+ix <- which(states$price_id==3L)[c(1,6,11,16,21)]
+dcdp_table(data.frame(Mileage=states$mileage[ix]*100,
+  Initial=a1$input[ix],Value1=a1$fit$policy$V[ix],
+  CCP1=a1$p[ix],Value2=a2$fit$policy$V[ix],CCP2=a2$p[ix]))
+```
+
+@tbl-npl-worked の Initial は観測データから推定した初期確率、Value1 と CCP1 は第1段階で評価した政策価値と改善後の確率です。Value2 は CCP1 を入力として政策を評価し直した価値であり、CCP2 はそこから第2段階で改善された確率です。このように、段階が進むとパラメータだけでなく、消費者の将来の行動を評価するために用いる確率も変わります。
+
+### 反復経路
+
+今度は段階数を固定せず、停止条件 (@eq-npl-residual) まで反復します。`fit$history` に各段階の推定値、擬似尤度、更新幅、固定点残差、score が保存されます。 `compare_npl()` では、同じデータと遷移推定量を用いて有限 $K$ の推定値および完全求解した部分尤度推定値と比較します。
+
+```{r}
+#| label: fit-npl
+#| echo: true
+fit <- fit_npl(data,P,truth$beta,diagnose_each=TRUE)
+stopifnot(fit$ok)
+comparison <- compare_npl(data,P,truth$beta)
+```
+
+```{r}
+#| label: tbl-npl-history
+#| tbl-cap: "NPL の反復経路"
+dcdp_table(fit$history[,c("stage","theta_c","theta_p","pseudo_loglik","ccp_change",
+                 "fixed_point","final_score")])
+```
+
+```{r}
+#| label: fig-npl-theta
+#| fig-cap: "構造パラメータの反復経路と部分最尤推定値（維持費用パラメータ）"
+#| fig-width: 7
+#| fig-height: 4.2
+h <- fit$history
+z <- rbind(data.frame(Stage=h$stage,Parameter="theta_c",Value=h$theta_c),
+           data.frame(Stage=h$stage,Parameter="theta_p",Value=h$theta_p))
+ref <- data.frame(Parameter=c("theta_c","theta_p"),
+                  Value=unname(comparison$reference$theta))
+plot_fig_npl_theta <- function(condition) {
+  ggplot(dcdp_slice(z,"Parameter",condition),aes(Stage,Value))+
+    geom_hline(data=dcdp_slice(ref,"Parameter",condition),aes(yintercept=Value,color="MLE",linetype="MLE"))+
+    geom_line(aes(color="NPL",linetype="NPL"))+geom_point(color=okabe_ito[5])+
+    scale_color_manual(values=c(NPL=okabe_ito[5],MLE=okabe_ito[8]),name=NULL)+
+    scale_linetype_manual(values=c(NPL="solid",MLE="dashed"),name=NULL)+
+    labs(y="Parameter estimate") +
+    scale_x_continuous(labels=dcdp_number) +
+    scale_y_continuous(labels=dcdp_number)
+}
+plot_fig_npl_theta("theta_c")
+```
+
+```{r}
+#| label: fig-npl-theta-replacement
+#| fig-cap: "構造パラメータの反復経路と部分最尤推定値（買い替え価格パラメータ）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_npl_theta("theta_p")
+```
+
+```{r}
+#| label: fig-npl-residual
+#| fig-cap: "確率の更新幅と固定点残差"
+#| fig-width: 7
+#| fig-height: 3.8
+z <- rbind(data.frame(Stage=h$stage,Error=h$ccp_change,Quantity="CCP change"),
+           data.frame(Stage=h$stage,Error=h$fixed_point,Quantity="Fixed-point residual"))
+ggplot(subset(z,Error>0),aes(Stage,Error,color=Quantity,linetype=Quantity))+
+  geom_line()+geom_point()+scale_y_log10(labels=dcdp_number)+scale_color_okabe_ito(name=NULL)+
+  labs(y="Maximum absolute error",linetype=NULL) +
+  scale_x_continuous(labels=dcdp_number)
+```
+
+```{r}
+#| label: fig-npl-policies
+#| fig-cap: "初期確率から NPL 固定点までの買い替え確率（新車価格 2.0 百万円）"
+#| fig-width: 7
+#| fig-height: 4.2
+pol <- do.call(rbind,lapply(unique(c(0:min(2L,fit$stage),fit$stage)),function(k)
+  transform(states,Stage=paste("Stage",k),prob=fit$policies[,k+1L])))
+plot_fig_npl_policies <- function(condition) {
+  ggplot(dcdp_slice(pol,"price",condition),aes(mileage*100,prob,color=Stage,linetype=Stage))+
+    geom_line()+scale_color_okabe_ito(name=NULL)+
+    labs(x="Mileage (10,000 km)",y="Replacement probability",linetype=NULL) +
+    scale_x_continuous(labels=dcdp_number) +
+    scale_y_continuous(labels=dcdp_number) +
+    coord_cartesian(ylim=range(pol$prob))
+}
+plot_fig_npl_policies(2)
+```
+
+```{r}
+#| label: fig-npl-policies-price-21
+#| fig-cap: "初期確率から NPL 固定点までの買い替え確率（新車価格 2.1 百万円）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_npl_policies(2.1)
+```
+
+```{r}
+#| label: fig-npl-policies-price-22
+#| fig-cap: "初期確率から NPL 固定点までの買い替え確率（新車価格 2.2 百万円）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_npl_policies(2.2)
+```
+
+```{r}
+#| label: fig-npl-policies-price-23
+#| fig-cap: "初期確率から NPL 固定点までの買い替え確率（新車価格 2.3 百万円）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_npl_policies(2.3)
+```
+
+```{r}
+#| label: fig-npl-policies-price-24
+#| fig-cap: "初期確率から NPL 固定点までの買い替え確率（新車価格 2.4 百万円）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_npl_policies(2.4)
+```
+
+```{r}
+#| label: fig-npl-policies-price-25
+#| fig-cap: "初期確率から NPL 固定点までの買い替え確率（新車価格 2.5 百万円）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_npl_policies(2.5)
+```
+
+```{r}
+#| label: export-npl-path
+#| cache: false
+path <- do.call(rbind,lapply(0:fit$stage,function(k)
+  transform(states,Stage=k,mileage_plot=mileage*100,prob=fit$policies[,k+1L])))
+npl_final <- fit$policies[,fit$stage+1L]
+npl_error <- data.frame(Stage=0:fit$stage,
+  error=vapply(0:fit$stage,function(k)
+    max(abs(fit$policies[,k+1L]-npl_final)),numeric(1)))
+ojs_define(nplPath=path,nplErrorPath=npl_error)
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 反復段階と選択確率
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+nplRows = transpose(nplPath)
+viewof nplStage = Inputs.range([0,Math.max(...nplRows.map(d=>d.Stage))],{step:1,value:0,label:"Stage"})
+viewof nplPrice = Inputs.select([1,2,3,4,5,6],{value:3,label:"Price state"})
+nplPlotRows = nplRows.filter(d=>d.price_id===nplPrice && d.Stage===nplStage)
+nplFinalRows = nplRows.filter(d=>d.price_id===nplPrice && d.Stage===Math.max(...nplRows.map(d=>d.Stage)))
+nplErrorRows = transpose(nplErrorPath)
+"Maximum distance to final policy = "+dcdpNumber(nplErrorRows.find(d=>d.Stage===nplStage).error)
+```
+
+```{ojs}
+dcdpPlot({width:Math.min(width,700),height:300,
+  x:{label:"Mileage (10,000 km)"},
+  y:{label:"Replacement probability",domain:[0,1]},
+  color:{domain:["NPL fixed point","Current stage"],range:["#000000","#0072B2"],legend:true},
+  marks:[Plot.line(nplFinalRows,{x:"mileage_plot",y:"prob",stroke:()=>"NPL fixed point",strokeDasharray:"5,4"}),
+         Plot.line(nplPlotRows,{x:"mileage_plot",y:"prob",stroke:()=>"Current stage",strokeWidth:2})]})
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,650),height:300,
+  x:{label:"Stage"},
+  y:{type:"log",label:"Maximum absolute error",logValues:nplErrorRows.map(d=>d.error)},
+  marks:[
+    Plot.line(nplErrorRows.filter(d=>d.error>0),{x:"Stage",y:"error",stroke:"#0072B2"}),
+    Plot.dot(nplErrorRows.filter(d=>d.error>0),{x:"Stage",y:"error",fill:"#0072B2",r:3}),
+    Plot.dot(nplErrorRows.filter(d=>d.Stage===nplStage).filter(d=>d.error>0),{x:"Stage",y:"error",fill:"#D55E00",r:6})
+  ]
+})
+```
+
+破線は最後の反復の確率、実線は指定した反復段階の確率です。下図は全状態について最後の反復の確率との最大絶対差を対数尺度で示します。厳密にゼロの段階は数値表示で確認できます。
+
+:::
+
+各価格の図では、観測データから直接推定した確率と、それを繰り返し動的モデルへ代入した結果として得られる確率を比べられます。パラメータの反復経路を示す @fig-npl-theta と @fig-npl-theta-replacement の破線は NFXP の部分最尤推定値です。@fig-npl-residual では確率の更新幅と固定点残差を別々に確認できます。更新幅は二つの連続する段階の差、固定点残差は更新後のパラメータ・確率の組でさらに政策改善した場合の差です。
+
+### 推定法の比較
+
+```{r}
+#| label: tbl-npl-estimates
+#| tbl-cap: "同じ標本での推定量と部分対数尤度"
+dcdp_table(comparison$estimates)
+```
+
+擬似尤度は段階ごとに異なる入力 CCP を用います。完全求解した部分尤度は各パラメータで Bellman 方程式を解き、共通の尤度関数で評価します。固定点残差と政策価値の Bellman residual は各推定法の出力した政策を用いて評価し、完全求解での score とは区別します。CCP-GMM は擬似尤度を最大化する方法ではありません。
+
+```{r}
+#| label: tbl-npl-initial
+#| tbl-cap: "初期確率による収束結果の違い"
+initials <- list(Frequency=first$p,
+                 Kernel=ccp_first_stage(data,method="kernel")$p,
+                 Uniform=rep(.5,nrow(states)))
+initial_fits <- lapply(initials,function(p)
+  fit_npl(data,P,truth$beta,initial_policy=p,start=c(20,8)))
+dcdp_table(do.call(rbind,lapply(names(initial_fits),function(m) {
+  a <- initial_fits[[m]]
+  data.frame(Initial=m,theta_c=a$theta[1],theta_p=a$theta[2],
+    Stages=a$stage,Residual=a$diagnostics$fixed_point,Status=a$reason)
+})))
+```
+
+一様確率は数値的な初期値であり、初期 CCP の一致性を前提とする有限 K の漸近理論とは区別します。
+
+### 標準誤差
+
+最後の段階の入力 CCP と遷移行列を固定した場合、曲率行列から $(-H)^{-1}$ を計算できます。また、一人の消費者を一つの cluster とすれば、消費者 $i$ の score を $g_i=\sum_t (X^p_{s_{it},:})'(a_{it}-q_{s_{it}})$ として、固定した確率のもとでの cluster sandwich 共分散は
+
+$$
+(-H)^{-1}\left(\sum_i g_i g_i'\right)(-H)^{-1}
+$$
+
+です。これらは入力 CCP と遷移推定量を固定した曲率・score に基づく標準誤差です。第1段階からの推定誤差とパネル内の依存も反映するため、消費者単位の bootstrap による標準誤差も比較します。後者では消費者の時系列全体を復元抽出し、各標本で遷移、初期確率、NPL のすべてを再推定します。
+
+```{r}
+#| label: tbl-npl-bootstrap
+#| tbl-cap: "NPL 推定値と標準誤差"
+bs_summary <- read_table_parquet("static/data/teaching/npl_bootstrap_summary.parquet")
+bs_draws <- read_table_parquet("static/data/teaching/npl_bootstrap_draws.parquet")
+bs <- list(se=bs_summary$se,successful=bs_summary$successful[1],draws=bs_draws)
+bs_time <- bs_summary$seconds[1]
+dcdp_table(data.frame(Parameter=names(fit$theta),Estimate=unname(fit$theta),
+  Curvature=fit$se_conditional,Cluster_fixed=fit$se_cluster_fixed,
+  Bootstrap=bs$se,Successful=bs$successful))
+```
+
+### 計算量
+
+```{r}
+#| label: tbl-npl-cost
+#| tbl-cap: "各推定法の実行時間と計算回数の中央値"
+bench <- read_table_parquet("static/data/teaching/npl_benchmark.parquet")
+metrics <- setdiff(names(bench),c("method","replication","ok"))
+med <- do.call(rbind,lapply(split(bench,bench$method),function(z)
+  as.data.frame(c(list(Method=z$method[1]),lapply(z[metrics],median)))))
+dcdp_table(med)
+```
+
+擬似尤度最大化に必要な政策評価の線形方程式は各段階で一回解きます。停止判定のための追加の政策評価は別列に示しています。計算時間は初期 CCP 推定を含む推定全体で、遷移推定量は全手法で共通に固定しています。評価回数が記録されない指標は欠損値です。効用の線形性を利用した NPL では、$K$ 段階なら推定本体の政策評価は $K$ 回です。各回に必要な行列のサイズは同じであり、候補 $\theta$ を変えるたびの線形方程式の求解が不要です。一方、状態空間が大きい場合には各段階の政策評価そのものが高コストになるので、NPL は行列計算をなくす手法ではありません。
+
+## Monte Carlo 実験 {#sec-npl-mc}
+
+同一の疑似標本から有限 K と NPL、部分最尤推定量を計算することで、反復回数が有限標本の精度に与える影響を比較できます [@aguirregabiriamira2002, §5.2]。各消費者数 $N$ について $B$ 個の独立したパネルを生成し、標本ごとに共通の遷移推定量を用います。パラメータごとに
+
+$$
+\begin{aligned}
+\operatorname{Bias}&=\frac1B\sum_{b=1}^B(\widehat\theta_b-\theta_0),\\
+\operatorname{MAE}&=\frac1B\sum_{b=1}^B|\widehat\theta_b-\theta_0|,\\
+\operatorname{RMSE}&=\left(\frac1B\sum_{b=1}^B(\widehat\theta_b-\theta_0)^2\right)^{1/2}
+\end{aligned}
+$$
+
+を計算します。標準偏差は反復間の標本標準偏差です。また、同じ標本での NFXP との差を比較します。計算の成功数と失敗数も記録します。
+
+```{r}
+#| label: npl-mc-example
+#| echo: true
+#| eval: false
+draws <- npl_mc(Ns=c(250L,1000L,4000L),B=1000L,
+                Ks=c(1L,2L,3L,5L,10L,Inf))
+npl_mc_summary(draws)
+```
+
+一次漸近同値な推定量であっても、有限標本の精度は実験によって比較する必要があります。
+
+## 反実仮想分析：EDLP と値下げ {#sec-npl-price-counterfactual}
+
+構造推定の目的の一つは、実際には観測されなかった価格政策のもとで、消費者がどのように行動するかを予測することです。@Shibainu2025 の第7章と同様に、価格を恒常的に一定にする EDLP (Everyday Low Price) と、価格水準全体を恒久的または一時的に引き下げる政策を比較します。いずれの反実仮想でも推定した効用パラメータと走行距離の増分確率を固定し、変更された価格政策のもとで消費者が再び最適化すると仮定します。
+
+@sec-pml-price-counterfactual と同一の価格政策を、ここでは収束した NPL の推定値 $\widehat\theta=\widehat\theta_{\mathrm{NPL}}$ と推定用の遷移行列 $\widehat P_a=F_a$ に基づいて評価します。NPL は観測された価格政策のもとでの効用パラメータと最適 CCP を推定する手法です。価格の政策が変更されると最適な買い替え行動も変わるため、推定時の CCP を別の価格環境にそのまま適用することはできません。観測データから推定したパラメータを固定し、新しい政策に対応した動的計画問題を解きます。この段階は推定ではなく、構造モデルに基づく予測です。価格政策は外生的に与えられ、供給者の価格設定の最適化は行いません。
+
+### ベースラインと EDLP
+
+ベースライン ($B$) では、従来の確率的な価格政策を維持します。新車価格は $w_j=2+0.1(j-1)$ 百万円、$j=1,\ldots,6$、走行距離は $m_k=0.005(k-1)$ 百万 km、$k=1,\ldots,21$ です。状態 $s=(j,k)$ は $s=j+6(k-1)$ の順に並べ、推定した価格遷移行列を $\widehat H$、選択別走行距離遷移行列を $\widehat G_a$ とすると、$\widehat P_a=\widehat G_a\otimes\widehat H$ です。
+
+ショックは独立な標準 Gumbel 分布に従うため、$\gamma$ を Euler 定数とし、$\sigma(z)=1/(1+\exp(-z))$ と書けば、
+
+$$
+\begin{aligned}
+v^B_0(s)&=-\widehat\theta_c m_k+\beta(\widehat P_0 V^B)_s,\\
+v^B_1(s)&=-\widehat\theta_p w_j+\beta(\widehat P_1 V^B)_s,\\
+V^B_s&=\gamma+\log\left(\exp(v^B_0(s))+\exp(v^B_1(s))\right),\\
+p^B_s&=\sigma\left(v^B_1(s)-v^B_0(s)\right).
+\end{aligned}
+$$ {#eq-npl-cf-baseline}
+
+EDLP では、現在および将来の新車価格がすべて $\bar w$ に固定されると消費者が認識しています。価格が変化しないため、状態は走行距離 $m_k$ のみとなり、状態数は126から21になります。新しい Bellman 方程式は
+
+$$
+\begin{aligned}
+v^{E}_0(k;\bar w)&=-\widehat\theta_c m_k+
+   \beta\sum_{k'=1}^{21}\widehat G_{0,kk'}V^{E}_{k'}(\bar w),\\
+v^{E}_1(k;\bar w)&=-\widehat\theta_p\bar w+
+   \beta\sum_{k'=1}^{21}\widehat G_{1,kk'}V^{E}_{k'}(\bar w),\\
+V^{E}_k(\bar w)&=\gamma+
+   \log\left(\exp(v^{E}_0(k;\bar w))+\exp(v^{E}_1(k;\bar w))\right),\\
+p^{E}_k(\bar w)&=\sigma\left(v^{E}_1(k;\bar w)-v^{E}_0(k;\bar w)\right).
+\end{aligned}
+$$ {#eq-npl-cf-edlp}
+
+継続使用の一期効用と選択別の走行距離の推移は変わりませんが、買い替えの現在の費用だけでなく、将来の価格に対する期待も変化します。したがって、ベースラインで現在の価格が200万円の場合の買い替え確率と、価格が永久に200万円に固定される場合の買い替え確率は一般に異なります。EDLP では、200万円から250万円まで10万円刻みの6通りについて、それぞれ21状態の Bellman 方程式を解きます。
+
+データにおいて状態 $s=(j,k)$ が観測される回数を $n_{jk}$、全観測数を $n=\sum_{j,k}n_{jk}$ とします。ベースラインにおける価格別の平均買い替え確率は、その価格で観測された走行距離の条件付き分布で加重平均して
+
+$$
+\bar p^B(w_j)=
+\sum_{k=1}^{21}
+\frac{n_{jk}}{\sum_{\ell=1}^{21}n_{j\ell}}p^B_{jk}
+$$
+
+です。これに対して全消費者に同じ固定価格 $\bar w$ を提示する EDLP の導入時の平均買い替え確率は、価格について集計した走行距離の周辺分布で加重平均して
+
+$$
+\bar p^E(\bar w)
+=\sum_{k=1}^{21}\frac{\sum_{j=1}^6n_{jk}}{n}p^E_k(\bar w)
+$$
+
+となります。下の図では、ベースラインの各価格での平均確率を棒、EDLP で200万円に固定したときの平均確率を破線で示します。
+
+### 恒久的・一時的な値下げ
+
+次に、$d=0.1$ 百万円（10万円）の値下げを比較します。恒久的な値下げ ($P$) では、すべての価格状態の実際の価格を $w_j-d$ とし、今期以降も同じ値下げが続くとします。価格状態の添字 $j$ と遷移 $\widehat H$ は変えません。従って、価格の分布全体が10万円だけ低い方向に移動し、走行距離の選択別遷移も変わりません。
+
+$$
+\begin{aligned}
+v^P_0(s)&=-\widehat\theta_c m_k+\beta(\widehat P_0V^P)_s,\\
+v^P_1(s)&=-\widehat\theta_p(w_j-d)+\beta(\widehat P_1V^P)_s,\\
+V^P_s&=\gamma+\log\left(\exp(v^P_0(s))+\exp(v^P_1(s))\right),\\
+p^P_s&=\sigma(v^P_1(s)-v^P_0(s)).
+\end{aligned}
+$$ {#eq-npl-cf-permanent}
+
+NPL の最適 CCP がベースラインの固定点であることを利用しても、価格政策の変更により政策改善写像自体が変化します。右辺にも値下げ後の価値 $V^P$ が入るので、新しい不動点を求めなければなりません。ベースラインの選択別価値の差 $\Delta^B=v^B_1-v^B_0$ を用いると、
+
+$$
+\begin{aligned}
+\Delta^P
+&=v^P_1-v^P_0\\
+&=\Delta^B+\widehat\theta_p d\mathbf1
+ +\beta(\widehat P_1-\widehat P_0)(V^P-V^B).
+\end{aligned}
+$$
+
+第2項は今期の買い替え費用の低下、第3項は将来も値下げが続くことによる継続価値の変化です。
+
+一時的な値下げ ($T$) では、第1期にのみ価格を $w_j-d$ とし、第2期以降はベースラインの価格政策に戻ることを消費者は知っているとします。したがって、値下げした期の選択別価値は、値下げ後の一期効用とベースラインの継続価値を組み合わせた
+
+$$
+\begin{aligned}
+v^T_0(s)&=-\widehat\theta_c m_k+\beta(\widehat P_0V^B)_s,\\
+v^T_1(s)&=-\widehat\theta_p(w_j-d)+\beta(\widehat P_1V^B)_s,\\
+p^T_s&=\sigma(v^T_1(s)-v^T_0(s))
+\end{aligned}
+$$ {#eq-npl-cf-temporary}
+
+です。一時的な値下げでは新しい無限期間の Bellman 方程式を反復して解く必要はありません。$\Delta^T=\Delta^B+\widehat\theta_p d\mathbf1$ であることから、
+
+$$
+\log\frac{p^T_s}{1-p^T_s}
+=\log\frac{p^B_s}{1-p^B_s}+\widehat\theta_p d
+$$
+
+となり、$\widehat\theta_p>0$ なら今期の買い替え確率は全状態において上昇します。恒久的な値下げでは将来の買い替えも安くなるため、一時的な値下げと異なる誘因が働きます。以下では値下げ前の価格が220万円の状態について、走行距離ごとに3通りの CCP を比較します。値下げ後の実際の価格は210万円です。
+
+### 消費者分布の推移と集計需要
+
+状態ごとの買い替え確率だけでは、経済全体の自動車需要の推移は分かりません。ある期に多くの消費者が買い替えれば、翌期には走行距離の短い自動車を保有する消費者の割合が増えるためです。CCP と状態分布の推移を組み合わせて計算します。
+
+シナリオ $r$ の第 $t$ 期に消費者が状態 $s$ にいる確率を $\mu^r_t(s)$ とし、$\mu^r_t$ を状態数に等しい長さの行ベクトルとします。ベースラインおよび2通りの値下げでは、共通の初期分布 $\mu^r_1(s)=n_{jk}/n$ を用います。EDLP の場合は価格について集計した $\mu^E_1(k)=\sum_j n_{jk}/n$ を初期分布とします。
+
+状態 $s$ の買い替え確率を $p^r_t(s)$ とすると、状態 $s$ から $s'$ への無条件の遷移確率は、継続使用と買い替えのそれぞれの経路を足して
+
+$$
+Q^r_t(s,s')
+=(1-p^r_t(s))\widehat P_0(s,s')+
+ p^r_t(s)\widehat P_1(s,s')
+$$
+
+となります。行列形式では
+
+$$
+Q^r_t=
+\operatorname{diag}(\mathbf1-p^r_t)\widehat P_0+
+\operatorname{diag}(p^r_t)\widehat P_1.
+$$ {#eq-npl-cf-transition}
+
+EDLP では $\widehat P_a$ を $\widehat G_a$ に置き換えます。$Q^r_t$ の行和はどの状態でも $(1-p^r_t(s))+p^r_t(s)=1$ です。次期の状態 $s'$ にいる確率は全状態からその状態に移る確率の総和なので、
+
+$$
+\mu^r_{t+1}(s')=\sum_s\mu^r_t(s)Q^r_t(s,s'),
+\qquad
+\mu^r_{t+1}=\mu^r_tQ^r_t.
+$$ {#eq-npl-cf-distribution}
+
+$\sum_{s'}\mu^r_{t+1}(s')=\sum_s\mu^r_t(s)=1$ であり、全消費者の質量が保存されます。ベースラインと恒久的な値下げではそれぞれ $Q^B,Q^P$ を全期間に用いる一方、一時的な値下げでは $Q^T$ を第1期、$Q^B$ を第2期以降に用います。共通の初期分布を $\mu_1$ とすれば、
+
+$$
+\begin{aligned}
+\mu^B_t&=\mu_1(Q^B)^{t-1},\\
+\mu^P_t&=\mu_1(Q^P)^{t-1},\\
+\mu^T_t&=\mu_1Q^T(Q^B)^{t-2},\qquad t\geq 2.
+\end{aligned}
+$$
+
+一時的な値下げが終了しても、その期の買い替えで変化した走行距離分布が残ります。従って第2期以降、各状態での CCP はベースラインと同じですが、経済全体の買い替え割合は一般には一致しません。
+
+消費者数 $N=1000$ とし、第1期から第10期までの需要を計算します。第 $t$ 期の買い替え割合 $b^r_t$、期待需要量 $D^r_t$、期待売上高 $R^r_t$ は
+
+$$
+\begin{aligned}
+b^r_t &= \sum_s \mu^r_t(s)p^r_t(s),\\
+D^r_t &= N b^r_t,\\
+R^r_t &= N\sum_s \mu^r_t(s)p^r_t(s)w^r_t(s).
+\end{aligned}
+$$ {#eq-npl-cf-demand-revenue}
+
+$w^r_t(s)$ はその期に実際に支払う価格（百万円単位）です。恒久的な値下げでは全期間 $w_j-d$、一時的な値下げでは第1期のみ $w_j-d$、EDLP では全期間 $\bar w$ です。EDLP では価格がすべての消費者に共通のため $R^E_t=\bar w D^E_t$ となります。これは個々の消費者の選択を乱数で抽出する方法ではなく、分布自体を前方に更新して期待需要を厳密に計算する方法です。
+
+さらに、
+
+$$
+C^r_t=\sum_{\tau=1}^tD^r_\tau,\qquad
+I^r_t=100\frac{C^r_t}{C^B_t},\qquad
+\operatorname{PV}^r_{10}=\sum_{t=1}^{10}\beta^{t-1}R^r_t
+$$ {#eq-npl-cf-aggregate}
+
+を計算します。$C^r_t$ は第 $t$ 期までの累積需要、$I^r_t$ はベースラインの累積需要を100とした指数であり、$\operatorname{PV}^r_{10}$ は売上高を第1期時点に割り引いた現在価値です。一時的な値下げの期間内需要が増えても、それが将来の購入の前倒しに由来する場合、累積需要の差は次第に小さくなりえます。期間ごとの需要と累積需要の双方を見ることで、この動学的な効果を確認できます。
+
+### 計算手順と R 実装
+
+1. NPL の推定パラメータと遷移行列を固定して、ベースラインの126状態の価値関数を価値反復で求める。収束した NPL の CCP と、この完全求解で得られるベースラインの CCP は停止誤差の範囲で一致します。
+2. EDLP の6価格について21状態の価値関数を、恒久的な値下げについて126状態の価値関数を求める。無限期間の求解はベースラインと同じ Bellman residual $10^{-12}$ を停止条件とする。一時的な値下げではベースラインの価値関数を継続価値として一度だけ評価する。
+3. 各シナリオについて最適 CCP と @eq-npl-cf-transition の遷移行列を得る。
+4. 観測された状態分布を初期値として、今期の分布から買い替え割合、需要、売上高を求め、@eq-npl-cf-distribution により翌期の分布を更新する。この手順を10期繰り返す。一時的な値下げでは第2期から CCP・遷移行列・価格をベースラインに戻すが、消費者分布は第1期の結果を引き継ぐ。
+5. 9シナリオの各期の結果を比較し、累積需要と割引売上高を集計する。
+
+以下のコードでは、反実仮想の計算に `R/replacement_counterfactual.R` の `replacement_price_counterfactuals()` を用います。
+
+```{r}
+#| label: setup-npl-price-counterfactual
+#| cache: false
+#| echo: true
+source("R/replacement_counterfactual.R")
+knitr::opts_chunk$set(cache.extra=c(knitr::opts_chunk$get("cache.extra"),
+  tools::md5sum("R/replacement_counterfactual.R")))
+```
+
+```{r}
+#| label: calculate-npl-price-counterfactual
+#| echo: true
+price_cf <- replacement_price_counterfactuals(
+  data = data, theta = fit$theta,
+  P = P, beta = truth$beta,
+  discount = 0.1, population = 1000L, periods = 10L)
+```
+
+### 価格政策の比較
+
+```{r}
+#| label: fig-npl-edlp-probability
+#| fig-cap: "ベースラインの価格別平均買い替え確率（棒）と200万円の EDLP 導入時の平均買い替え確率（破線）"
+#| fig-width: 7
+#| fig-height: 4.2
+ggplot(price_cf$baseline_by_price, aes(x=price*100, y=probability)) +
+  geom_col(width=7, fill=okabe_ito[5]) +
+  geom_hline(yintercept=price_cf$edlp_by_price$probability[1L],
+             color=okabe_ito[6], linetype="dashed", linewidth=.8) +
+  scale_x_continuous(breaks=seq(200,250,10), labels=dcdp_number) +
+  scale_y_continuous(labels=dcdp_number, expand=expansion(mult=c(0,.05))) +
+  labs(x="Price (10,000 yen)", y="Replacement probability") + theme_dcdp()
+```
+
+```{r}
+#| label: npl-price-plot-style
+price_discount_style <- list(
+  colors=setNames(okabe_ito[c(8,5,6)], price_cf$discount_scenarios),
+  linetypes=setNames(c("solid","longdash","dotted"), price_cf$discount_scenarios))
+price_edlp_style <- list(
+  colors=setNames(okabe_ito[c(5,6,3,1,7,8)], price_cf$edlp_scenarios),
+  linetypes=setNames(c("solid","longdash","dashed","dotdash","twodash","dotted"),
+                     price_cf$edlp_scenarios))
+price_cf_lines <- function(plot_data, x, y, x_label, y_label, style, x_breaks,
+                           reference=NULL) {
+  scenarios <- names(style$colors)
+  selected <- plot_data[plot_data$scenario %in% scenarios, , drop=FALSE]
+  guide <- guide_legend(ncol=min(3L,length(scenarios)), direction="horizontal")
+  plot <- ggplot(selected, aes(x=.data[[x]], y=.data[[y]],
+                               color=scenario, linetype=scenario))
+  if (!is.null(reference)) {
+    plot <- plot + geom_hline(yintercept=reference, color="grey45",
+                              linetype="dashed", linewidth=.4)
+  }
+  plot + geom_line(linewidth=.7) + geom_point(size=1.5, show.legend=FALSE) +
+    scale_color_manual(values=style$colors, breaks=scenarios, guide=guide, name=NULL) +
+    scale_linetype_manual(values=style$linetypes, breaks=scenarios, guide=guide, name=NULL) +
+    scale_x_continuous(breaks=x_breaks, labels=dcdp_number) +
+    scale_y_continuous(labels=dcdp_number) +
+    labs(x=x_label, y=y_label) + theme_dcdp()
+}
+price_ccp_plot <- transform(subset(price_cf$discount_ccp, price_id==3L),
+                            mileage_10000km=mileage*100)
+price_paths_plot <- transform(price_cf$series, revenue_10000_yen=100*revenue_million_yen)
+```
+
+```{r}
+#| label: fig-npl-discount-ccp
+#| fig-cap: "値下げ前の価格が220万円の場合の走行距離別買い替え確率"
+#| fig-width: 7
+#| fig-height: 4.4
+price_cf_lines(price_ccp_plot, "mileage_10000km", "probability",
+  "Mileage (10,000 km)", "Replacement probability", price_discount_style, seq(0,10,2))
+```
+
+@fig-npl-discount-ccp は、第1期について走行距離を所与とした値下げの直接的・動学的な効果を示します。次の図では、状態分布も更新したときの集計買い替え割合とベースラインとの差を示します。第2期以降の一時的な値下げの効果は、すでに述べたように状態分布の変化によるものです。
+
+```{r}
+#| label: fig-npl-discount-probability-change
+#| fig-cap: "恒久的・一時的な値下げによる買い替え割合のベースラインからの変化"
+#| fig-width: 7
+#| fig-height: 4.4
+price_effect_style <- list(colors=price_discount_style$colors[-1L],
+                           linetypes=price_discount_style$linetypes[-1L])
+price_cf_lines(price_cf$discount_effects, "period", "probability_change",
+  "Period", "Change in replacement probability", price_effect_style, seq(1,10), reference=0)
+```
+
+### EDLP の需要・売上高
+
+固定価格を変えた場合の需要と売上高を比較します。凡例の数値は固定価格（万円）を表します。価格を下げると1台当たりの売上高は減る一方、買い替え需要が変化するので、需要量と売上高の順位は必ずしも一致しません。
+
+```{r}
+#| label: fig-npl-edlp-demand
+#| fig-cap: "6通りの EDLP における需要量の推移"
+#| fig-width: 7
+#| fig-height: 4.8
+price_cf_lines(price_paths_plot, "period", "demand",
+  "Period", "Expected demand (vehicles)", price_edlp_style, seq(1,10))
+```
+
+```{r}
+#| label: fig-npl-edlp-revenue
+#| fig-cap: "6通りの EDLP における売上高の推移"
+#| fig-width: 7
+#| fig-height: 4.8
+price_cf_lines(price_paths_plot, "period", "revenue_10000_yen",
+  "Period", "Revenue (10,000 yen)", price_edlp_style, seq(1,10))
+```
+
+### 恒久的・一時的な値下げの需要・売上高
+
+以下の各期の需要量、累積需要量、ベースラインを100とした累積需要指数は、値下げの買い替え促進効果と、将来の買い替え需要の前倒しを区別するための指標です。
+
+```{r}
+#| label: fig-npl-discount-demand
+#| fig-cap: "ベースライン・恒久的値下げ・一時的値下げの需要量の推移"
+#| fig-width: 7
+#| fig-height: 4.4
+price_cf_lines(price_paths_plot, "period", "demand",
+  "Period", "Expected demand (vehicles)", price_discount_style, seq(1,10))
+```
+
+```{r}
+#| label: fig-npl-discount-cumulative-demand
+#| fig-cap: "ベースライン・恒久的値下げ・一時的値下げの累積需要量"
+#| fig-width: 7
+#| fig-height: 4.4
+price_cf_lines(price_paths_plot, "period", "cumulative_demand",
+  "Period", "Cumulative demand (vehicles)", price_discount_style, seq(1,10))
+```
+
+```{r}
+#| label: fig-npl-discount-cumulative-index
+#| fig-cap: "ベースラインを100とした累積需要量の指数"
+#| fig-width: 7
+#| fig-height: 4.4
+price_cf_lines(price_cf$discount_effects, "period", "cumulative_demand_index",
+  "Period", "Cumulative demand (baseline = 100)", price_effect_style, seq(1,10), reference=100)
+```
+
+```{r}
+#| label: fig-npl-discount-revenue
+#| fig-cap: "ベースライン・恒久的値下げ・一時的値下げの売上高の推移"
+#| fig-width: 7
+#| fig-height: 4.4
+price_cf_lines(price_paths_plot, "period", "revenue_10000_yen",
+  "Period", "Revenue (10,000 yen)", price_discount_style, seq(1,10))
+```
+
+### 全シナリオの比較
+
+最後に9シナリオについて10期間の累積需要、売上高の割引現在価値、および割引現在価値を累積需要で割った1台当たりの割引売上高を比較します。元の売上高 $R^r_t$ は百万円単位なので、現在価値を億円単位で表すには $\operatorname{PV}^r_{10}/100$、1台当たりの割引売上高を万円単位で表すには $100\operatorname{PV}^r_{10}/C^r_{10}$ を用います。後者は割り引いていない販売台数を分母とするため、実際の取引価格の単純な平均とは異なります。現在価値の評価にはここでは消費者の割引因子 $\beta=0.95$ を用います。
+
+```{r}
+#| label: tbl-npl-price-counterfactual-summary
+#| tbl-cap: "10期間の累積需要と割引売上高の比較"
+dcdp_table(setNames(price_cf$summary,
+  c("Scenario", "Demand (vehicles)", "PV revenue (100 million yen)",
+    "PV revenue per vehicle (10,000 yen)")))
+```
+
+このように、NPL による構造パラメータの推定結果から、異なる価格政策のもとでの動学的な再最適化と消費者分布の変化を通じて、価格政策が需要・売上高に及ぼす効果を評価できます。
+

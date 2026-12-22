@@ -1,0 +1,831 @@
+# 一般化モーメント法 (Generalized Method of Moments) {#sec-nf-gmm}
+
+@sec-stat-inference の正方のモーメント方程式を出発点とし、モーメント条件が母数より多い場合に一般化します。共分散行列と漸近理論は @sec-stat-joint、@sec-stat-asymptotic に基づきます。
+
+@sec-stat-random の期待値、@sec-math-linear-system の連立方程式、@sec-math-eigenvalues の二次形式と @sec-math-multivariate-opt の最小化を利用して、母集団のモーメント条件に基づく推定法を構成します。
+
+本章ではモーメント条件から構造パラメータを推定する一般化モーメント法 (GMM) の理論、推論および計算方法を説明します [@bhansen2021, ch. 13, pp. 412–436]。GMM はモーメント法、最小二乗法、操作変数法を含み、非線形のモーメント条件にも適用できます。
+
+## モーメント条件と識別 {#sec-nf-gmm-moments}
+
+観測を $Y_i$、パラメータを $\theta\in\Theta\subseteq\mathbb R^k$ とし、観測とパラメータの既知の関数 $g_i(\theta)\in\mathbb R^\ell$ を考えます。モーメント条件モデルは
+
+$$
+E[g_i(\theta_0)]=0
+$$ {#eq-nf-gmm-pop}
+
+によって定義されます。$g(\theta)=E[g_i(\theta)]$ とすると、母集団で $\theta_0$ が識別されているとは、$g(\theta)=0$ の解が $\Theta$ 上で一意であることです。
+
+通常の識別条件のもとで、モーメント条件数 $\ell$ とパラメータ数 $k$ によって、$\ell=k$ をちょうど識別 (just identified)、$\ell>k$ を過剰識別 (overidentified)、$\ell<k$ を過少識別 (underidentified) と呼びます。
+
+標本モーメントは
+
+$$
+g_n(\theta)=\frac1n\sum_{i=1}^n g_i(\theta).
+$$
+
+ちょうど識別されたモデルにおけるモーメント法推定量は $g_n(\widehat\theta_\mathrm{MM})=0$ の解です。例えば平均の推定では $g_i(\mu)=Y_i-\mu$ とすれば $\widehat\mu=\overline Y$ です。平均と分散の同時推定では
+
+$$
+g_i(\mu,\sigma^2)=
+\begin{bmatrix}Y_i-\mu\\(Y_i-\mu)^2-\sigma^2\end{bmatrix}
+$$
+
+とおけば、第一式から $\widehat\mu=\overline Y$、第二式から $\widehat\sigma^2=n^{-1}\sum_i(Y_i-\overline Y)^2$ を得ます。
+
+過剰識別の場合、一般にすべての標本モーメントを同時に零にすることはできません。そこで対称正定値の重み行列 $W_n\in\mathbb R^{\ell\times\ell}$ を用います。
+
+::: {#def-nf-gmm}
+GMM 推定量は
+
+$$
+\widehat\theta=\arg\min_{\theta\in\Theta}J_n(\theta),
+\qquad
+J_n(\theta)=n g_n(\theta)'W_n g_n(\theta)
+$$ {#eq-nf-gmm-criterion}
+
+です (@bhansen2021 [Definition 13.1])。
+:::
+
+$W_n=I_\ell$ なら標本モーメントの二乗和を最小化します。$W_n$ を変えると異なるモーメントの誤差に対する相対的な費用が変化します。正の定数倍 $cW_n$ は最小化点を変えません。ちょうど識別で標本モーメント方程式に解があれば、目的関数の最小値は零であり、モーメント法推定量と GMM 推定量は一致します。
+
+### 重み行列と推定値
+
+二つの標本モーメント $g_n(\theta)=(1-\theta,2-\theta)'$ を考えます。$W=\operatorname{diag}(w,1)$ とすると、$J_n/n=w(1-\theta)^2+(2-\theta)^2$ です。一階条件は $w(\theta-1)+(\theta-2)=0$ なので
+
+$$
+\widehat\theta(w)=\frac{w+2}{w+1}.
+$$
+
+```{r}
+#| label: setup-gmm
+#| cache: false
+library(ggplot2)
+library(tinytable)
+source("R/gmm.R")
+source("R/visualization.R")
+theme_set(theme_dcdp())
+knitr::opts_chunk$set(cache.extra=tools::md5sum(c("R/gmm.R","R/visualization.R")))
+wg <- gmm_weight_grid()
+```
+
+```{r}
+#| label: fig-gmm-weight
+#| fig-cap: "重み行列による GMM criterion の変化"
+#| fig-width: 7
+#| fig-height: 4
+sub <- subset(wg,index %in% c(10,20,30))
+sub$weight <- factor(sub$index,levels=c(10,20,30),labels=dcdp_number(c(.1,1,10)))
+ggplot(sub,aes(theta,objective,color=weight,linetype=weight))+
+  geom_line(linewidth=.8)+scale_color_okabe_ito(name="Weight")+
+  labs(x=expression(theta),y=expression(J[n]/n),linetype="Weight") +
+  scale_x_continuous(labels=dcdp_number) +
+  scale_y_continuous(labels=dcdp_number)
+```
+
+```{r}
+#| label: export-gmm-weights
+#| cache: false
+ojs_define(gmmWeights=wg)
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 重みと最小化点
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+viewof gmmWeightIndex = Inputs.range([0,40],{step:1,value:20,label:"Log weight index"})
+gmmWeightRows = transpose(gmmWeights).filter(d=>d.index===gmmWeightIndex)
+gmmWeightPoint = gmmWeightRows[0]
+"Weight = "+dcdpNumber(gmmWeightPoint.w)+"; estimate = "+dcdpNumber(gmmWeightPoint.optimum)
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,680),height:300,
+  x:{label:"Parameter"},y:{label:"Criterion / n"},
+  marks:[
+    Plot.line(gmmWeightRows,{x:"theta",y:"objective",stroke:"#0072B2"}),
+    Plot.ruleX([gmmWeightPoint.optimum],{stroke:"#D55E00",strokeDasharray:"4,3"}),
+    Plot.dot([gmmWeightPoint],{x:"optimum",y:"minimum",fill:"#D55E00",r:5})
+  ]
+})
+```
+
+:::
+
+
+二つのモーメントがあるとき、$g_n=(g_{n1},g_{n2})'$、対称行列 $W_n=(w_{ij})$ と書けば
+
+$$
+g_n'W_ng_n=w_{11}g_{n1}^2+2w_{12}g_{n1}g_{n2}+w_{22}g_{n2}^2.
+$$
+
+対角要素は各乖離への重み、非対角要素は二つの乖離の組合せへの重みです。単位行列では単なる二乗和になります。正定値性は任意の零でないベクトル $v$ に対して $v'W_nv>0$ となることを意味し、目的関数が負にならないことを保証します。
+
+### モーメント数と識別を区別する
+
+モーメント条件数がパラメータ数以上であることは、それだけでは識別を保証しません。例えば二つの未知数 $(\theta_1,\theta_2)$ と二つの母集団モーメント $g(\theta)=(\theta_1+\theta_2-1,2(\theta_1+\theta_2-1))'$ を考えます。二本の方程式はいずれも $\theta_1+\theta_2=1$ を要求するため、解は直線全体です。Jacobianは
+
+$$
+Q=\begin{pmatrix}1&1\\2&2\end{pmatrix}
+$$
+
+で階数1です。二つのモーメントが同じ方向の情報しか持たず、二つのパラメータを別々に決められません。線形モデルで $g(\theta)=c-Q\theta$ なら $g(\theta)=g(\theta_0)$ から $Q(\theta-\theta_0)=0$ が従います。従って列フルランクなら一意です。非線形の場合には真値近傍の階数条件と大域的な解の一意性を区別する必要があります。
+
+経済モデルでは、例えば操作変数の条件 $E[Z_i e_i]=0$ は単に標本相関が小さいことを要求するのではありません。誤差項 $e_i$ と操作変数の母集団における直交性を仮定し、それを使って内生的な説明変数による偏りを回避します。一方 $E[Z_iX_i']$ がフルランクでなければ操作変数はパラメータを識別するだけの変動を持ちません。妥当性と関連性は異なる条件です。
+
+## 線形モーメントモデル {#sec-nf-gmm-linear}
+
+@bhansen2021 [§§13.5–13.6] の線形操作変数モデルを考えます。
+
+$$
+Y_i=X_i'\theta_0+e_i,\qquad E[Z_i e_i]=0,
+$$
+
+ここで $X_i\in\mathbb R^k$、$Z_i\in\mathbb R^\ell$ です。モーメント関数は $g_i(\theta)=Z_i(Y_i-X_i'\theta)$ です。$Y,X,Z$ をそれぞれ $n\times1,n\times k,n\times\ell$ の標本行列とします。
+
+$$
+\widehat Q=\frac1nZ'X,\qquad
+\widehat\mu=\frac1nZ'Y,\qquad
+g_n(\theta)=\widehat\mu-\widehat Q\theta.
+$$
+
+このとき
+
+$$
+\begin{aligned}
+J_n(\theta)&=n(\widehat\mu-\widehat Q\theta)'W_n
+(\widehat\mu-\widehat Q\theta),\\
+\nabla_\theta J_n(\theta)&=-2n\widehat Q'W_n
+(\widehat\mu-\widehat Q\theta),\\
+\nabla^2_{\theta\theta}J_n(\theta)&=2n\widehat Q'W_n\widehat Q.
+\end{aligned}
+$$
+
+従って $\widehat Q$ が列フルランクであれば一階条件から
+
+$$
+\begin{aligned}
+\widehat Q'W_n\widehat Q\,\widehat\theta
+&=\widehat Q'W_n\widehat\mu,\\
+\widehat\theta
+&=(\widehat Q'W_n\widehat Q)^{-1}\widehat Q'W_n\widehat\mu\\
+&=(X'ZW_nZ'X)^{-1}X'ZW_nZ'Y.
+\end{aligned}
+$$ {#eq-nf-gmm-linear}
+
+これが線形 GMM 推定量です [@bhansen2021, Theorem 13.1, eq. (13.6)]。実装では @sec-nf-linear の連立一次方程式を解きます。
+
+線形GMMの一階条件を導くため目的関数を展開します。
+
+$$
+J_n(\theta)/n=\widehat\mu'W_n\widehat\mu
+-2\theta'\widehat Q'W_n\widehat\mu
++\theta'\widehat Q'W_n\widehat Q\theta.
+$$
+
+第一項は $\theta$ に依存しません。第二項の勾配は $-2\widehat Q'W_n\widehat\mu$、第三項の勾配は $2\widehat Q'W_n\widehat Q\theta$ です。$\widehat Q$ は $\ell\times k$、$W_n$ は $\ell\times\ell$、$\widehat\mu$ は $\ell\times1$ なので勾配は $k\times1$ です。任意の $v\ne0$ について
+
+$$
+v'\widehat Q'W_n\widehat Qv=(\widehat Qv)'W_n(\widehat Qv)>0
+$$
+
+となるのは $\widehat Q$ の列が一次独立なら $\widehat Qv\ne0$ だからです。従ってHessianは正定値で、一階条件は唯一の最小点を定めます。
+
+### OLS、IV、2SLS との関係
+
+ちょうど識別のとき $\widehat Q$ は正方可逆行列であり、
+
+$$
+\widehat\theta_\mathrm{IV}=(Z'X)^{-1}Z'Y.
+$$
+
+$Z=X$ とすれば $\widehat\theta_\mathrm{OLS}=(X'X)^{-1}X'Y$ です。過剰識別の場合、$W_n=(Z'Z/n)^{-1}$ とすると
+
+$$
+\widehat\theta_\mathrm{2SLS}
+=(X'P_Z X)^{-1}X'P_ZY,\qquad
+P_Z=Z(Z'Z)^{-1}Z'.
+$$
+
+$P_Z X$ は $X$ を $Z$ に回帰した予測値なので、2SLS は第一段階で $X$ を $Z$ に射影し、第二段階で射影された $X$ を用いて回帰する推定量です (@bhansen2021 [Theorem 13.2])。
+
+## 一致性と漸近正規性 {#sec-nf-gmm-asymptotic}
+
+線形モデルについて @bhansen2021 [Assumptions 12.1–12.2; §13.7] の仮定を用います。
+
+- $(Y_i,X_i,Z_i)$ は i.i.d. 標本。
+- $Y_i,X_i,Z_i$ は有限の第四次モーメントを持つ。
+- $E[Z_iZ_i']$ と $\Omega=E[Z_iZ_i'e_i^2]$ は正定値。
+- $Q=E[Z_iX_i']$ は列フルランク。
+- $E[Z_ie_i]=0$。
+
+また $W_n\xrightarrow{p}W$、$W$ は正定値とします。$Y=X\theta_0+e$ を @eq-nf-gmm-linear に代入して
+
+$$
+\widehat\theta-\theta_0
+=(\widehat Q'W_n\widehat Q)^{-1}\widehat Q'W_n
+\frac1n Z'e
+$$ {#eq-nf-gmm-error}
+
+となります。大数の法則により $\widehat Q\xrightarrow{p}Q$、$n^{-1}Z'e\xrightarrow{p}0$ です。$Q'WQ$ は可逆なので連続写像定理から $\widehat\theta\xrightarrow{p}\theta_0$ が得られます。
+
+中心極限定理から
+
+$$
+\frac1{\sqrt n}Z'e=
+\frac1{\sqrt n}\sum_i Z_ie_i
+\xrightarrow{d}N(0,\Omega).
+$$
+
+@eq-nf-gmm-error の両辺に $\sqrt n$ を掛け、
+
+$$
+\sqrt n(\widehat\theta-\theta_0)
+=(\widehat Q'W_n\widehat Q)^{-1}\widehat Q'W_n
+\frac1{\sqrt n}Z'e
+$$
+
+に Slutsky の定理を適用します。
+
+::: {#thm-nf-gmm-normal}
+上記の仮定の下で [@bhansen2021, Theorem 13.3]
+
+$$
+\sqrt n(\widehat\theta-\theta_0)\xrightarrow{d}N(0,V_W),
+$$
+
+$$
+V_W=(Q'WQ)^{-1}Q'W\Omega WQ(Q'WQ)^{-1}.
+$$ {#eq-nf-gmm-sandwich}
+:::
+
+$V_W$ は $\sqrt n(\widehat\theta-\theta_0)$ の漸近共分散であり、推定量自体の共分散は $V_W/n$ で近似されます。
+
+漸近分布では推定誤差を $\sqrt n$ 倍します。誤差式の右辺の確率的な主要部分は $n^{-1/2}\sum_i Z_ie_i$ で、共分散は $\Omega$ です。これを行列 $A=(Q'WQ)^{-1}Q'W$ で変換すると共分散は $A\Omega A'$ となります。両側の行列は標本モーメントの変動が推定誤差にどのように伝わるかを表します。推定量そのものの分散はこの漸近共分散を $n$ で割って近似し、各標準誤差は対角成分の平方根です。
+
+### 最小二乗射影としてのGMMの一次近似
+
+真値 $\theta_0$ の近傍で線形モデルの標本モーメントを $g_n(\theta)=g_n(\theta_0)-\widehat Q(\theta-\theta_0)$ と表し、漸近的に $\widehat Q$ を母集団の $Q=E[Z_iX_i']$ に置き換えます。$Q$ は $\ell\times k$ 行列です。$\ell$ 次元のモーメント誤差のすべてをパラメータの $k$ 方向の変化で消せるとは限りません。正定値の重み $W$ に対して一次近似された目的関数の最小化を解くと
+
+$$
+Q'W[g_n(\theta_0)-Q(\theta-\theta_0)]=0
+$$
+
+です。$Q$ が列フルランクなら $Q'WQ$ は正定値なので
+
+$$
+\theta-\theta_0=(Q'WQ)^{-1}Q'Wg_n(\theta_0).
+$$
+
+このパラメータ変化を代入した残りのモーメントは
+
+$$
+\left[I_\ell-Q(Q'WQ)^{-1}Q'W\right]g_n(\theta_0)
+$$
+
+となります。括弧内は $W$ に関する重み付き射影の残差作用素です。$\ell=k$ で $Q$ が可逆なら残差は零になりますが、$\ell>k$ ならパラメータの調整では消せない成分が残ります。
+
+この近似を漸近分布へつなげるには、$Q$ と $W$ の収束、一致性、が必要です。非線形モーメントの場合はさらにTaylor剰余が適切な尺度で消えることを要します。$\sqrt n g_n(\theta_0)$ の漸近共分散が $\Omega$ のとき、パラメータ誤差は上の線形変換を受けるので共分散は $(Q'WQ)^{-1}Q'W\Omega WQ(Q'WQ)^{-1}$ です。これがsandwichの形状の理由です。
+
+## 効率的 GMM {#sec-nf-gmm-efficient}
+
+漸近共分散を最小化する重み行列を求めます [@bhansen2021, §13.8, Theorems 13.4–13.5]。$W_0=\Omega^{-1}$ を @eq-nf-gmm-sandwich に代入すると、
+
+$$
+\begin{aligned}
+V_0
+&=(Q'\Omega^{-1}Q)^{-1}
+Q'\Omega^{-1}\Omega\Omega^{-1}Q
+(Q'\Omega^{-1}Q)^{-1}\\
+&=(Q'\Omega^{-1}Q)^{-1}.
+\end{aligned}
+$$
+
+::: {#thm-nf-gmm-efficient}
+任意の正定値行列 $W$ に対して $V_W-V_0$ は半正定値です。
+:::
+
+::: {.proof}
+共分散の差を次のように分解します [@bhansen2021, Exercise 13.4]。
+
+$$
+A=WQ(Q'WQ)^{-1},\qquad
+B=\Omega^{-1}Q(Q'\Omega^{-1}Q)^{-1}
+$$
+
+とおきます。$V_W=A'\Omega A$、$V_0=B'\Omega B$ です。$Q'A=Q'B=I_k$ なので、
+
+$$
+B'\Omega(A-B)=(Q'\Omega^{-1}Q)^{-1}Q'(A-B)=0.
+$$
+
+従って $A=B+(A-B)$ を代入して展開すると
+
+$$
+\begin{aligned}
+V_W
+&=B'\Omega B+(A-B)'\Omega B\\
+&\quad+B'\Omega(A-B)+(A-B)'\Omega(A-B)\\
+&=V_0+(A-B)'\Omega(A-B).
+\end{aligned}
+$$
+
+任意の $a\in\mathbb R^k$ に対して $a'(V_W-V_0)a=[(A-B)a]'\Omega[(A-B)a]\ge0$ です。
+:::
+
+$\Omega^{-1}$ またはその一致推定量を重み行列として用いた推定量を効率的 GMM と呼びます。条件付き均一分散 $E[e_i^2\mid Z_i]=\sigma^2$ が成立すると、
+
+$$
+\Omega=E[Z_iZ_i'E(e_i^2\mid Z_i)]
+=\sigma^2E[Z_iZ_i'].
+$$
+
+従って 2SLS の重み行列は効率的重み行列に比例し、2SLS は効率的 GMM となります (@bhansen2021 [Theorem 13.6])。
+
+## 重み行列の推定と反復 GMM {#sec-nf-gmm-weights}
+
+$\Omega$ は未知なので、予備推定量 $\widetilde\theta$ を用います。$\widetilde e_i=Y_i-X_i'\widetilde\theta$、$\widetilde g_i=Z_i\widetilde e_i$、$\overline g=n^{-1}\sum_i\widetilde g_i$ とすると、
+
+$$
+\begin{aligned}
+\widehat\Omega_u&=\frac1n\sum_i\widetilde g_i\widetilde g_i',\\
+\widehat\Omega_c&=\frac1n\sum_i
+(\widetilde g_i-\overline g)(\widetilde g_i-\overline g)'\\
+&=\widehat\Omega_u-\overline g\,\overline g'.
+\end{aligned}
+$$ {#eq-nf-gmm-omega}
+
+これらはそれぞれ非中心化・中心化共分散推定量です (@bhansen2021 [eqs. (13.8)–(13.9)])。モーメント条件が成立する場合はどちらも $\Omega$ に収束します。ちょうど識別されて $\overline g=0$ の場合、両者は一致します。
+
+一致性は残差を展開することで得られます [@bhansen2021, Exercise 13.3]。$\delta=\widetilde\theta-\theta_0$ とすれば
+
+$$
+\widetilde e_i^2=e_i^2-2e_iX_i'\delta+\delta'X_iX_i'\delta.
+$$
+
+これを $\widehat\Omega_u$ に代入すると、第1項の平均は $\Omega$ に収束し、残りは有限第四次モーメントと $\delta=o_p(1)$ により確率収束で零になります。$\overline g=o_p(1)$ なので中心化した推定量も一致します。
+
+### Two-step GMM
+
+1. 任意の正定値重み行列で一致推定量 $\widetilde\theta$ を求める。線形モデルでは 2SLS を用いることができます。
+2. $\widetilde\theta$ から @eq-nf-gmm-omega の $\widehat\Omega$ を計算する。
+3. $W_n=\widehat\Omega^{-1}$ として @eq-nf-gmm-linear を再計算する。
+
+この二段階推定量は @thm-nf-gmm-normal の条件の下で効率的 GMM と同じ漸近分布を持ちます (@bhansen2021 [Theorem 13.7])。
+
+### Iterated GMM
+
+重み行列を更新し続ける方法です。第 $r$ 回の推定量を $\widehat\theta^{(r)}$ とすれば
+
+$$
+W_n^{(r+1)}=\widehat\Omega(\widehat\theta^{(r)})^{-1},\qquad
+\widehat\theta^{(r+1)}
+=\arg\min_\theta n g_n(\theta)'W_n^{(r+1)}g_n(\theta).
+$$
+
+$\|\widehat\theta^{(r+1)}-\widehat\theta^{(r)}\|_\infty$ が指定した許容値以下になるまで反復します (@bhansen2021 [§13.11])。各最小化問題の中では重み行列は固定します。
+
+### 共分散と標準誤差
+
+最終推定値から計算した $\widehat\Omega_f$ と、推定に用いた重み行列 $W_n$ により
+
+$$
+\widehat V=(\widehat Q'W_n\widehat Q)^{-1}
+\widehat Q'W_n\widehat\Omega_f W_n\widehat Q
+(\widehat Q'W_n\widehat Q)^{-1}.
+$$
+
+効率的 GMM では漸近的に同等な簡約形
+
+$$
+\widehat V_0=(\widehat Q'\widehat\Omega_f^{-1}\widehat Q)^{-1}
+$$
+
+も利用できます。標準誤差は $\sqrt{\widehat V_{jj}/n}$ です (@bhansen2021 [eqs. (13.10)–(13.11)])。
+
+## クラスタ内依存 {#sec-nf-gmm-cluster}
+
+標本を $G$ 個のクラスタに分け、クラスタ間は独立、クラスタ内の観測は依存しているとします。クラスタ $c$ のモーメント和を
+
+$$
+s_c(\theta)=\sum_{i\in c}g_i(\theta)
+$$
+
+とします。標本全体のモーメントは $g_n(\theta)=n^{-1}\sum_c s_c(\theta)$ です。@bhansen2021 [§13.13, eqs. (13.12)–(13.15)] のクラスタ共分散推定量を $n$ で正規化して
+
+$$
+\widehat\Omega_\mathrm{cl}
+=\frac1n\sum_{c=1}^G s_c(\widehat\theta)s_c(\widehat\theta)'
+$$
+
+と書きます。独立標本の場合の $\widehat\Omega_f$ を $\widehat\Omega_\mathrm{cl}$ で置き換えれば、クラスタ内依存を考慮した sandwich 共分散を得ます。重み行列も $\widehat\Omega_\mathrm{cl}^{-1}$ に更新することで、クラスタ依存を考慮した二段階・反復 GMM を構成できます。
+
+## 推論と制約付き GMM {#sec-nf-gmm-tests}
+
+### Wald 検定
+
+$q$ 個の制約 $H_0:r(\theta_0)=r_0$ を考えます。$R=D_\theta r(\theta_0)$ は $q\times k$ 行列です。デルタ法から $\sqrt n(r(\widehat\theta)-r(\theta_0))$ の漸近共分散は $RV_WR'$ となります。
+
+$$
+T_W=n[r(\widehat\theta)-r_0]'
+(\widehat R\widehat V\widehat R')^{-1}
+[r(\widehat\theta)-r_0].
+$$
+
+帰無仮説の下で、正則性条件（特に制約の Jacobian の行フルランク）のもと $T_W\xrightarrow{d}\chi_q^2$ です (@bhansen2021 [Theorem 13.8])。
+
+### 線形制約付き GMM
+
+$R\in\mathbb R^{q\times k}$ とし、$R\theta=c$ のもとで線形 GMM criterion を最小化します。$H=\widehat Q'W_n\widehat Q$、非制約推定値を $\widehat\theta$ とすると、
+
+$$
+J_n(\theta)=J_n(\widehat\theta)+n(\theta-\widehat\theta)'H(\theta-\widehat\theta).
+$$
+
+これは一次項が非制約問題の一階条件によって零になるためです。@sec-nf-equality の Lagrange 乗数法を用い、目的関数のうち $\tfrac12(\theta-\widehat\theta)'H(\theta-\widehat\theta)$ を最小化します。一階条件は
+
+$$
+H(\theta-\widehat\theta)+R'\lambda=0,\qquad R\theta=c.
+$$
+
+第一式から $\theta=\widehat\theta-H^{-1}R'\lambda$、第二式から $\lambda=(RH^{-1}R')^{-1}(R\widehat\theta-c)$ なので
+
+$$
+\widehat\theta_c
+=\widehat\theta-H^{-1}R'(RH^{-1}R')^{-1}(R\widehat\theta-c).
+$$ {#eq-nf-gmm-restricted}
+
+これは制約付き最小化問題の解です [@bhansen2021, eq. (13.16)]。制約が正しい場合、$c=R\theta_0$ を代入すると
+
+$$
+\sqrt n(\widehat\theta_c-\theta_0)
+=\{I-H^{-1}R'(RH^{-1}R')^{-1}R\}
+\sqrt n(\widehat\theta-\theta_0).
+$$
+
+$H_0=Q'WQ$、$L=I-H_0^{-1}R'(RH_0^{-1}R')^{-1}R$ とおけば漸近共分散は $LV_WL'$ です。効率的重み行列のもとでは $H_0^{-1}=V_0$ であるため、
+
+$$
+V_c=V_0-V_0R'(RV_0R')^{-1}RV_0
+$$
+
+に簡約されます (@bhansen2021 [Theorems 13.9–13.10])。非線形制約 $r(\theta)=r_0$ の場合も @eq-nf-gmm-criterion を制約のもとで最小化します。数値解法は @sec-nf-constrained を参照してください。
+
+### Distance 検定
+
+効率的 GMM の制約付きと非制約の最小化値をそれぞれ $J_c,J_u$ として、$D=J_c-J_u$ を考えます。帰無仮説のもとで $D\xrightarrow{d}\chi_q^2$ となります (@bhansen2021 [Theorem 13.12])。同じ重み行列を用いると $D\ge0$ です。線形モデル・線形制約の場合、@eq-nf-gmm-restricted を上の二次形式に代入すると
+
+$$
+D=n(R\widehat\theta-c)'(RH^{-1}R')^{-1}
+(R\widehat\theta-c),
+$$
+
+となり、効率的重み行列による Wald 統計量と一致します (@bhansen2021 [Theorem 13.13])。
+
+### 過剰識別検定 (Hansen J test)
+
+過剰識別の場合、モーメント条件が同時に成立することを検定できます。効率的重み行列を用いた最小化値を
+
+$$
+J=ng_n(\widehat\theta)'\widehat\Omega^{-1}g_n(\widehat\theta)
+$$ {#eq-nf-gmm-j}
+
+とします。帰無仮説は $\theta_0$ で $E[g_i(\theta_0)]=0$ となることです。
+
+::: {#thm-nf-gmm-j}
+線形モデルにおける Assumption 12.2 の下で、効率的 GMM の $J$ は $\chi^2_{\ell-k}$ に分布収束します [@bhansen2021, Theorem 13.14]。
+:::
+
+::: {.proof}
+線形モデルについてこの分布を導出します [@bhansen2021, Exercise 13.13]。$\xi_n=n^{-1/2}\sum_i Z_ie_i$ とおきます。@eq-nf-gmm-error より
+
+$$
+\sqrt n g_n(\widehat\theta)
+=\left[I-\widehat Q(\widehat Q'W_n\widehat Q)^{-1}
+\widehat Q'W_n\right]\xi_n.
+$$
+
+$B=\Omega^{-1/2}Q$、$P_B=B(B'B)^{-1}B'$、$\zeta_n=\Omega^{-1/2}\xi_n$ とすると、効率的重み行列のもとで
+
+$$
+\Omega^{-1/2}\sqrt n g_n(\widehat\theta)
+=(I-P_B)\zeta_n+o_p(1).
+$$
+
+$\zeta_n\xrightarrow{d}N(0,I_\ell)$ であり、$P_B$ は階数 $k$ の直交射影行列です。従って
+
+$$
+J\xrightarrow{d}\zeta'(I-P_B)\zeta,\qquad
+\zeta\sim N(0,I_\ell).
+$$
+
+$I-P_B$ は対称冪等で階数 $\ell-k$ なので、直交変換によってこの二次形式は $\ell-k$ 個の独立な標準正規変数の二乗和となります。
+:::
+
+$p$ 値は $1-F_{\chi^2_{\ell-k}}(J)$ です。過剰識別制約の部分集合を検定する場合、維持するモーメントだけで効率的 GMM を推定した criterion を $J_a$、すべてのモーメントを使ったものを $J_\mathrm{all}$ とします。維持するモーメントがパラメータを識別する条件の下で、差 $C=J_\mathrm{all}-J_a$ は追加モーメント数を自由度とするカイ二乗分布に収束します (@bhansen2021 [Theorem 13.15])。内生性検定は、外生性の仮説によって追加されるモーメントについての部分過剰識別検定として構成できます (§§13.23–13.24)。
+
+## 非線形 GMM {#sec-nf-gmm-nonlinear}
+
+一般的な非線形モーメント関数 $g_i(\theta)$ を考えます [@bhansen2021, §13.25]。
+
+$$
+G_n(\theta)=\frac{\partial g_n(\theta)}{\partial\theta'},
+\qquad Q=E\left[\frac{\partial g_i(\theta_0)}{\partial\theta'}\right].
+$$
+
+$W_n$ を固定すると、@eq-nf-gmm-criterion の勾配は
+
+$$
+\nabla_\theta J_n(\theta)=2nG_n(\theta)'W_n g_n(\theta).
+$$ {#eq-nf-gmm-gradient}
+
+Hessian の各要素は
+
+$$
+\frac{\partial^2J_n}{\partial\theta_a\partial\theta_b}
+=2n\left[
+\frac{\partial g_n'}{\partial\theta_a}W_n
+\frac{\partial g_n}{\partial\theta_b}
++\sum_{j=1}^{\ell}(W_ng_n)_j
+\frac{\partial^2g_{nj}}{\partial\theta_a\partial\theta_b}
+\right].
+$$
+
+従って非線形モデルでは標本モーメントとその Jacobian を計算し、@sec-nf-optimization の Newton 法または BFGS で最小化できます。
+
+### 漸近分布
+
+::: {#prp-nf-gmm-nonlinear}
+一般的な正則性条件の下で、非線形 GMM 推定量は [@bhansen2021, Proposition 13.1]
+
+$$
+\sqrt n(\widehat\theta-\theta_0)\xrightarrow{d}N(0,V_W),
+$$
+
+$$
+V_W=(Q'WQ)^{-1}Q'W\Omega WQ(Q'WQ)^{-1}
+$$
+
+を満たします。ここで $\Omega=E[g_i(\theta_0)g_i(\theta_0)']$ です。効率的重み行列のもとでは $V_0=(Q'\Omega^{-1}Q)^{-1}$ となります。
+:::
+
+この分散の形は、一階条件 $G_n(\widehat\theta)'W_ng_n(\widehat\theta)=0$ と標本モーメントの一次展開
+
+$$
+g_n(\widehat\theta)=g_n(\theta_0)+
+G_n(\theta_0)(\widehat\theta-\theta_0)+o_p(n^{-1/2})
+$$
+
+から理解できます。正則性条件のもとで $G_n(\widehat\theta),G_n(\theta_0)\xrightarrow{p}Q$ なので、
+
+$$
+\sqrt n(\widehat\theta-\theta_0)
+=-(Q'WQ)^{-1}Q'W\sqrt n g_n(\theta_0)+o_p(1).
+$$
+
+中心極限定理から上述の sandwich 共分散が得られます。共分散推定には最終推定値での $G_n(\widehat\theta)$ と中心化した標本モーメントの共分散を用います。二段階推定および反復推定は線形モデルと同じ重み更新で行います。
+
+## Continuously Updated GMM {#sec-nf-gmm-cue}
+
+continuously updated estimator (CU-GMM) は重み行列を候補パラメータごとに更新します [@bhansen2021, §13.20]。
+
+$$
+\widehat\theta_\mathrm{CU}=\arg\min_\theta
+n g_n(\theta)'\left[\frac1n\sum_i g_i(\theta)g_i(\theta)'\right]^{-1}
+g_n(\theta)
+$$
+
+を解きます。反復 GMM では各最小化問題の中で重み行列を固定しますが、CU-GMM では目的関数の評価ごとに重み行列が変わります。そのため二つの推定量の一階条件は異なります。
+
+## Bootstrap {#sec-nf-gmm-bootstrap}
+
+bootstrap では元の標本から観測単位で復元抽出し、各 bootstrap 標本で推定を繰り返します [@bhansen2021, §13.26]。過剰識別された GMM における recentered bootstrap は、bootstrap の標本モーメントから元の推定値における標本モーメントを引いて、
+
+$$
+J_n^{**}(\theta)
+=n[g_n^*(\theta)-g_n(\widehat\theta)]'
+W_n^*[g_n^*(\theta)-g_n(\widehat\theta)]
+$$
+
+を最小化します。$g_n^*$ は復元抽出した標本から計算したモーメントです。元の標本を固定した条件付き期待値は $E^*[g_n^*(\widehat\theta)]=g_n(\widehat\theta)$ なので、再中心化後のモーメントは bootstrap 母集団において平均零になります。
+
+効率的重み行列を用いた再中心化 criterion の最小値を $J^{**}_b$ とすれば、過剰識別検定の bootstrap $p$ 値は
+
+$$
+\widehat p^*=\frac1B\sum_{b=1}^B1\{J_b^{**}>J\}
+$$
+
+です。bootstrap の百分位区間と percentile-$t$ 区間も利用できます [@bhansen2021, §13.26]。
+
+## 条件付きモーメントと最適操作変数 {#sec-nf-gmm-conditional}
+
+最適操作変数を求めます [@bhansen2021, §13.27]。経済モデルがスカラー誤差 $e_i(\theta)$ について
+
+$$
+E[e_i(\theta_0)\mid Z_i]=0
+$$
+
+を含意する場合を考えます。任意の可積分な操作変数関数 $\phi(Z_i)$ について、反復期待値の法則により
+
+$$
+E[\phi(Z_i)e_i(\theta_0)]
+=E[\phi(Z_i)E(e_i(\theta_0)\mid Z_i)]=0
+$$
+
+が成立します。$R_i=E[\partial e_i(\theta_0)/\partial\theta\mid Z_i]$、$\sigma_i^2=E[e_i(\theta_0)^2\mid Z_i]$ とすると、最適操作変数は
+
+$$
+A_i=-\sigma_i^{-2}R_i
+$$
+
+です。$g_i(\theta)=A_ie_i(\theta)$ は $k$ 個のモーメントを持ちます。線形モデル $e_i=Y_i-X_i'\theta$ では $R_i=-E[X_i\mid Z_i]$ なので、
+
+$$
+A_i=\frac{E[X_i\mid Z_i]}{\sigma_i^2}.
+$$
+
+外生的な線形回帰では $X_i=Z_i$ であり、最適操作変数を使う GMM は一般化最小二乗法 (GLS) に対応します。
+
+## R による数値例
+
+### 線形モデル
+
+真値 $\theta_0=(1,2)'$ の線形モデルを考えます。独立な標準正規変数 $z_1,z_2,v,\eta$ から
+
+$$
+x=z_1+0.6z_2+v,\qquad
+e=(0.5+|z_1|)\eta+0.4v,\qquad
+y=1+2x+e
+$$
+
+を生成します。$X=(1,x)'$、$Z=(1,z_1,z_2)'$ です。$x$ と $e$ は $v$ を共有するため内生性があり、一方で $E[e\mid Z]=0$ が成立します。誤差の条件付き分散は $(0.5+|z_1|)^2+0.16$ です。三つのモーメントから二つのパラメータを推定します。
+
+```{r}
+#| label: fit-gmm-linear
+#| echo: true
+d <- gmm_linear_example()
+fit1 <- gmm_linear_steps(d$y,d$X,d$Z,steps=1L)
+fit2 <- gmm_linear_steps(d$y,d$X,d$Z,steps=2L)
+fiti <- gmm_linear_steps(d$y,d$X,d$Z,steps=Inf)
+stopifnot(fiti$converged)
+```
+
+```{r}
+#| label: tbl-gmm-linear
+#| tbl-cap: "線形 GMM の推定値と標準誤差"
+dcdp_table(data.frame(Method=c("True","2SLS","Two-step GMM","Iterated GMM"),
+  Intercept=c(d$truth[1],fit1$theta[1],fit2$theta[1],fiti$theta[1]),
+  Slope=c(d$truth[2],fit1$theta[2],fit2$theta[2],fiti$theta[2]),
+  SE_intercept=c(NA,fit1$se[1],fit2$se[1],fiti$se[1]),
+  SE_slope=c(NA,fit1$se[2],fit2$se[2],fiti$se[2])))
+```
+
+```{r}
+#| label: tbl-gmm-j
+#| tbl-cap: "効率的 GMM の過剰識別検定"
+dcdp_table(rbind(data.frame(Method="Two-step",as.list(gmm_j_test(fit2,efficient=TRUE))),
+         data.frame(Method="Iterated",as.list(gmm_j_test(fiti,efficient=TRUE)))))
+```
+
+```{r}
+#| label: fig-gmm-iteration
+#| fig-cap: "反復 GMM のパラメータ更新"
+#| fig-width: 7
+#| fig-height: 3.8
+hist <- data.frame(iteration=seq_len(nrow(fiti$history))-1,
+                   slope=fiti$history[,2])
+ggplot(hist,aes(iteration,slope))+
+  geom_line(color=okabe_ito[5],linewidth=.8)+
+  geom_point(color=okabe_ito[5])+
+  geom_hline(yintercept=tail(hist$slope,1),linetype="dashed",color=okabe_ito[6])+
+  labs(x="Iteration",y="Slope estimate") +
+  scale_x_continuous(labels=dcdp_number) +
+  scale_y_continuous(labels=dcdp_number)
+```
+
+### 非線形モデル
+
+次に $Y_i=\exp(\theta_0 x_i)+e_i$、$E[e_i\mid x_i]=0$、$\theta_0=0.7$ のモデルを考えます。$Z_i=(1,x_i,x_i^2)'$ として
+
+$$
+g_i(\theta)=Z_i[Y_i-\exp(\theta x_i)],\qquad
+G_n(\theta)=-\frac1n\sum_i Z_i x_i\exp(\theta x_i).
+$$
+
+このモーメントと解析的 Jacobian を使い、二段階の非線形 GMM を実行します。
+
+```{r}
+#| label: fit-gmm-nonlinear
+#| echo: true
+ex <- gmm_nonlinear_example()
+nl1 <- gmm_nonlinear(ex$M,ex$D,start=.2)
+nl2 <- gmm_nonlinear(ex$M,ex$D,start=nl1$theta,
+                     W=solve(nl1$Omega))
+```
+
+```{r}
+#| label: tbl-gmm-nonlinear
+#| tbl-cap: "非線形 GMM の推定値と標準誤差"
+dcdp_table(data.frame(Method=c("True","One-step","Two-step"),
+              Estimate=c(ex$truth,nl1$theta,nl2$theta),
+              SE=c(NA,nl1$se,nl2$se)))
+```
+
+```{r}
+#| label: fig-gmm-nonlinear
+#| fig-cap: "非線形 GMM criterion と推定値（One-step GMM）"
+#| fig-width: 7
+#| fig-height: 4.2
+theta_grid <- seq(.3,1.1,length.out=201)
+curve <- do.call(rbind,lapply(seq_along(list(nl1,nl2)),function(j) {
+  fit <- list(nl1,nl2)[[j]]
+  vals <- vapply(theta_grid,function(t) {
+    g <- colMeans(ex$M(t))
+    drop(crossprod(g,fit$W%*%g))
+  },numeric(1))
+  data.frame(theta=theta_grid,value=vals,
+             method=c("One-step","Two-step")[j])
+}))
+mins <- data.frame(theta=c(nl1$theta,nl2$theta),
+                   value=c(nl1$criterion,nl2$criterion)/length(ex$y),
+                   method=c("One-step","Two-step"))
+plot_fig_gmm_nonlinear <- function(condition) {
+  ggplot(dcdp_slice(curve,"method",condition),aes(theta,value))+
+    geom_line(color=okabe_ito[5],linewidth=.8)+
+    geom_point(data=dcdp_slice(mins,"method",condition),color=okabe_ito[6],size=2.5)+
+    labs(x=expression(theta),y=expression(J[n]/n)) +
+    scale_x_continuous(labels=dcdp_number) +
+    scale_y_continuous(labels=dcdp_number)
+}
+plot_fig_gmm_nonlinear("One-step")
+```
+
+```{r}
+#| label: fig-gmm-nonlinear-two-step
+#| fig-cap: "非線形 GMM criterion と推定値（Two-step GMM）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_gmm_nonlinear("Two-step")
+```

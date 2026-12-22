@@ -1,0 +1,160 @@
+# 大数の法則と中心極限定理 {#sec-stat-asymptotic}
+
+標本数が増加するときの推定量の性質を調べます [@bhansenprob2021, chs. 7–8; §18.5]。
+
+## 確率収束と大数の法則
+
+任意の $\varepsilon>0$ について $P(|Z_n-z|>\varepsilon)\to0$ なら $Z_n\xrightarrow{p}z$ と書きます。推定量が真の母数に確率収束する性質が一致性です。
+
+非負変数 $W$ について $E[W]\ge aP(W\ge a)$ ($a>0$) なので $P(W\ge a)\le E[W]/a$ です。$W=(X-\mu)^2$ とすればChebyshevの不等式
+
+$$
+P(|X-\mu|\ge\varepsilon)\le\frac{\sigma^2}{\varepsilon^2}
+$$
+
+を得ます。独立同分布で有限分散なら @sec-stat-sampling より
+
+$$
+P(|\bar X_n-\mu|\ge\varepsilon)
+\le\frac{\sigma^2}{n\varepsilon^2}\to0.
+$$
+
+これは弱大数の法則の有限分散の場合の証明です。HansenのTheorem 7.5は有限絶対一次モーメント $E|X|<\infty$ のi.i.d.標本でも成立します。証明では $X$ を $[-M,M]$ 内に切断した $X^{(M)}=X\mathbf1\{|X|\le M\}$ に有限分散の結果を適用します。残りの標本平均の絶対値の期待値は $E[|X|\mathbf1\{|X|>M\}]$ 以下であり、$M\to\infty$ で零になります。母平均の切断誤差も同じ量以下です。三角不等式と非負変数の不等式を使い、最初に $M$ を十分大きく固定し、その後 $n\to\infty$ とすれば結論を得ます。
+
+強大数の法則では収束が確率1で生じます。i.i.d.かつ $E|X|<\infty$ なら $\bar X_n\to\mu$ almost surely です（Hansen §7.13）。確率収束と概収束は区別します。
+
+### 確率不等式による大数の法則の証明
+
+非負の確率変数 $Y$ と $a>0$ について $Y\ge a\mathbf1\{Y\ge a\}$ なので、期待値を取れば $EY\ge aP(Y\ge a)$ です。従って $P(Y\ge a)\le EY/a$ です（Markovの不等式）。$Y=(X-\mu)^2,a=\varepsilon^2$ とすれば
+
+$$
+P(|X-\mu|\ge\varepsilon)\le\frac{\operatorname{Var}(X)}{\varepsilon^2}.
+$$
+
+これはChebyshevの不等式です。独立同分布標本で有限の分散がある場合、$E\bar X_n=\mu,\operatorname{Var}(\bar X_n)=\sigma^2/n$ を代入すると
+
+$$
+P(|\bar X_n-\mu|\ge\varepsilon)\le
+\frac{\sigma^2}{n\varepsilon^2}\longrightarrow0.
+$$
+
+任意の固定した $\varepsilon>0$ について成立するので、これが有限分散の場合の弱大数の法則の証明です。例えばBernoulli標本で $p=1/2$、$\varepsilon=0.1$、$n=1000$ では上界は0.025です。これは誤差が0.1以上となる確率についての保守的な上界であり、実際の確率そのものではありません。
+
+
+
+## 分布収束と中心極限定理
+
+$Z_n$ のCDFが $Z$ のCDFの連続点で収束するとき $Z_n\xrightarrow{d} Z$ と書きます。i.i.d.標本で $E[X^2]<\infty$ ならLindeberg–Lévyの中心極限定理（Hansen Theorem 8.3）により
+
+$$
+\sqrt n(\bar X_n-\mu)\xrightarrow{d}N(0,\sigma^2).
+$$
+
+標本平均は確率収束しますが、誤差を $\sqrt n$ 倍すると非退化な分布が残ります。
+
+### 特性関数による導出
+
+$Y=X-\mu$ の特性関数 $\varphi(t)=E[e^{\mathrm i tY}]$ は有限二次モーメントの下で零近傍で二階微分可能です。$\varphi(0)=1$、$\varphi'(0)=\mathrm i E[Y]=0$、$\varphi''(0)=-E[Y^2]=-\sigma^2$ なので
+
+$$
+\varphi(t)=1-\tfrac12\sigma^2t^2+o(t^2).
+$$
+
+独立性から標準化された和の特性関数は
+
+$$
+\left[\varphi(t/\sqrt n)\right]^n
+=\left[1-\frac{\sigma^2t^2}{2n}+o(n^{-1})\right]^n
+\longrightarrow e^{-\sigma^2t^2/2}.
+$$
+
+右辺は $N(0,\sigma^2)$ の特性関数です。Lévyの連続性定理によって分布収束を得ます。
+
+多変量の場合、各固定ベクトル $a$ について $a'X_i$ に一変量CLTを適用すると、極限は $N(0,a'\Sigma a)$ です。Cramér–Woldの定理から
+
+$$
+\sqrt n(\bar X_n-\mu)\xrightarrow{d}N(0,\Sigma)
+$$
+
+となります（Theorems 8.4–8.5）。
+
+### 中心極限定理の尺度と近似の意味
+
+大数の法則は $\bar X_n-\mu\to_p0$ という結果ですが、そのままでは標準誤差や信頼区間を計算できません。$\sqrt n$ を掛けると分散が $n(\sigma^2/n)=\sigma^2$ となるので、誤差の消えない尺度で分布を調べられます。標準化した
+
+$$
+Z_n=\frac{\sqrt n(\bar X_n-\mu)}{\sigma}
+$$
+
+は各 $n$ で平均零、分散1ですが、有限標本で標準正規とは限りません。中心極限定理は $P(Z_n\le z)\to\Phi(z)$ という分布収束です。例えば $p=0.3$ のBernoulli標本で $n=100$ なら標準誤差は $\sqrt{0.21/100}\simeq0.0458$ です。正規近似では標本比率の約95%が $0.3\pm1.96(0.0458)$ に入ります。有限標本の正確な確率は二項分布を用いる必要があります。
+
+多変量標本では任意の固定ベクトル $a$ に対して $a'X_i$ に一変量の中心極限定理を適用すると
+
+$$
+a'\sqrt n(\bar X_n-\mu)\xrightarrow{d}N(0,a'\Sigma a)
+$$
+
+となります。すべての線形結合について成立するためCramér–Woldの定理により $\sqrt n(\bar X_n-\mu)\to_d N(0,\Sigma)$ です。成分ごとの中心極限定理だけでなく、任意の線形結合に適用することが同時分布を特徴づけるために必要です。
+
+## 連続写像定理とSlutskyの定理
+
+$Z_n\xrightarrow{p}z$、$h$ が $z$ で連続なら $h(Z_n)\xrightarrow{p}h(z)$ です。実際、任意の $\varepsilon>0$ に対しある $\delta>0$ が存在し、$|Z_n-z|<\delta$ なら $|h(Z_n)-h(z)|<\varepsilon$ なので、後者が破れる確率は前者が破れる確率以下です。
+
+分布収束の場合にも、極限変数が写像の不連続点を取る確率が零なら連続写像定理が成立します。$Z_n\xrightarrow{d}Z,c_n\xrightarrow{p}c$ のときSlutskyの定理により $Z_n+c_n\xrightarrow{d}Z+c$、$c_nZ_n\xrightarrow{d}cZ$、$c\ne0$ なら $Z_n/c_n\xrightarrow{d}Z/c$ です。
+
+## 確率的オーダーとDelta法
+
+$Z_n=o_p(1)$ は確率収束で零になること、$Z_n=O_p(1)$ は確率的に有界であることです。後者は任意の $\varepsilon>0$ についてある有限 $M$ と $N$ が存在し、$n\ge N$ なら $P(\|Z_n\|>M)<\varepsilon$ となることです。$o_p(1)O_p(1)=o_p(1)$ です。
+
+$\sqrt n(\hat\theta-\theta)\xrightarrow{d}N(0,V)$ とし、$h$ が $\theta$ の近傍で連続微分可能ならTaylor展開から
+
+$$
+\begin{aligned}
+\sqrt n[h(\hat\theta)-h(\theta)]
+&=Dh(\theta)\sqrt n(\hat\theta-\theta)+o_p(1)\\
+&\xrightarrow{d}N(0,Dh(\theta)V Dh(\theta)').
+\end{aligned}
+$$
+
+ここでJacobianを出力×入力の次元で定義しています（@sec-math-multivariate）。剰余は $\|\hat\theta-\theta\|$ に比べて小さいので、$\sqrt n(\hat\theta-\theta)=O_p(1)$ を使えば $o_p(1)$ になります。これはDelta法です。
+
+例として $p\in(0,1)$ のBernoulli標本の成功率 $\hat p$ を対数オッズ $h(p)=\log[p/(1-p)]$ に変換します。$h'(p)=1/[p(1-p)]$ なので、極限分散は $1/[p(1-p)]$ です。境界の標本では対数オッズを定義できませんが、$p$ が内点ならその確率は漸近的に零です。
+
+### Delta法の剰余項と非線形変換
+
+$g:\mathbb R^k\to\mathbb R^\ell$ が真値 $\theta_0$ で全微分可能であり、$\sqrt n(\hat\theta-\theta_0)\to_dN(0,V)$ とします。Taylorの一次展開から
+
+$$
+g(\hat\theta)-g(\theta_0)=G(\hat\theta-\theta_0)+r(\hat\theta-\theta_0),
+\quad
+\frac{\|r(h)\|}{\|h\|}\longrightarrow0,
+$$
+
+ここで $G=Dg(\theta_0)$ は $\ell\times k$ 行列です。中心極限定理の仮定から $\sqrt n\|\hat\theta-\theta_0\|=O_p(1)$、また一致性と剰余の定義から $\|r(\hat\theta-\theta_0)\|/\|\hat\theta-\theta_0\|=o_p(1)$ です。この二つの積が $o_p(1)$ なので
+
+$$
+\sqrt n[g(\hat\theta)-g(\theta_0)]
+=G\sqrt n(\hat\theta-\theta_0)+o_p(1)
+\to_dN(0,GVG').
+$$
+
+例えば比率 $g(a,b)=a/b$ ($b\ne0$) のJacobianは $(1/b,-a/b^2)$ です。分散は
+
+$$
+\frac{V_{11}}{b^2}+\frac{a^2V_{22}}{b^4}
+-\frac{2aV_{12}}{b^3}.
+$$
+
+
+
+## 一様大数の法則
+
+各 $\theta$ における標本平均 $g_n(\theta)=n^{-1}\sum_i g(X_i,\theta)$ の点ごとの収束だけでは、標本から選んだ $\hat\theta$ での近似誤差を制御できません。必要な性質は
+
+$$
+\sup_{\theta\in\Theta}\|g_n(\theta)-E[g(X,\theta)]\|\xrightarrow{p}0
+$$
+
+です。Hansen Theorem 18.2(c) はi.i.d.標本、コンパクトな $\Theta$、ほとんど確実な $\theta$ についての連続性、可積分な包絡関数 $G(X)\ge\sup_\theta\|g(X,\theta)\|$ を十分条件とします。
+
+証明では、各固定点 $\theta$ の近傍での関数の振動の期待値を任意に小さくできることを連続性と支配収束から得ます。コンパクト性によりその近傍から有限個を選んで全域を覆います。各中心点での誤差と近傍内の振動の標本平均に弱大数の法則を適用します。有限個の最大値を取っても確率収束が保たれるので、全域で誤差を任意に小さくできます。これが @sec-nf-ml-consistency と @sec-nf-gmm-asymptotic の一致性の議論につながります。

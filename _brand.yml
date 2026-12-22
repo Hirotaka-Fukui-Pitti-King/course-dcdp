@@ -1,0 +1,7 @@
+color:
+  palette:
+    ink: "#17354B"
+    teal: "#176B78"
+    gray: "#F1F4F5"
+  primary: teal
+  foreground: ink

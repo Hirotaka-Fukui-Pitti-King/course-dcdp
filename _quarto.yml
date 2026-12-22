@@ -1,0 +1,132 @@
+project:
+  type: book
+  output-dir: _book
+  execute-dir: project
+
+book:
+  title: "Dynamic Discrete Choice: Econometrics and Computation"
+  author: Hirotaka Fukui
+  date: last-modified
+  downloads: [pdf]
+  sidebar:
+    search: true
+  chapters:
+    - index.qmd
+    - part: 数学の基礎
+      chapters:
+        - lesson/mathematics/02-matrix-algebra.qmd
+        - lesson/mathematics/08-linear-equations.qmd
+        - lesson/mathematics/09-eigenvalues.qmd
+        - lesson/mathematics/22-numerical-linear-algebra.qmd
+        - lesson/mathematics/10-limits-and-continuity.qmd
+        - lesson/mathematics/03-calculus-and-comparative-statics.qmd
+        - lesson/mathematics/12-multivariable-calculus.qmd
+        - lesson/mathematics/13-implicit-comparative-statics.qmd
+        - lesson/mathematics/14-univariate-optimization.qmd
+        - lesson/mathematics/04-optimization.qmd
+        - lesson/mathematics/15-multivariate-optimization.qmd
+        - lesson/mathematics/05-constrained-optimization.qmd
+        - lesson/mathematics/16-inequality-optimization.qmd
+        - lesson/mathematics/06-integral-calculus.qmd
+        - lesson/mathematics/19-improper-multiple-integrals.qmd
+        - lesson/mathematics/21-markov-chains.qmd
+    - part: 確率論・数理統計学の基礎
+      chapters:
+        - lesson/statistics/01-probability.qmd
+        - lesson/statistics/02-random-variables.qmd
+        - lesson/statistics/03-distributions.qmd
+        - lesson/statistics/04-joint-distributions.qmd
+        - lesson/statistics/05-sampling.qmd
+        - lesson/statistics/06-asymptotic-theory.qmd
+        - lesson/statistics/07-estimation-and-inference.qmd
+    - part: 数値解析・計量経済学の基礎
+      chapters:
+        - lesson/foundations/01-nfxp-foundations.qmd
+        - lesson/foundations/11-nonlinear-equations.qmd
+        - lesson/foundations/12-unconstrained-optimization.qmd
+        - lesson/foundations/02-constrained-optimization.qmd
+        - lesson/foundations/03-sparse-matrix-methods.qmd
+        - lesson/foundations/09-spectral-quadrature.qmd
+        - lesson/foundations/10-function-approximation.qmd
+        - lesson/foundations/08-monte-carlo-integration.qmd
+        - lesson/foundations/06-dynamic-programming.qmd
+        - lesson/foundations/07-maximum-likelihood.qmd
+        - lesson/foundations/04-gmm.qmd
+        - lesson/foundations/05-kernel-estimation.qmd
+    - part: 基準モデルと完全求解法
+      chapters:
+        - lesson/01-introduction.qmd
+        - lesson/02-nfxp.qmd
+        - lesson/03-mpec.qmd
+        - lesson/16-finite-horizon-ml.qmd
+        - lesson/17-simulation-interpolation.qmd
+        - lesson/18-smoothing-sieve.qmd
+        - lesson/15-index-invertibility.qmd
+    - part: Conditional Choice Probability Methods
+      chapters:
+        - lesson/04-ccp.qmd
+        - lesson/05-pml.qmd
+        - lesson/06-npl.qmd
+        - lesson/07-modified-npl.qmd
+        - lesson/08-fixed-point-estimation.qmd
+    - part: Conditional Choice Simulation
+      chapters:
+        - lesson/10-conditional-choice-simulation.qmd
+    - part: Finite Dependence
+      chapters:
+        - lesson/11-finite-dependence.qmd
+    - part: Euler Equation Methods
+      chapters:
+        - lesson/12-euler-equation.qmd
+        - lesson/13-eccp.qmd
+    - part: Simulation Methods
+      chapters:
+        - lesson/14-smm.qmd
+    - part: 推定法の比較
+      chapters:
+        - lesson/09-estimator-comparison.qmd
+    - references.qmd
+
+lang: ja
+bibliography: references.bib
+csl: chicago-author-date.csl
+number-depth: 3
+execute:
+  freeze: auto
+  cache: true
+  message: false
+  warning: false
+format:
+  html:
+    theme: [cosmo, brand]
+    css: styles.css
+    code-tools: true
+    lightbox: true
+    toc: true
+    code-fold: true
+    code-summary: "コードを表示"
+  jsbook-typst:
+    sansfont: Noto Sans JP
+    CJKmainfont: Noto Serif JP
+    CJKsansfont: Noto Sans JP
+    citeproc: true
+    execute:
+      echo: false
+knitr:
+  opts_chunk:
+    dev: svg
+    fig.width: 7
+    fig.height: 4
+    fig.align: center
+crossref:
+  fig-title: 図
+  fig-prefix: 図
+  tbl-title: 表
+  tbl-prefix: 表
+  eq-prefix: 式
+  thm-title: 定理
+  thm-prefix: 定理
+  prp-title: 命題
+  prp-prefix: 命題
+  def-title: 定義
+  def-prefix: 定義

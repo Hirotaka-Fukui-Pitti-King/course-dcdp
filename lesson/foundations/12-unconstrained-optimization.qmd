@@ -1,0 +1,274 @@
+# 非制約付き非線形最適化 {#sec-nf-unconstrained-optimization}
+
+@sec-math-multivariate-opt の内点の一階条件と @sec-math-optimization の二次Taylor近似を、最小点を探索するための逐次的な計算に用います。
+
+## 最適化：Newton、Line Search、BFGS {#sec-nf-optimization}
+
+目的関数 $f(\theta)$ の最小化を考えます。
+
+目的関数の微分を用いる最適化法を考えます [@judd1998, §4.3, pp. 103–105]。 $g=\nabla f$、$H$ を Hessian とすると
+
+$$
+f(\theta+s)\simeq f(\theta)+g(\theta)'s+\tfrac12s'H(\theta)s.
+$$
+
+$H$ が正定値なら近似問題の一意な最小点は $s=-H^{-1}g$ です。$g\ne0$ のとき $g's=-g'H^{-1}g<0$ なので下降方向です。不定 Hessian の場合は下降方向が保証されません。
+
+direction set method では探索方向 $d_k$ と幅 $\alpha_k$ を分けて求めます [@judd1998, §4.4, pp. 109–113]。
+
+$$
+\theta_{k+1}=\theta_k+\alpha_kd_k,\quad
+\alpha_k\in\arg\min_{\alpha\ge0} f(\theta_k+\alpha d_k)
+$$
+
+とします。正確な一次元最適化が高価なら近似的な line search を使います。最急降下法は $d=-g$、Newton 法は $d=-H^{-1}g$ です。
+
+### Newton方向と最急降下方向の導出
+
+勾配の第 $i$ 成分は $g_i=\partial f/\partial\theta_i$、Hessianの第 $(i,j)$ 成分は $H_{ij}=\partial^2 f/(\partial\theta_i\partial\theta_j)$ です。勾配は目的関数の変化率、Hessianは勾配自体の変化率を表します。移動量 $s$ の二次近似を $m(s)=f(\theta)+g's+s'Hs/2$ と書けば、その勾配は $g+Hs$ です。従って一階条件は
+
+$$
+g+Hs=0,\qquad Hs=-g.
+$$
+
+$H$ が正定値ならこの解が唯一の最小点です。最急降下法の方向 $d=-g$ は $g'd=-g'g<0$ を満たし、Newton方向は $g'd=-g'H^{-1}g<0$ を満たします。
+
+例えば $f(x,y)=x^2+4y^2$、現在点 $(1,1)$ なら勾配は $(2,8)'$、Hessianは $\operatorname{diag}(2,8)$ です。最急降下方向は $(-2,-8)'$、Newton方向は $(-1,-1)'$ です。Newton法は幅1で最小点に到達します。最急降下方向の一次元目的関数は $(1-2\alpha)^2+4(1-8\alpha)^2$、その微分は $-68+520\alpha$ なので最適な幅は $17/130$ です。曲率の違いが方向の違いとして現れます。
+
+### 探索方向とステップ幅を分ける理由
+
+正定値行列 $H$ を持つ二次目的関数 $f(\theta)=\tfrac12\theta'H\theta-b'\theta$ では、現在の勾配 $g=H\theta-b$ を用いると方向 $d$ に沿った関数は厳密に
+
+$$
+\phi(\alpha)=f(\theta+\alpha d)=f(\theta)+\alpha g'd+\frac{\alpha^2}{2}d'Hd
+$$
+
+です。$\phi'(\alpha)=g'd+\alpha d'Hd$ なので、$g'd<0$ なら正の最適ステップ幅は $\alpha^*=-g'd/(d'Hd)$ です。最急降下方向 $d=-g$ を使う場合は $\alpha^*=g'g/(g'Hg)$ です。
+
+例えば $H=\operatorname{diag}(1,10)$、$b=0$、$\theta=(1,1)'$ では $g=(1,10)'$、最急降下方向の厳密な幅は $101/1001$ です。従って新しい点は $(900/1001,-9/1001)'$ になります。一回の移動で両成分を同時に零にできません。Newton方向は $-H^{-1}g=(-1,-1)'$ で、幅1で解 $(0,0)'$ に到達します。曲率の違いを考慮することで、同じ勾配から異なる探索方向が得られます。
+
+一般の非線形問題で厳密な一次元最小化を毎回行う必要はありません。下降方向 $g'd<0$ に対する十分減少条件
+
+$$
+f(\theta+\alpha d)\le f(\theta)+c\alpha g'd,\quad 0<c<1
+$$
+
+を考えます。微分可能性から $f(\theta+\alpha d)=f(\theta)+\alpha g'd+o(\alpha)$ なので十分小さい正の $\alpha$ でこの条件は成立します。初期幅1から一定比率で幅を縮める方法はこの条件を満たすまで関数を評価します。勾配が零に近いときにも、関数値だけでなく勾配のノルムなどの停止指標を確認します。
+
+### BFGS
+
+BFGS では Hessian の近似を更新します [@judd1998, §4.4, pp. 113–115, Algorithm 4.6]。$B_k$ を正定値な Hessian 近似、$s_k=\theta_{k+1}-\theta_k$、$y_k=g_{k+1}-g_k$ とおくと、
+
+$$
+B_{k+1}=B_k-\frac{B_ks_ks_k'B_k}{s_k'B_ks_k}
++\frac{y_ky_k'}{y_k's_k}.
+$$ {#eq-nf-bfgs}
+
+直接代入すれば secant condition $B_{k+1}s_k=y_k$ が得られます。$y_k's_k>0$ なら正定値性も保たれます。任意の $z\ne0$ に対し
+
+$$
+z'B_{k+1}z=z'B_kz-
+\frac{(z'B_ks_k)^2}{s_k'B_ks_k}+\frac{(z'y_k)^2}{y_k's_k}.
+$$
+
+最初の二項は $B_k$ の定める内積の Cauchy–Schwarz 不等式により非負です。等号となるのは $z$ が $s_k$ の倍数の場合であり、その場合最後の項は正です。従って全体は正です。
+
+アルゴリズムは、正定値な $B_0$ を選び、$B_kd_k=-g_k$ を解き、line search で移動幅を決め、勾配差から @eq-nf-bfgs を更新するものです。R の optim(method="BFGS") は準 Newton 法の実装です。
+
+
+BFGSの $s_k$ は反復点の差、$y_k$ は勾配の差です。勾配の一次近似から $y_k\simeq H(\theta_k)s_k$ であり、両者の組は曲率についての情報を含みます。更新式に右から $s_k$ を掛けると
+
+$$
+\begin{aligned}
+B_{k+1}s_k
+&=B_ks_k-\frac{B_ks_k(s_k'B_ks_k)}{s_k'B_ks_k}
++\frac{y_k(y_k's_k)}{y_k's_k}\\
+&=B_ks_k-B_ks_k+y_k=y_k.
+\end{aligned}
+$$
+
+第二項は従来の近似による移動方向の作用を取り除き、第三項は新しい勾配差に置き換えます。この情報を次の探索方向の計算に用います。
+
+### Newton法と局所収束
+
+$\nabla f(\theta^*)=0$ を非線形方程式として見れば、JacobianはHessianです。$f$ が三階連続微分可能で、局所最小点でHessianが正定値なら、十分近い初期値からのNewton法は二次収束します（@sec-nf-newton の結果を適用）[@judd1998, §4.3, Theorem 4.3.1]。
+
+Line searchでは、下降方向 $d$ に対して目的関数を一次元に制限した $f(\theta+\alpha d)$ を調べます。以下の数値例では正確な一次元最小化の代わりに、$\alpha=1$ から始め、$f(\theta+\alpha d)\le f(\theta)+10^{-4}\alpha g'd$ を満たすまで $\alpha$ を半減します。これは近似的な探索幅の選択であり、JuddのAlgorithm 4.6の正確なline searchをそのまま実装するものではありません。BFGSの曲率条件を満たさない場合は近似行列を保持します。
+
+探索幅の意味は $\varphi(\alpha)=f(\theta+\alpha d)$ と置くと明確になります。連鎖律より $\varphi'(0)=g'd<0$ です。Armijo条件の右辺は現在の目的関数値に一次近似の変化量 $\alpha g'd$ の一定割合を加えた値です。単に減少したかではなく、予測された減少に対して十分な減少が得られたかを判定します。条件が満たされないときは幅を半減し、再評価します。
+
+### 数値例
+
+非二次の目的関数としてRosenbrock関数
+
+$$
+f(x,y)=(1-x)^2+100(y-x^2)^2
+$$
+
+を最小化します。勾配とHessianは
+
+$$
+g(x,y)=\begin{pmatrix}2(x-1)-400x(y-x^2)\\200(y-x^2)\end{pmatrix},
+\quad H(x,y)=\begin{pmatrix}2+1200x^2-400y&-400x\\-400x&200\end{pmatrix}.
+$$
+
+唯一の大域最小点は $(1,1)$ です。初期値 $(-1.2,1)$ から最急降下、Newton、BFGSを比較します。全手法で勾配の最大絶対値を停止判定に用い、許容誤差 $10^{-6}$、反復上限200とします。反復上限で停止した手法は未収束として区別します。細長い谷に沿う探索方向の違いが反復経路に表れます。
+
+```{r}
+#| label: setup-nf-unconstrained
+#| cache: false
+source("R/newton_foundations.R")
+source("R/visualization.R")
+library(ggplot2)
+knitr::opts_chunk$set(cache.extra = tools::md5sum(c(
+  "R/newton_foundations.R", "R/visualization.R")))
+optimization_paths <- nf_opt_examples()
+optimization_contours <- nf_rosenbrock_contours()
+optimization_xlim <- range(c(-1.5, 1.25, optimization_paths$x))
+optimization_ylim <- range(c(-.25, 2, optimization_paths$y))
+optimization_methods <- c("Steepest descent", "Newton", "BFGS")
+optimization_colors <- setNames(okabe_ito[c(3, 5, 6)], optimization_methods)
+optimization_lines <- setNames(c("dotted", "solid", "longdash"), optimization_methods)
+```
+
+```{r}
+#| echo: true
+nf_opt_path(c(-1.2, 1), method = "BFGS") |> tail(1)
+```
+
+```{r}
+#| label: tbl-nf-unconstrained
+#| tbl-cap: "最終反復点と勾配残差"
+last_points <- do.call(rbind, lapply(optimization_methods, function(method_name)
+  tail(subset(optimization_paths, method == method_name), 1L)))
+dcdp_table(last_points[, c("method", "iteration", "x", "y", "value", "residual", "converged")])
+```
+
+```{r}
+#| label: fig-nf-unconstrained-path
+#| fig-cap: "Rosenbrock関数に対する探索経路"
+#| fig-width: 7
+#| fig-height: 5
+ggplot(optimization_paths, aes(x, y)) +
+  geom_path(data = optimization_contours, aes(x, y, group = level),
+            inherit.aes = FALSE, colour = "grey75", linewidth = .35) +
+  geom_path(aes(colour = method, linetype = method), linewidth = .8) +
+  geom_point(aes(colour = method), size = 1) +
+  annotate("point", x = 1, y = 1, shape = 4, size = 3) +
+  scale_colour_manual(values = optimization_colors, breaks = optimization_methods) +
+  scale_linetype_manual(values = optimization_lines, breaks = optimization_methods) +
+  scale_x_continuous(labels = dcdp_number) + scale_y_continuous(labels = dcdp_number) +
+  coord_cartesian(xlim = optimization_xlim, ylim = optimization_ylim) +
+  labs(x = "x", y = "y", colour = NULL, linetype = NULL) + theme_dcdp()
+```
+
+```{r}
+#| label: fig-nf-unconstrained-residual
+#| fig-cap: "勾配残差の収束過程"
+#| fig-width: 7
+#| fig-height: 4.5
+ggplot(subset(optimization_paths, residual > 0),
+       aes(iteration, residual, colour = method, linetype = method)) +
+  geom_line(linewidth = .8) +
+  scale_colour_manual(values = optimization_colors, breaks = optimization_methods) +
+  scale_linetype_manual(values = optimization_lines, breaks = optimization_methods) +
+  scale_x_continuous(labels = dcdp_number) + scale_y_log10(labels = dcdp_number) +
+  labs(x = "Iteration", y = "Gradient norm", colour = NULL, linetype = NULL) + theme_dcdp()
+```
+
+```{r}
+#| label: export-nf-unconstrained
+#| cache: false
+if (knitr::is_html_output()) ojs_define(optimizationData = optimization_paths,
+                                      optimizationContourData = optimization_contours)
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 探索方向と反復経路
+
+灰色の曲線は目的関数の等高線です。同一の等高線と座標軸の上で手法を切り替え、実際の探索経路を比較します。選択した反復までの経路を青色、現在の点を橙色で示します。探索幅は現在の点に到達するために採用された値です。
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+optimizationRows = transpose(optimizationData)
+optimizationContourRows = transpose(optimizationContourData)
+viewof optMethod = Inputs.select(["Steepest descent","Newton","BFGS"],{value:"BFGS",label:"Method"})
+optSelected = optimizationRows.filter(d=>d.method===optMethod)
+viewof optStep = Inputs.range([0,optSelected.length-1],{step:1,value:0,label:"Iteration"})
+optCurrent = optSelected[optStep]
+"Objective = "+dcdpNumber(optCurrent.value)+"; gradient norm = "+dcdpNumber(optCurrent.residual)+"; step length = "+(optStep===0?"—":dcdpNumber(optCurrent.alpha))+(optStep===optSelected.length-1?(optCurrent.converged?"; Converged":"; Iteration limit"):"")
+
+```
+
+```{ojs}
+dcdpPlot({width:Math.min(width,650),height:360,
+ x:{label:"x",domain:[Math.min(-1.5,...optimizationRows.map(d=>d.x)),Math.max(1.25,...optimizationRows.map(d=>d.x))]},
+ y:{label:"y",domain:[Math.min(-.25,...optimizationRows.map(d=>d.y)),Math.max(2,...optimizationRows.map(d=>d.y))]},
+ marks:[Plot.line(optimizationContourRows,{x:"x",y:"y",z:"level",stroke:"#999999",strokeOpacity:.65,strokeWidth:1,clip:true}),
+ Plot.line(optSelected.slice(0,optStep+1),{x:"x",y:"y",stroke:"#0072B2",strokeWidth:2}),
+ Plot.dot(optSelected.slice(0,optStep+1),{x:"x",y:"y",fill:"#0072B2",r:2}),
+ Plot.dot([{x:1,y:1}],{x:"x",y:"y",symbol:"cross",stroke:"#000000",r:5}),
+ Plot.dot([optCurrent],{x:"x",y:"y",fill:"#D55E00",r:5})]})
+```
+
+:::

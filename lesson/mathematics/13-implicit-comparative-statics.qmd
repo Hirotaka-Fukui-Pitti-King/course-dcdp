@@ -1,0 +1,81 @@
+# 陰関数定理 {#sec-math-implicit}
+
+## 一つの方程式と陰関数
+
+$y=f(x)$ のように従属変数を直接表す関数を陽関数と呼びます。これに対し
+
+$$
+F(y,x)=0
+$$
+
+によって $y$ と $x$ の関係が決まる場合、$y$ は陰関数として定まります。例えば
+
+$$
+y^2+x-9=0,\quad y>0
+$$
+
+を満たす $y$ は $y(x)=\sqrt{9-x}$ ($x<9$) です。陽関数の形に解けなくても、方程式を満たす点で $y$ の変化率を求めることができます。
+
+$F$ の偏導関数が連続で、$F(y_0,x_0)=0$、$F_y(y_0,x_0)\ne0$ なら、陰関数定理によりこの点の近くで微分可能な関数 $y=y(x)$ が定まり、
+
+$$
+F(y(x),x)=0.
+$$
+
+これを $x$ で微分して
+
+$$
+F_y(y(x),x)y'(x)+F_x(y(x),x)=0.
+$$
+
+従って
+
+$$
+\frac{dy}{dx}=-\frac{F_x}{F_y}.
+$$
+
+先の例では $F_y=2y,F_x=1$ なので $dy/dx=-1/(2y)$ です。$x=5$ では $y=2$、導関数は $-1/4$ です。陽関数 $\sqrt{9-x}$ を微分した結果 $-1/(2\sqrt{9-x})$ と一致します。
+
+## 多変数の陰関数定理
+
+$n$ 本の方程式によって未知変数 $x\in\mathbb R^n$ が決まり、パラメータ $a\in\mathbb R^k$ が変化するとします。
+
+$$
+F(x,a)=0,\qquad F:\mathbb R^{n+k}\to\mathbb R^n.
+$$
+
+$F$ が連続微分可能で、解の点で $D_xF$ が正則なら、陰関数定理により局所的に $x=x^*(a)$ が定まります。第 $\ell$ パラメータについて
+
+$$
+\sum_{j=1}^n
+\frac{\partial F_i}{\partial x_j}
+\frac{\partial x_j^*}{\partial a_\ell}
++\frac{\partial F_i}{\partial a_\ell}=0,
+\qquad i=1,\ldots,n.
+$$
+
+全方程式と全パラメータについてまとめると
+
+$$
+D_xF\,D_ax^*+D_aF=0,\qquad
+D_ax^*=-(D_xF)^{-1}D_aF.
+$$
+
+$D_xF$ は $n\times n$、$D_aF$ は $n\times k$、求める感度行列は $n\times k$ です。
+
+二つの方程式の場合、$F_1(x,y,a)=F_2(x,y,a)=0$ を $a$ で微分すると
+
+$$
+\begin{pmatrix}F_{1x}&F_{1y}\\F_{2x}&F_{2y}\end{pmatrix}
+\begin{pmatrix}x_a\\y_a\end{pmatrix}
+=-\begin{pmatrix}F_{1a}\\F_{2a}\end{pmatrix}.
+$$
+
+Jacobianの行列式を $J=F_{1x}F_{2y}-F_{1y}F_{2x}$ とすれば、Cramerの公式から
+
+$$
+\begin{aligned}
+x_a&=\frac{-F_{1a}F_{2y}+F_{1y}F_{2a}}J,\\
+y_a&=\frac{-F_{1x}F_{2a}+F_{2x}F_{1a}}J.
+\end{aligned}
+$$

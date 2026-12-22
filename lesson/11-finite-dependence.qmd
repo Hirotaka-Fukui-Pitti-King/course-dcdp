@@ -1,0 +1,1467 @@
+# Finite Dependence {#sec-finite-dependence}
+
+## 有限依存性の基本的なアイデア {#sec-fd-intuition}
+
+### CCP推定におけるMatrix Inversionの計算負担
+
+@sec-ccp では、NFXPのように候補となる構造パラメータの値ごとに最適価値関数の非線形なBellman方程式を解く代わりに、観測データから推定した条件付き選択確率（CCP）で将来の選択を固定する方法を学びました。状態が $M$ 個あり、推定されたCCPを $p$、それに対応する遷移行列を $P^p$、期待一期効用ベクトルを $r_\theta^p$ とすると、@sec-ccp-matrix-inversion の Matrix Inversion による政策評価は
+
+$$
+V_\theta^p=(I_M-\beta P^p)^{-1}r_\theta^p
+$$
+
+です。ここから今期の選択別価値 $v_a^\theta=u_a(\theta)+\beta P_a V_\theta^p$ を求めます。例えば二項選択では対数オッズに等しい選択別価値差を、
+
+$$
+\begin{aligned}
+\Delta^\theta
+&=v_1^\theta-v_0^\theta\\
+&=u_1(\theta)-u_0(\theta)
++\beta(P_1-P_0)(I_M-\beta P^p)^{-1}r_\theta^p
+\end{aligned}
+$$
+
+と計算します。効用が構造パラメータについて線形であれば、固定した政策に関する線形方程式は第二段階の最適化に先立って一度解けばよいですが、その計算自体は必要です。
+
+$P^p$ は $M\times M$ の行列です。一般の密行列として線形方程式を解く場合、係数行列の記憶に $O(M^2)$、その分解に $O(M^3)$ の計算量を要します（@sec-nf-linear）。例えば、各状態変数を10個の格子点で離散化するなら、2個の状態変数では状態数100ですが、4個では10,000になります。係数行列の要素数は10,000から100,000,000に増えます。状態遷移の疎性や特殊な行列構造を利用すれば計算量を削減できますが、多数の状態を持つモデルで政策価値を求める計算が依然として高価になる理由がわかります。
+
+それでは、そもそも選択確率を求めるために、すべての状態の政策価値を計算する必要があるのでしょうか。logitによる選択確率に必要なのは、価値関数の水準ではなく選択別価値の差です。現在の異なる選択から出発しても、ある有限回の行動の後に将来の状態分布が完全に一致するモデルでは、同じ状態分布に達した時点以降の価値は、二つの選択の価値差を取ると相殺されます。この性質を **有限依存性 (Finite Dependence)** と呼びます [@arcidiaconomiller2011, secs. 3.1–3.2]。その性質を利用すれば、Matrix Inversionで価値関数を計算してから差を取るのではなく、有限期間の効用とCCPから直接その差を計算できます。有限依存性が状態空間そのものを縮小するわけではありませんが、政策価値を全状態について同時に解く計算を省略できます。
+
+### 自動車買い替えモデルで考える有限依存性
+
+@sec-model で扱った自動車買い替えモデルを考えます。消費者は毎期、今の自動車を継続使用するか ($a=0$)、買い替えるか ($a=1$) を選択します。観測状態は新車価格と累積走行距離です。買い替えを行うと、それまでの累積走行距離はリセットされ、次期の走行距離は新車を基準とした走行距離の増分により決まります。新車価格の推移は消費者の買い替えの選択によって変わりません。
+
+時点 $t$ において同じ状態 $x$ の二人の消費者を考えましょう。一人は今の車を継続して使い、もう一人は買い替えます。時点 $t+1$ では、前者は以前の走行距離を引き継ぎますが、後者は新車に乗り換えているので、二人の走行距離の分布は一般に異なります。ここで、時点 $t+1$ には両者が買い替える経路を考えます。
+
+| 経路 | 時点 $t$ の選択 | 時点 $t+1$ の状態 | 時点 $t+1$ の選択 | 時点 $t+2$ の状態 |
+|---|---|---|---|---|
+| 継続使用から出発 | 継続使用 | 以前の車の走行距離から推移 | 買い替え | 新車を基準とする走行距離分布 |
+| 買い替えから出発 | 買い替え | 新車を基準とする走行距離分布 | 買い替え | 同じ新車を基準とする走行距離分布 |
+
+両経路で時点 $t+1$ に買い替えるので、時点 $t+2$ の走行距離の分布は同一です。新車価格についても、もとの価格が等しく、どちらの経路でも同じ外生的な価格遷移が2回行われるので、その分布は一致します。共通モデルでは走行距離と価格の遷移が条件付きで独立であり、従って価格を含む状態全体の分布が一致します。
+
+状態遷移行列を $P_0,P_1$ と書けば、この性質は任意の初期状態 $x$ について
+
+$$
+\underbrace{P_0(x,:)P_1}_{\text{継続使用、次に買い替え}}
+=
+\underbrace{P_1(x,:)P_1}_{\text{買い替え、次に買い替え}}
+$$
+
+と表せます。すべての初期状態をまとめると $P_0P_1=P_1P_1$ です。したがって時点 $t+2$ 以降の最適価値ベクトル $V_{t+2}$ がどのようなものであっても、
+
+$$
+\beta^2\{P_1(x,:)P_1-P_0(x,:)P_1\}V_{t+2}=0
+$$
+
+となります。
+
+重要なのは、消費者が実際に翌期に必ず買い替えると仮定するわけではないことです。@sec-ccp で得たCCPによる価値補正を使うと、任意に指定した将来の選択を基準に最適価値を表すことができます。つまり、翌期の買い替えは価値を表現するための補助的な行動です。翌期に買い替えるかどうかを再び最適化する必要はありません。次節ではこの代数的な表現を導出し、二つの経路を引き算することで将来価値の計算を省略できる理由を示します。
+
+この例では初期行動の後、共通の買い替えを1回行えば状態分布が一致します。これを一期間の有限依存性と呼びます。初期行動を取った期は数えず、初期行動の後に必要となる行動の回数が有限依存の期間数です。
+
+## 選択別価値の経路表現 {#sec-fd-path}
+
+### モデルとCCPによる価値補正
+
+有限期間または無限期間の単一主体モデルを考えます [@arcidiaconomiller2011, sec. 3.1, eqs. (3.1)–(3.5)]。有限状態空間を $\mathcal X=\{x_1,\ldots,x_M\}$、行動集合を $\mathcal A=\{0,\ldots,J-1\}$ とします。時点 $t$ の一期効用は $u_{at}(x;\theta)+\epsilon_{at}$、割引因子は $\beta\in(0,1)$ です。効用ショックは個人・時点・選択肢間で独立な標準Gumbel分布に従います。状態遷移は現在の状態と行動を条件とすると現在のショックに依存しません。以下の推定では経済主体の状態を観測できるとします。
+
+時点 $t$ の状態が $x$ のときに行動 $a$ を取った場合の次期状態 $y$ の確率を $P_{at}(x,y)$ とし、$M\times M$ の行確率行列にまとめます。時点 $t$ の選択別価値は
+
+$$
+v_{at}(x)=u_{at}(x)+\beta\sum_{y\in\mathcal X}P_{at}(x,y)V_{t+1}(y)
+$$
+
+です。パラメータ $\theta$ の表記は必要になるまで省略します。$u_{at}$、$v_{at}$、$V_t$ を状態順に並べた $M\times1$ の列ベクトルとして表すと、
+
+$$
+v_{at}=u_{at}+\beta P_{at}V_{t+1}.
+$$ {#eq-fd-choice-value}
+
+$V_t$ は当期の効用ショックが実現する前の最適価値です。有限期間の最終時点を $T$ とすると $V_{T+1}=0$ です。独立標準Gumbel分布のもとで、事前価値と選択確率は
+
+$$
+\begin{aligned}
+V_t(x)&=\gamma+\log\left(\sum_{a\in\mathcal A}\exp(v_{at}(x))\right),\\
+p_{kt}(x)&=\frac{\exp(v_{kt}(x))}{\sum_{a\in\mathcal A}\exp(v_{at}(x))}.
+\end{aligned}
+$$
+
+であり、$\gamma$ はEuler定数です（@eq-ccp-inverse、@eq-model-integrated-bellman）。任意の行動 $k$ について選択確率の対数を取ると、
+
+$$
+\begin{aligned}
+\log p_{kt}(x)
+&=v_{kt}(x)-\log\left(\sum_{a\in\mathcal A}\exp(v_{at}(x))\right)\\
+&=v_{kt}(x)-\{V_t(x)-\gamma\}.
+\end{aligned}
+$$
+
+第2行を $V_t(x)$ について解くと、
+
+$$
+V_t(x)=v_{kt}(x)+\psi_{kt}(x),\qquad
+\psi_{kt}(x)=\gamma-\log p_{kt}(x)
+$$ {#eq-fd-correction}
+
+を得ます。これが Arcidiacono and Miller の Lemma 1 の価値補正 [@arcidiaconomiller2011, eq. (3.5)] の独立標準Gumbelの場合です。平均零に正規化した極値ショックでは $\gamma$ が消えます。ここでは基準モデルの標準Gumbel分布を維持します。
+
+この式は当該状態で行動 $k$ が実際に選択された場合だけでなく、$p_{kt}(x)>0$ であるすべての利用可能な行動 $k$ について成立します。@eq-ccp-selection-correction で導いたGumbelの選択補正と同じ形ですが、ここでは任意の選択別価値 $v_{kt}$ と最適価値 $V_t$ との差として利用します。例えば、今期 $a$ を選択する場合の次期最適価値を、翌期の任意の共通行動 $k$ に関する価値へ置き換えることができます。
+
+$$
+\begin{aligned}
+v_{at}
+&=u_{at}+\beta P_{at}V_{t+1}\\
+&=u_{at}+\beta P_{at}(v_{k,t+1}+\psi_{k,t+1})\\
+&=u_{at}+\beta P_{at}(u_{k,t+1}+\psi_{k,t+1})
++\beta^2 P_{at}P_{k,t+1}V_{t+2}.
+\end{aligned}
+$$ {#eq-fd-first-substitution}
+
+第3行では、$v_{k,t+1}=u_{k,t+1}+\beta P_{k,t+1}V_{t+2}$ を代入しました。最適な翌期の選択に対応する $V_{t+1}$ を、行動 $k$ の一期効用、CCPで求められる価値補正、および二期先の最適価値によって表現したのです。この置換を繰り返すことで、次の一般的な経路表現が得られます。
+
+### 補助行動規則と経路表現
+
+初期状態を $x$、初期行動を $a$ に固定します。時点 $t+s$ ($s=1,\ldots,\rho$) の状態 $y$ において行動 $k$ を指定する確率を $d_{ks}^a(y)$ とします。各行動規則は
+
+$$
+d_{ks}^a(y)\geq 0,\qquad \sum_{k\in\mathcal A}d_{ks}^a(y)=1
+$$
+
+を満たすとします。有限期間では $t+\rho\leq T$ です。特定の行動を確率1で指定することも、複数の行動に確率を割り当てることもできます。初期行動 $a$ および実現した将来状態 $y$ に応じて異なる規則を選んでよい点が重要です。これらは観測される最適CCPではなく、価値関数を表現するための補助行動規則です。
+
+まず補助行動規則に従った場合の状態分布を計算します。$\mu_s^a(y)$ を、時点 $t$ に状態 $x$ で行動 $a$ を選択し、その後に上の補助規則に従った場合に時点 $t+s$ の状態が $y$ となる確率とします。$\mu_s^a$ は $1\times M$ の行ベクトルです。
+
+最初の遷移では行動 $a$ が指定されているため、
+
+$$
+\mu_1^a=P_{at}(x,:).
+$$
+
+時点 $t+s$ の状態が $y$ であることを所与とすると、各行動の選択確率で重み付けした次期状態 $z$ の確率は、
+
+$$
+Q_s^a(y,z)
+=\sum_{k\in\mathcal A}d_{ks}^a(y)P_{k,t+s}(y,z).
+$$
+
+行列表示では
+
+$$
+Q_s^a=\sum_{k\in\mathcal A}\operatorname{diag}(d_{ks}^a)P_{k,t+s}.
+$$
+
+従って次期の状態分布は全確率の法則を用いて、
+
+$$
+\begin{aligned}
+\mu_{s+1}^a(z)
+&=\sum_{y\in\mathcal X}\mu_s^a(y)
+\sum_{k\in\mathcal A}d_{ks}^a(y)P_{k,t+s}(y,z)\\
+&=\sum_{y\in\mathcal X}\mu_s^a(y)Q_s^a(y,z).
+\end{aligned}
+$$
+
+これを行ベクトルで表すと、
+
+$$
+\begin{aligned}
+\mu_1^a&=P_{at}(x,:),\\
+Q_s^a&=\sum_k\operatorname{diag}(d_{ks}^a)P_{k,t+s},\\
+\mu_{s+1}^a&=\mu_s^a Q_s^a.
+\end{aligned}
+$$ {#eq-fd-distribution}
+
+$Q_s^a$ は行確率行列であり、$\sum_y\mu_s^a(y)=1$ です。したがって例えば $\mu_2^a=P_{at}(x,:)Q_1^a$、$\mu_3^a=P_{at}(x,:)Q_1^aQ_2^a$ により将来の分布を順に求めることができます。
+
+次に、各期の価値を補助規則のもとで表します。@eq-fd-correction を使って、各状態 $y$ における補正後の一期報酬を
+
+$$
+b_s^a(y)=\sum_{k\in\mathcal A}d_{ks}^a(y)
+[u_{k,t+s}(y)+\psi_{k,t+s}(y)]
+$$
+
+と定義します。$b_s^a$ は $M\times1$ の列ベクトルです。補助規則で行動を選び、価値補正を加えた報酬であり、実際の政策の変更を意味しません。
+
+@eq-fd-correction がすべての行動 $k$ について成立するので、$\sum_k d_{ks}^a(y)=1$ を使うと、
+
+$$
+\begin{aligned}
+V_{t+s}(y)
+&=\sum_k d_{ks}^a(y)V_{t+s}(y)\\
+&=\sum_k d_{ks}^a(y)
+[v_{k,t+s}(y)+\psi_{k,t+s}(y)]\\
+&=\sum_k d_{ks}^a(y)\left[
+u_{k,t+s}(y)+\psi_{k,t+s}(y)
++\beta\sum_{z\in\mathcal X}P_{k,t+s}(y,z)V_{t+s+1}(z)
+\right]\\
+&=b_s^a(y)+\beta\sum_{z\in\mathcal X}Q_s^a(y,z)V_{t+s+1}(z).
+\end{aligned}
+$$
+
+従って、
+
+$$
+V_{t+s}=b_s^a+\beta Q_s^aV_{t+s+1}.
+$$ {#eq-fd-path-recursion}
+
+この等式は補助規則が最適でなくても成立します。$\psi_{k,t+s}$ が元の最適価値との差を補正しているからです。
+
+::: {#thm-fd-path}
+初期状態 $x$ および初期行動 $a$ を固定し、将来 $\rho$ 期間の補助行動規則を任意に定めます。そのとき選択別価値は
+
+$$
+v_{at}(x)=u_{at}(x)+
+\sum_{s=1}^{\rho}\beta^s\mu_s^a b_s^a+
+\beta^{\rho+1}\mu_{\rho+1}^aV_{t+\rho+1}
+$$ {#eq-fd-path}
+
+と表されます [@arcidiaconomiller2011, Theorem 1, eqs. (3.6)–(3.8)]。
+:::
+
+::: {.proof}
+最初の選択別価値の定義に $\mu_1^a=P_{at}(x,:)$ を代入することで、
+
+$$
+v_{at}(x)=u_{at}(x)+\beta\mu_1^aV_{t+1}
+$$
+
+を得ます。ここに @eq-fd-path-recursion の $s=1$ を代入すると、
+
+$$
+\begin{aligned}
+v_{at}(x)
+&=u_{at}(x)+\beta\mu_1^a[b_1^a+\beta Q_1^aV_{t+2}]\\
+&=u_{at}(x)+\beta\mu_1^ab_1^a+\beta^2\mu_2^aV_{t+2},
+\end{aligned}
+$$
+
+となり、$\rho=1$ のときの結果を得ます。さらに $s=2$ の置換を行うと、
+
+$$
+\begin{aligned}
+v_{at}(x)
+&=u_{at}(x)+\beta\mu_1^ab_1^a+
+\beta^2\mu_2^a[b_2^a+\beta Q_2^aV_{t+3}]\\
+&=u_{at}(x)+\beta\mu_1^ab_1^a+
+\beta^2\mu_2^ab_2^a+\beta^3\mu_3^aV_{t+3}.
+\end{aligned}
+$$
+
+一般に $\rho$ 期間の式が成立すると仮定します。最後の項に $V_{t+\rho+1}=b_{\rho+1}^a+\beta Q_{\rho+1}^aV_{t+\rho+2}$ を代入すると、
+
+$$
+\begin{aligned}
+\beta^{\rho+1}\mu_{\rho+1}^aV_{t+\rho+1}
+&=\beta^{\rho+1}\mu_{\rho+1}^ab_{\rho+1}^a\\
+&\quad+\beta^{\rho+2}\mu_{\rho+1}^aQ_{\rho+1}^aV_{t+\rho+2}\\
+&=\beta^{\rho+1}\mu_{\rho+1}^ab_{\rho+1}^a
++\beta^{\rho+2}\mu_{\rho+2}^aV_{t+\rho+2}.
+\end{aligned}
+$$
+
+したがって $\rho+1$ 期間の式も成立します。帰納法により任意の有限期間 $\rho$ について結果が成立します（有限期間モデルでは $t+\rho\le T$）。
+:::
+
+$\mu_s^a b_s^a$ は行ベクトルと列ベクトルの積であり、時点 $t+s$ の補正後の一期報酬の期待値です。これを状態と選択について明示的に書くと、
+
+$$
+\mu_s^a b_s^a=\sum_{y\in\mathcal X}\sum_{k\in\mathcal A}
+\mu_s^a(y)d_{ks}^a(y)
+[u_{k,t+s}(y)+\gamma-\log p_{k,t+s}(y)].
+$$
+
+つまり @eq-fd-path は、指定した行動列によって状態 $y$ に到達し行動 $k$ を取る確率を重みとして、各期の効用と価値補正の和を割り引いて足し合わせたものに、最後の継続価値を加えた表現です。有限期間モデルでは $\rho=T-t$ と置けば $V_{T+1}=0$ なので最後の項も消え、全期間の経路表現になります。
+
+## 有限依存性 {#sec-fd-condition}
+
+@eq-fd-path を用いると、選択別価値の計算は有限期間の項と最後に残る将来価値の項に分かれます。選択確率の計算には、二つの選択別価値 $v_{at}(x)$ と $v_{a't}(x)$ の差が必要です。そこで、二つの初期行動に対して補助行動規則を適切に選び、最後に残る将来価値の項を一致させることを考えます [@arcidiaconomiller2011, sec. 3.2, eqs. (3.9)–(3.11)]。
+
+::: {#def-fd}
+初期状態 $x$、時点 $t$、初期行動 $a$ と $a'$ に対し、それぞれの初期行動の後に $\rho$ 期間の補助行動規則を適切に選ぶことで
+
+$$
+\mu_{\rho+1}^a=\mu_{\rho+1}^{a'}
+$$ {#eq-fd-condition}
+
+が成立するとき、この選択の組は $\rho$-period finite dependence を持ちます。
+:::
+
+この条件は $\mu_{\rho+1}^a(z)=\mu_{\rho+1}^{a'}(z)$ がすべての状態 $z$ について成立することを要求します。二つの経路で状態の平均が等しいだけでは十分ではありません。価値関数は状態の非線形な関数である可能性があるため、同じ平均状態であっても期待価値が等しくなるとは限らないからです。状態分布全体が一致すれば、将来の任意の価値ベクトルに関する期待値が一致します。
+
+::: {#thm-fd-difference}
+初期行動 $a$ と $a'$ の組について $\rho$-period finite dependence が成立するならば、選択別価値差は
+
+$$
+v_{at}(x)-v_{a't}(x)
+=u_{at}(x)-u_{a't}(x)
++\sum_{s=1}^{\rho}\beta^s
+[\mu_s^a b_s^a-\mu_s^{a'}b_s^{a'}]
+$$ {#eq-fd-difference}
+
+と表されます。
+:::
+
+::: {.proof}
+@eq-fd-path を二つの初期行動についてそれぞれ書くと、
+
+$$
+\begin{aligned}
+v_{at}(x)&=u_{at}(x)+\sum_{s=1}^{\rho}\beta^s\mu_s^a b_s^a
++\beta^{\rho+1}\mu_{\rho+1}^a V_{t+\rho+1},\\
+v_{a't}(x)&=u_{a't}(x)+\sum_{s=1}^{\rho}\beta^s\mu_s^{a'} b_s^{a'}
++\beta^{\rho+1}\mu_{\rho+1}^{a'} V_{t+\rho+1}.
+\end{aligned}
+$$
+
+両式の差を取ると、
+
+$$
+\begin{aligned}
+v_{at}(x)-v_{a't}(x)
+={}&u_{at}(x)-u_{a't}(x)\\
+&+\sum_{s=1}^{\rho}\beta^s
+  (\mu_s^a b_s^a-\mu_s^{a'}b_s^{a'})\\
+&+\beta^{\rho+1}(\mu_{\rho+1}^a-\mu_{\rho+1}^{a'})
+V_{t+\rho+1}.
+\end{aligned}
+$$
+
+@eq-fd-condition により最後の項は厳密に零です。従って @eq-fd-difference を得ます。
+:::
+
+ここで $b_s^a$ の定義を代入すると、
+
+$$
+\begin{aligned}
+v_{at}(x)-v_{a't}(x)
+={}&u_{at}(x)-u_{a't}(x)\\
+&+\sum_{s=1}^{\rho}\beta^s\sum_{y\in\mathcal X}\sum_{k\in\mathcal A}
+\left[\mu_s^a(y)d_{ks}^a(y)-\mu_s^{a'}(y)d_{ks}^{a'}(y)\right]\\
+&\qquad\times
+[u_{k,t+s}(y)+\gamma-\log p_{k,t+s}(y)].
+\end{aligned}
+$$ {#eq-fd-weighted-difference}
+
+従って必要となるのは、時点 $t$ の一期効用差、時点 $t+1$ から $t+\rho$ までの経路上の一期効用、選択確率、および状態遷移確率だけです。時点 $t+\rho+1$ 以降の価値を表現する項は二つの経路で相殺されるため、無限期間モデルでも有限項の和で価値差が計算できます。割引によって遠い将来の価値の影響を小さいとみなして切り捨てているのではなく、二つの期待将来価値が厳密に等しいことを利用しています。
+
+この表現では各選択の組に対して有限依存を成立させる補助行動規則を定める必要があります。同じ行動を両経路で選ぶだけで十分な場合もあれば、実現した状態ごとに異なる行動を指定する必要がある場合もあります。
+
+### 更新行動
+
+更新行動 (renewal action) は一期間の有限依存性が成立する最もわかりやすい例です [@arcidiaconomiller2011, sec. 3.2.1, eqs. (3.12)–(3.13)]。例えば、時点 $t+1$ に共通の更新行動 $k$ を選ぶことにより、現在の行動の違いが次の状態分布から消えるとします。任意の初期状態について
+
+$$
+P_{at}(x,:)P_{k,t+1}=P_{a't}(x,:)P_{k,t+1}
+$$
+
+が成立するなら、すべての状態をまとめて
+
+$$
+P_{at}P_{k,t+1}=P_{a't}P_{k,t+1}
+$$
+
+と表せます。今期の遷移の後に更新行動による遷移をもう1回行った時点で状態分布が等しいので、$\rho=1$ の有限依存性です。
+
+@eq-fd-first-substitution を二つの初期行動に適用して引き算すると、
+
+$$
+\begin{aligned}
+v_{at}-v_{a't}
+={}&u_{at}-u_{a't}\\
+&+\beta(P_{at}-P_{a't})(u_{k,t+1}+\psi_{k,t+1})\\
+&+\beta^2(P_{at}-P_{a't})P_{k,t+1}V_{t+2}.
+\end{aligned}
+$$
+
+更新行動の性質から $(P_{at}-P_{a't})P_{k,t+1}=0$ であり、第3項は任意の $V_{t+2}$ に対して零になります。従って、
+
+$$
+v_{at}-v_{a't}
+=u_{at}-u_{a't}
++\beta(P_{at}-P_{a't})(u_{k,t+1}+\psi_{k,t+1}).
+$$ {#eq-fd-renewal}
+
+状態 $x$ ごとに総和で書くと、
+
+$$
+\begin{aligned}
+v_{at}(x)-v_{a't}(x)
+={}&u_{at}(x)-u_{a't}(x)\\
+&+\beta\sum_{y\in\mathcal X}[P_{at}(x,y)-P_{a't}(x,y)]\\
+&\qquad\times[u_{k,t+1}(y)+\gamma-\log p_{k,t+1}(y)].
+\end{aligned}
+$$
+
+この式によって時点 $t+1$ に更新行動を選ぶ確率 $p_{k,t+1}(y)$ だけを用いて将来価値の差を評価できます。更新行動を行った後も意思決定は続きますが、その後の意思決定による価値は両経路で共通です。自動車買い替えがこの例です。次に説明する終端選択とは、更新後に意思決定が続く点で異なります。
+
+### 終端選択
+
+更新行動とは別に、終端選択（terminal choice）が存在する場合にも将来価値を短く表現できます [@hotzmiller1993, sec. 3; @arcidiaconomiller2011, sec. 3.2.1]。終端選択を行うと、以後の動的な意思決定が終了します。終端選択 $k$ の後の収益があらかじめ一期効用 $u_{kt}(x)$ に割引現在価値として含まれていれば、終端選択の価値は $v_{kt}(x)=u_{kt}(x)$ です。@eq-fd-correction から、すべての未終端状態で
+
+$$
+V_t(x)=u_{kt}(x)+\gamma-\log p_{kt}(x)
+$$
+
+となります。従って初期行動 $a$ が終端選択でなければ、
+
+$$
+v_{at}(x)=u_{at}(x)
++\beta\sum_{y\in\mathcal X}P_{at}(x,y)
+[u_{k,t+1}(y)+\gamma-\log p_{k,t+1}(y)].
+$$
+
+非終端行動同士ならばこの式の差を取ることで @eq-fd-renewal と同じ形が得られます。
+
+例えば、一度建設すると意思決定が終了する住宅建設問題では、建設後の収益を現在価値に換算して $u_1(x)$ に含めれば、建設の選択別価値は $v_1(x)=u_1(x)$ です。一方、建設せず待機する場合は $v_0=u_0+\beta P_0V$ となります。未建設の次期状態 $y$ における価値を $V(y)=u_1(y)+\gamma-\log p_1(y)$ で置き換えれば、
+
+$$
+\begin{aligned}
+v_0(x)&=u_0(x)+\beta P_0[u_1+\gamma-\log p_1](x),\\
+v_1(x)-v_0(x)&=u_1(x)-u_0(x)-\beta P_0[u_1+\gamma-\log p_1](x).
+\end{aligned}
+$$ {#eq-fd-terminal}
+
+この終端選択の表現では二つの現在の行動のうち一方が直接終端となるため、建設する側には次期価値が含まれません。建設しない側の次期価値も、次期の建設のCCPと建設時の収益によって表現できます。
+
+@murphy2018 [sec. IV.C, eqs. (13)–(15)] は、土地の所有者がいつ建設し、建設する場合にはどの規模を選ぶかという問題でこの性質を利用しています。建設時の最適規模を織り込んだ利潤を用い、未建設で待機することの価値を翌期の建設時の利潤と建設のCCPで表現します。同論文では平均零の極値ショックの尺度パラメータも含め、先に建設のCCPと価格・費用の遷移を推定し、将来項を計算した上で残る構造パラメータを推定します。CCPを柔軟なlogitで推定し、推定した遷移過程から将来変数の期待値をシミュレートする手順は同論文 Online Appendix sec. A.2 に述べられています。
+
+### 有限の履歴
+
+有限個の過去の行動だけが現在の状態に残るモデルでも、有限依存性を利用できます。例えば過去 $L$ 期間の労働供給の履歴 $(l_{t-L},\ldots,l_{t-1})$ が現在の効用・生産性に影響し、外生状態が労働供給の選択によって変化しないとします。時点 $t$ の行動を $l_t^a$ とすると、次期の履歴は
+
+$$
+(l_{t-L+1},\ldots,l_{t-1},l_t^a).
+$$
+
+初期行動の異なる二つの経路で、その後の $L$ 期間の労働供給を同じ値、例えばすべて零に固定します。時点 $t+L$ には履歴の中に初期行動 $l_t^a$ がまだ残っていますが、次の時点 $t+L+1$ には両者の履歴が $(0,\ldots,0)$ になります。共通の外生状態の遷移のもとでは、この時点で状態分布が等しくなります。
+
+@altugmiller1998 [sec. 5.1, eqs. (5.3)–(5.5), Proposition 1] は、労働市場に参加する経路と参加しない経路のいずれでも、それ以降の一定期間に非参加を選ぶことで労働履歴の差が消える性質を利用しています。
+
+移住問題では、現在地と直前の居住地の情報を保持する場合、二つの異なる初期選択の後に同じ二つの居住地を順に選ぶ経路を設定します。時点 $t+3$ の状態に含まれる現在地と直前の居住地は、それぞれ $t+2$ と $t+1$ の選択から定まるので、当初の $t$ の選択はその履歴から消えます。保持される居住履歴に加え、賃金のマッチ成分なども同じ分布に従う経路を選べば、二期間の有限依存性が成立します。@bishoplocation [Appendix, pp. 35–36] はこの性質を利用し、二期間先までのCCPと報酬で価値差を評価します。
+
+これに対し、@kennanwalker2011 [secs. 3.1, 4.1] の limited-history approximation は保持する居住履歴を制限して状態空間を縮小し、縮小後の動学問題を解く方法です。有限依存性による推定では状態空間を縮小するのではなく、所与の状態の定義と遷移のもとで将来の状態分布が一致する行動列を利用します。
+
+### 二期間の例
+
+一期間では状態分布を一致させられない場合でも、将来の実現状態に応じた補助行動を選ぶことで、二期間の有限依存性が成立することがあります。@arcidiaconomiller2011 [sec. 3.2.2, pp. 1838–1839] の労働供給の例を考えます。
+
+現在の人的資本を $h$ とし、労働を $W$、非労働を $N$ と表します。非労働の場合には人的資本は変化しません。時点 $t$ に労働すると確率 $1/2$ で1単位、確率 $1/2$ で2単位増加し、時点 $t+1$ 以降の労働では確実に1単位ずつ増加します。初期の人的資本 $h$ から時点 $t+3$ に $h+2$ へ到達する二つの経路を構成します。
+
+| 初期行動 | 時点 $t+1$ の状態 | $t+1$ の行動 | $t+2$ の状態 | $t+2$ の行動 | $t+3$ の状態 |
+|---|---|---|---|---|---|---|
+| Not work | $h$ | Work | $h+1$ | Work | $h+2$ |
+| Work | $h+1$（確率1/2） | Work | $h+2$ | Not work | $h+2$ |
+| Work | $h+2$（確率1/2） | Not work | $h+2$ | Not work | $h+2$ |
+
+初期行動が非労働なら、続く2期間を労働として設定します。初期行動が労働の場合、人的資本が1単位だけ増えた状態 $h+1$ なら次期に労働し、既に2単位増えた状態 $h+2$ なら次期に非労働とします。いずれの場合も時点 $t+2$ の人的資本は $h+2$ なので、$t+2$ に非労働を指定すれば $t+3$ の人的資本も $h+2$ です。
+
+両経路へのこれらの規則を適用すると、時点 $t+3$ における状態分布は
+
+$$
+\mu_3^N(h+2)=\mu_3^W(h+2)=1
+$$
+
+となり、それ以外の人的資本の状態の確率は零です。つまり $\mu_3^N=\mu_3^W$ であり、$\rho=2$ の有限依存性が成立します。
+
+$B_{k,s}(y)=u_{k,t+s}(y)+\gamma-\log p_{k,t+s}(y)$ と書くことにします。非労働から出発する経路の一期先と二期先の報酬はそれぞれ $B_{W,1}(h)$ と $B_{W,2}(h+1)$ なので、@eq-fd-path より
+
+$$
+\begin{aligned}
+v_{Nt}(h)={}&u_{Nt}(h)+\beta B_{W,1}(h)\\
+&+\beta^2 B_{W,2}(h+1)+\beta^3 V_{t+3}(h+2).
+\end{aligned}
+$$
+
+労働から出発する経路は一期先に確率 $1/2$ ずつ分岐しますが、二期先に合流するため、
+
+$$
+\begin{aligned}
+v_{Wt}(h)={}&u_{Wt}(h)
++\frac{\beta}{2}[B_{W,1}(h+1)+B_{N,1}(h+2)]\\
+&+\beta^2 B_{N,2}(h+2)+\beta^3 V_{t+3}(h+2).
+\end{aligned}
+$$
+
+最後の最適価値が共通であることから、
+
+$$
+\begin{aligned}
+v_{Wt}(h)-v_{Nt}(h)
+={}&u_{Wt}(h)-u_{Nt}(h)\\
+&+\beta\left[
+\frac12 B_{W,1}(h+1)+\frac12 B_{N,1}(h+2)
+-B_{W,1}(h)\right]\\
+&+\beta^2[B_{N,2}(h+2)-B_{W,2}(h+1)].
+\end{aligned}
+$$
+
+従って現在の労働と非労働の価値差は二期間先までの効用とCCPから求められます。買い替えモデルのように同じ行動を両経路に適用するだけでなく、将来の状態に依存する行動を使って分布を一致させることも有限依存性の特徴です。
+
+## 二段階推定 {#sec-fd-estimation}
+
+有限依存性は選択別価値の差を、経路上のCCP、遷移確率および一期効用のパラメータの関数として表現する性質です。ここでは状態をすべて観測できる場合について、この表現を用いる二段階推定を説明します [@arcidiaconomiller2011, secs. 4.1–4.2, eqs. (4.1)–(4.2), (4.5), (4.8)]。
+
+### 第1段階：CCPと遷移確率
+
+個人 $n$ の時点 $t$ の状態 $x_{nt}$ と行動 $a_{nt}$ を観測できるとします。時点 $t$ に状態 $x$ が観測された回数およびその状態で行動 $k$ が選ばれた回数を
+
+$$
+C_t(x)=\sum_{n=1}^N1\{x_{nt}=x\},
+\qquad
+C_{kt}(x)=\sum_{n=1}^N1\{x_{nt}=x,\ a_{nt}=k\}
+$$
+
+とすれば、@eq-ccp-frequency の通り $C_t(x)>0$ のもとで
+
+$$
+\widehat p_{kt}(x)=\frac{C_{kt}(x)}{C_t(x)}
+$$
+
+とCCPを推定できます。また、状態 $x$ で行動 $k$ を取った結果として状態 $y$ が観測される遷移確率は、次期の状態も観測される標本について、
+
+$$
+\widehat P_{kt}(x,y)=
+\frac{\sum_n1\{x_{nt}=x,\ a_{nt}=k,\ x_{n,t+1}=y\}}
+{\sum_n1\{x_{nt}=x,\ a_{nt}=k\}}
+$$
+
+と推定できます。定常モデルであれば全観測時点を通じて度数を集計できます。状態ごとの観測数が少ない場合は kernel などによって確率を平滑化します（@sec-ccp-kernel）。モデルで特定された状態遷移の構造を推定に利用することもできます。
+
+初期行動 $a$ と基準行動 $0$ の組について @eq-fd-condition を満たす補助規則を定めます。一般に補助行動規則は第一段階で推定した最適CCPに等しい必要はありません。有限依存性を成立させるために、モデルの遷移の構造に基づいて規則を選びます。推定値を用いた経路についても終端分布が一致するよう、有限依存性を成立させる遷移構造を維持します。例えば更新行動が走行距離をリセットするモデルでは、別々の行を自由に推定するのではなく、買い替え後の走行距離の共通分布を推定します。
+
+補助行動規則を固定し、@eq-fd-distribution で $P_{kt}$ を $\widehat P_{kt}$ に置き換え、$\widehat\mu_s^a$、$\widehat\mu_s^0$ を計算します。さらに経路上の価値補正を
+
+$$
+\widehat\psi_{k,t+s}(y)=\gamma-\log\widehat p_{k,t+s}(y)
+$$
+
+と計算します。対数を取るので経路上で用いる選択の推定確率は正でなければなりません。これらを第二段階に引き渡します。
+
+### 第2段階：選択別価値差と条件付き尤度
+
+@eq-fd-weighted-difference に第一段階の推定値を代入し、候補 $\theta$ のもとでの価値差を計算します。基準選択 $0$ からの差を $\widehat\Delta_{at}(x;\theta)$ と書くと、
+
+$$
+\begin{aligned}
+\widehat\Delta_{at}(x;\theta)
+={}&u_{at}(x;\theta)-u_{0t}(x;\theta)\\
+&+\sum_{s=1}^{\rho}\beta^s\sum_{y\in\mathcal X}\sum_{k\in\mathcal A}
+[\widehat\mu_s^a(y)d_{ks}^a(y)-\widehat\mu_s^0(y)d_{ks}^0(y)]\\
+&\qquad\times[u_{k,t+s}(y;\theta)+\widehat\psi_{k,t+s}(y)].
+\end{aligned}
+$$
+
+基準選択自身の価値差は $\widehat\Delta_{0t}=0$ です。行動の組によって必要な $\rho$ や補助規則は異なっても構いません。ここで用いるのは一期効用と推定済みの有限期間の確率のみであり、非線形Bellman方程式の求解も、$M\times M$ の行列を用いた政策価値の計算も行いません。
+
+この価値差から当期のモデル上の選択確率を求めます。真の価値についてlogit確率の分子・分母を基準選択の $\exp(v_{0t})$ で割ると、
+
+$$
+p_{at}(x)
+=\frac{\exp(v_{at}(x)-v_{0t}(x))}
+{\sum_{b\in\mathcal A}\exp(v_{bt}(x)-v_{0t}(x))}.
+$$
+
+従って $\widehat\Delta_{at}$ を代入した確率を
+
+$$
+s_{at}(x;\theta)=
+\frac{\exp(\widehat\Delta_{at}(x;\theta))}
+{1+\sum_{b\ne0}\exp(\widehat\Delta_{bt}(x;\theta))}
+$$
+
+と定義します。第一段階で推定した $\widehat p_{at}(x)$ は将来の価値補正に使う確率であり、$s_{at}(x;\theta)$ はそれらを用いて候補パラメータから求める当期の選択確率です。前者を固定したまま、後者が観測データに適合するように $\theta$ を選びます。
+
+@eq-model-loglik と同じ条件付き独立性を仮定し、初期状態で条件付けると、観測された個人の行動・状態経路の尤度は選択確率と選択別の状態遷移確率の積になります。遷移パラメータを第一段階で推定し固定する場合、効用パラメータについて変化するのは選択尤度の部分です。個人 $n$、観測期間 $t=1,\ldots,T_n$ の選択指示変数を $d_{nat}=1\{a_{nt}=a\}$ とすると、
+
+$$
+\begin{aligned}
+s_{at}(x;\theta)&=
+\frac{\exp(\widehat\Delta_{at}(x;\theta))}
+{\sum_{b\in\mathcal A}\exp(\widehat\Delta_{bt}(x;\theta))},\\
+\ell(\theta)&=\sum_{n=1}^N\sum_{t=1}^{T_n}
+\sum_{a\in\mathcal A}d_{nat}\log s_{at}(x_{nt};\theta),\\
+\widehat\theta&=\arg\max_{\theta\in\Theta}\ell(\theta).
+\end{aligned}
+$$ {#eq-fd-general-estimator}
+
+これは原著の尤度とサンプルの選択頻度によるCCP推定を、状態をすべて観測でき、第一段階で遷移を推定して固定する場合に適用したものです。真の CCP と遷移確率を用いれば、@eq-fd-difference が真の価値差を厳密に表現するので、$\theta_0$ における $s_{at}(x;\theta_0)$ はデータを生成する最適CCP $p_{at}(x)$ と一致します。有限依存性と第一段階の一致性、識別その他の正則性条件のもとで、このような確率から構成される尤度を最大化することで構造パラメータを推定します（@sec-ccp-gmm、@arcidiaconomiller2011 [sec. 4.3]）。
+
+二段階の推定では第一段階の推定値を固定して第二段階を行います。候補 $\theta$ ごとに最適政策を求めることも、CCPを反復更新してモデルの不動点に到達させることも必要ありません。
+
+### 効用がパラメータに線形な場合の事前計算
+
+一期効用が $\theta$ について線形であり、
+
+$$
+u_{kt}(y;\theta)=z_{kt}(y)'\theta
+$$
+
+と書ける場合を考えます。$z_{kt}(y)$ は既知の説明変数ベクトルです。割引因子、遷移行列およびCCPを所与とします。このとき @eq-fd-weighted-difference の係数
+
+$$
+\omega_{ks}^a(y)=\widehat\mu_s^a(y)d_{ks}^a(y)
+-\widehat\mu_s^0(y)d_{ks}^0(y)
+$$
+
+を事前に計算できます。各経路における状態と行動の同時確率の差なので、
+
+$$
+\sum_{y\in\mathcal X}\sum_{k\in\mathcal A}\omega_{ks}^a(y)=1-1=0.
+$$
+
+一期効用の線形表現を価値差に代入して、$\theta$ に係る部分と価値補正の部分を分けると、
+
+$$
+\begin{aligned}
+\widehat\Delta_{at}(x;\theta)
+={}&\left[z_{at}(x)-z_{0t}(x)
++\sum_{s=1}^{\rho}\beta^s\sum_{y,k}
+\omega_{ks}^a(y)z_{k,t+s}(y)\right]'\theta\\
+&+\sum_{s=1}^{\rho}\beta^s\sum_{y,k}
+\omega_{ks}^a(y)[\gamma-\log\widehat p_{k,t+s}(y)].
+\end{aligned}
+$$
+
+$\gamma$ は状態・行動に共通であるため、第2行におけるその寄与は各期間で零となります。従って、
+
+$$
+\begin{aligned}
+X_{at}(x)&=z_{at}(x)-z_{0t}(x)
++\sum_{s=1}^{\rho}\beta^s\sum_{y,k}\omega_{ks}^a(y)z_{k,t+s}(y),\\
+c_{at}(x)&=-\sum_{s=1}^{\rho}\beta^s\sum_{y,k}
+\omega_{ks}^a(y)\log\widehat p_{k,t+s}(y),\\
+\widehat\Delta_{at}(x;\theta)&=X_{at}(x)'\theta+c_{at}(x).
+\end{aligned}
+$$ {#eq-fd-affine}
+
+$X_{at}(x)$ と $c_{at}(x)$ は効用パラメータに依存しません。従って第二段階ではこれらを事前に計算して固定し、固定したオフセット $c_{at}(x)$ を持つ静学的なlogitの尤度を最大化すればよいことになります。動学的な意思決定が将来状態に及ぼす影響は、$X_{at}(x)$ と $c_{at}(x)$ に反映されています。
+
+### 計算アルゴリズム
+
+以上を具体的な計算手順にまとめます。第一段階で推定する確率、補助行動規則から計算する経路分布、第二段階で最適化する構造パラメータを区別することが重要です。
+
+1. 観測標本の状態と選択から $\widehat p_{kt}(x)$ を、状態・行動・次期状態から $\widehat P_{kt}(x,y)$ を推定します。経路上で利用する行動の選択確率が正であることを確認し、$\widehat\psi_{kt}(x)=\gamma-\log\widehat p_{kt}(x)$ を計算します。
+2. 各初期状態 $x$、時点 $t$ および初期行動 $a\ne0$ について、基準行動 $0$ と状態分布が一致するまでの補助行動規則 $d_{ks}^a,d_{ks}^0$ を定めます。更新行動が存在する場合は両経路で次期に更新するだけです。
+3. 初期分布を $\widehat\mu_1^a=\widehat P_{at}(x,:)$、$\widehat\mu_1^0=\widehat P_{0t}(x,:)$ とします。各 $s=1,\ldots,\rho$ について、二つの経路の状態・行動の確率 $\widehat\mu_s^a(y)d_{ks}^a(y)$ および $\widehat\mu_s^0(y)d_{ks}^0(y)$ を計算し、一期報酬に対する重みとして保存します。その後 $\widehat\mu_{s+1}^a=\widehat\mu_s^a\widehat Q_s^a$ と $\widehat\mu_{s+1}^0=\widehat\mu_s^0\widehat Q_s^0$ により状態分布を更新します。
+4. 最終的な二つの分布が一致することを確認します。その上で、@eq-fd-weighted-difference の有限和を計算します。例えば効用が線形なら @eq-fd-affine の $X_{at}(x)$ と $c_{at}(x)$ を一度だけ作成します。
+5. 候補パラメータごとに $\widehat\Delta_{at}(x;\theta)$ と $s_{at}(x;\theta)$ を計算し、@eq-fd-general-estimator の条件付き尤度を最大化します。第一段階で推定したCCPと遷移、補助行動規則および経路分布は固定したままです。
+
+手順3の一般的な計算では、1行の状態分布（$1\times M$）を次期の行列で更新します。コード上では各行動に伴う行動・状態の同時確率 $w_{ks}(y)=\mu_s(y)d_{ks}(y)$ を作り、選択別遷移行列に掛けて合計しても同じです。
+
+$$
+\mu_{s+1}(z)=\sum_k\sum_y w_{ks}(y)P_{k,t+s}(y,z),
+\qquad
+\mu_s b_s=\sum_k\sum_y w_{ks}(y)(u_{k,t+s}(y)+\psi_{k,t+s}(y)).
+$$
+
+この順序で更新すれば、一期報酬は更新前の当期の状態分布で評価され、その後に次期分布が得られます。実装の一般的な経路計算関数はこの再帰を用います。
+
+次に、共通の自動車買い替えモデルについて有限依存性の成立を行列で示し、上述のアルゴリズムを具体的な計算式に落とし込みます。
+
+## 自動車買い替えモデルへの適用 {#sec-fd-replacement}
+
+### 一期間の有限依存性
+
+ここでは @sec-model の共通自動車買い替えモデルを用いて、有限依存性が成立することを状態遷移の構造から示します。新車価格を $q$、累積走行距離を $m$ と書きます（買い替えの選択確率には $p$ を用います）。状態は $x=(q,m)$、行動は継続使用 $0$ と買い替え $1$ です。車の累積走行距離21点と新車価格6点の組合せによって状態数は $M=126$ となります。
+
+#### 遷移行列による分布の一致
+
+共通モデルの状態の順序は、走行距離添字 $j=1,\ldots,21$、価格添字 $k=1,\ldots,6$ に対して $s=k+6(j-1)$ です。$G_0$、$G_1$ を $21\times21$ の行動別走行距離遷移行列、$H$ を $6\times6$ の新車価格遷移行列とします。走行距離と価格の条件付き独立性から、状態全体の遷移行列は
+
+$$
+P_0=G_0\otimes H,\qquad P_1=G_1\otimes H
+$$
+
+です。どちらも $126\times126$ の行確率行列です。
+
+今期に車を継続使用する場合、走行距離は今期の累積走行距離から増加します。一方、買い替えた場合には、これまでの累積走行距離に関係なく、新車を基準に次期の走行距離が決まります。次期の走行距離の共通分布を行ベクトル $g'$ と表せば、買い替えの遷移行列の全行が同じ $g'$ になるので、
+
+$$
+G_1=
+\begin{pmatrix}
+g_1&g_2&\cdots&g_{21}\\
+g_1&g_2&\cdots&g_{21}\\
+\vdots&\vdots&\ddots&\vdots\\
+g_1&g_2&\cdots&g_{21}
+\end{pmatrix}
+=\mathbf 1_{21}g'.
+$$
+
+この行列が一期間の有限依存性をもたらします。$G_0$ と $G_1$ の各行の和は1なので $G_a\mathbf 1_{21}=\mathbf 1_{21}$ です。従って任意の $a=0,1$ について、
+
+$$
+\begin{aligned}
+G_aG_1
+&=G_a(\mathbf1_{21}g')\\
+&=(G_a\mathbf1_{21})g'\\
+&=\mathbf1_{21}g'=G_1.
+\end{aligned}
+$$
+
+走行距離について、初期行動 $a$ の後で買い替えると、初期行動から生じた分布の差は消滅します。行列の積に関するKronecker積の性質（@eq-math-kronecker-mixed）を用いると、
+
+$$
+\begin{aligned}
+P_aP_1
+&=(G_a\otimes H)(G_1\otimes H)\\
+&=(G_aG_1)\otimes(HH)\\
+&=G_1\otimes H^2.
+\end{aligned}
+$$
+
+この結果は $a$ に依存しません。従って、
+
+$$
+P_1P_1-P_0P_1=(P_1-P_0)P_1=0.
+$$ {#eq-fd-replacement-renewal}
+
+この式はすべての初期状態について成り立つ一期間の有限依存性の条件です。新車価格は買い替えによってリセットされませんが、新車価格の遷移行列は行動や走行距離に依存しないため、両経路とも価格分布は $H^2$ に従います。
+
+具体的に、初期状態を価格220万円、累積走行距離10万km（状態番号123）とします。基準モデルで新車の翌期の走行距離の増分の確率は $0.5,0.4,0.1$ なので、
+
+$$
+g'=(0.5,\ 0.4,\ 0.1,\ 0,\ldots,0).
+$$
+
+$m=0.1$（百万km）は走行距離の上限なので、ここで継続使用を選んだ場合の次期の走行距離分布は $e_{21}'=(0,\ldots,0,1)$ です。価格添字3の今期からの一期間の価格分布は、共通価格遷移行列の第3行
+
+$$
+h_3'=H(3,:)=(0.1,\ 0.1,\ 0.3,\ 0.2,\ 0.2,\ 0.1)
+$$
+
+です。従って初期行動の直後の状態分布は
+
+$$
+\mu_1^0=e_{21}'\otimes h_3',\qquad
+\mu_1^1=g'\otimes h_3'
+$$
+
+であり、走行距離の分布が異なります。ところが、次期に両経路で買い替えると、
+
+$$
+\begin{aligned}
+\mu_2^0
+&=(e_{21}'\otimes h_3')(G_1\otimes H)
+=g'\otimes(h_3'H),\\
+\mu_2^1
+&=(g'\otimes h_3')(G_1\otimes H)
+=g'\otimes(h_3'H).
+\end{aligned}
+$$
+
+具体的には $h_3'H=(0.085,\ 0.085,\ 0.2,\ 0.19,\ 0.26,\ 0.18)$ です。つまり時点 $t+2$ には、どちらも同じ走行距離分布 $g'$ と同じ価格分布 $h_3'H$ の積で表される状態分布に到達します。同じ将来価値ベクトルに対して二つの期待値が厳密に一致することが、数値例からも確認できます。
+
+#### 選択別価値差の導出
+
+定常モデルなので時点の添字を省略します。一期効用と買い替えのCCPを
+
+$$
+u_0(x;\theta)=-\theta_c m,\quad
+u_1(x;\theta)=-\theta_p q,\quad
+p(x)=p_1(x)
+$$
+
+とします。$\Delta=v_1-v_0$、$D=P_1-P_0$ とおきます。選択別価値の定義から、
+
+$$
+\Delta=u_1-u_0+\beta D V.
+$$
+
+ここで買い替えの選択に関する価値補正を使うと、
+
+$$
+\begin{aligned}
+V&=v_1+\gamma\mathbf1_M-\log p\\
+&=u_1+\beta P_1V+\gamma\mathbf1_M-\log p.
+\end{aligned}
+$$
+
+$\log p$ は状態別の買い替え確率の要素ごとの自然対数を並べた列ベクトルです。この式を価値差の式に代入すると、
+
+$$
+\begin{aligned}
+\Delta
+&=u_1-u_0+\beta D(u_1+\beta P_1V+\gamma\mathbf1_M-\log p)\\
+&=u_1-u_0+\beta Du_1+\beta\gamma D\mathbf1_M
+-\beta D\log p+\beta^2 DP_1V.
+\end{aligned}
+$$
+
+@eq-fd-replacement-renewal より $DP_1=0$ です。$D$ の行和も、$P_1$ と $P_0$ の行和がともに1であることから
+
+$$
+D\mathbf1_M=P_1\mathbf1_M-P_0\mathbf1_M=0
+$$
+
+です。従って最終項と $\gamma$ の項が消えて、
+
+$$
+\Delta=u_1-u_0+\beta Du_1-\beta D\log p
+$$
+
+を得ます。これが @eq-fd-renewal に $k=1$ を代入した式です。
+
+さらに共通モデルでは $u_1=-\theta_p q$ が価格だけに依存し、初期行動が次期の価格分布を変えないので $\beta Du_1$ も零です。このことを状態 $x=(q_k,m_j)$ からの遷移で明示的に確かめます。$D$ の第 $(j,k),(j',k')$ 要素は
+
+$$
+D_{(j,k),(j',k')}=[g_{j'}-G_0(j,j')]H(k,k')
+$$
+
+であるため、
+
+$$
+\begin{aligned}
+(Du_1)(q_k,m_j)
+&=\sum_{j'=1}^{21}\sum_{k'=1}^6
+[g_{j'}-G_0(j,j')]H(k,k')(-\theta_p q_{k'})\\
+&=-\theta_p
+\underbrace{\left[\sum_{j'=1}^{21}g_{j'}-\sum_{j'=1}^{21}G_0(j,j')\right]}_{=1-1}
+\sum_{k'=1}^6 H(k,k')q_{k'}\\
+&=0.
+\end{aligned}
+$$
+
+従って、$m,q$ を状態ごとの走行距離、価格の列ベクトルとすれば、最終的に
+
+$$
+\Delta(x;\theta,p)=\theta_c m-\theta_p q-\beta D\log p.
+$$ {#eq-fd-index}
+
+を得ます。状態 $x=(q_k,m_j)$ ごとに明示的な総和で表すと、
+
+$$
+\begin{aligned}
+\Delta(q_k,m_j;\theta,p)
+={}&\theta_c m_j-\theta_p q_k\\
+&-\beta\sum_{j'=1}^{21}\sum_{k'=1}^6
+[g_{j'}-G_0(j,j')]H(k,k')\log p(q_{k'},m_{j'}).
+\end{aligned}
+$$
+
+右辺第1項と第2項は現在の継続使用費用と買い替え費用の差です。最後の項が買い替えによって将来の走行距離分布を変えることに伴う将来価値差です。第一段階でCCP $p$ と状態遷移確率を推定すれば、この項を計算できます。最終的に、候補パラメータに対する選択確率は
+
+$$
+s_1(x;\theta,p)=\frac{1}{1+\exp[-\Delta(x;\theta,p)]}.
+$$
+
+この式では将来価値を計算するための価値関数反復、Matrix Inversion、将来経路のシミュレーションは不要です。有限依存性が遷移の構造から成立することがわかれば、将来項の計算自体は $D$ と $\log p$ の行列・ベクトル積で済みます。しかも効用の構造パラメータが変わっても $-\beta D\log p$ を計算し直す必要がありません。
+
+### 一期間の経路と二期間の経路 {#sec-fd-common-path}
+
+一期間で有限依存性が成立する場合でも、より長い行動列を選んで同じ価値差を別の形で表現できます。買い替えモデルで時点 $t+1$ に買い替える経路は @eq-fd-index ですが、時点 $t+1$ に継続使用し、時点 $t+2$ に買い替える経路も考えられます。
+
+初期行動が買い替えの場合と継続使用の場合の分布の差を、次のように行列で追跡します。
+
+$$
+\begin{aligned}
+D^{(1)}&=P_1-P_0=D,\\
+D^{(2)}&=D^{(1)}P_0=DP_0,\\
+D^{(3)}&=D^{(2)}P_1=DP_0P_1.
+\end{aligned}
+$$
+
+$P_0P_1=G_1\otimes H^2$ であることを使えば、
+
+$$
+\begin{aligned}
+DP_0P_1
+&=(P_1-P_0)(G_1\otimes H^2)\\
+&=(G_1-G_0)G_1\otimes H^3=0
+\end{aligned}
+$$
+
+となります。すなわちこの経路では二期間の補助行動の後、時点 $t+3$ に状態分布が一致します。
+
+#### 二期間の価値差
+
+一期先の共通行動は $0$ なので、@eq-fd-first-substitution を現在の二つの行動について引き算すると、
+
+$$
+\Delta=u_1-u_0+\beta D[u_0+\gamma\mathbf1_M-\log(1-p)]
++\beta^2 DP_0 V.
+$$
+
+最後の $V$ を、二期先の共通行動である買い替えに関する価値補正によってさらに置き換えます。
+
+$$
+\begin{aligned}
+\Delta
+={}&u_1-u_0+\beta D[u_0+\gamma\mathbf1_M-\log(1-p)]\\
+&+\beta^2 DP_0[u_1+\gamma\mathbf1_M-\log p]\\
+&+\beta^3 DP_0P_1 V.
+\end{aligned}
+$$
+
+$DP_0P_1=0$ により最後の項が消えます。そのため二期間の経路による価値差は
+
+$$
+\begin{aligned}
+\Delta_{(0,1)}={}&u_1-u_0\\
+&+\beta D[u_0+\gamma-\log(1-p)]\\
+&+\beta^2 DP_0[u_1+\gamma-\log p].
+\end{aligned}
+$$ {#eq-fd-two-period}
+
+となります。@eq-fd-two-period では $D\mathbf1_M=0$、$DP_0\mathbf1_M=D\mathbf1_M=0$ なので共通の $\gamma$ の寄与は零です。さらに $u_1$ は価格だけの関数であり $P_0u_1$ も価格だけの関数です。二つの初期行動の価格周辺分布は同一なので $DP_0u_1=0$ です。一方で $Du_0=-\theta_c Dm$ であり、現在と一期先の走行距離に関する効用をまとめると、
+
+$$
+\Delta_{(0,1)}=\theta_c(m-\beta Dm)-\theta_p q
+-\beta D\log(1-p)-\beta^2 DP_0\log p.
+$$ {#eq-fd-two-period-index}
+
+従って二期間の経路では、一期先の継続使用のCCP、二期先の買い替えのCCPに加えて、一期先の走行距離が説明変数に現れます。
+
+真のCCPと遷移確率を用いると、@eq-fd-index と @eq-fd-two-period-index は同じ選択別価値差を与えます。これはいずれも元の価値差 $\Delta=u_1-u_0+\beta DV$ を異なる行動列によって表現し、終端の項が厳密に零になるためです。第一段階の推定値 $\widehat p,\widehat P$ を用いると、推定されたCCPが任意の候補効用パラメータに対して最適な確率であるとは限らないので、両経路は一般に異なる標本目的関数を与えます。そのため一期間で分布が一致する買い替えモデルでは一期間の表現を基本とし、二期間の表現は他の補助行動列を用いる計算を理解するために比較します。
+
+#### 共通行動列による事前計算の再帰
+
+共通行動列を任意の有限列 $(k_1,\ldots,k_\rho)$ とし、一期効用の行列表現を
+
+$$
+Z_0=
+\begin{pmatrix}
+-m_1&0\\
+\vdots&\vdots\\
+-m_M&0
+\end{pmatrix},
+\qquad
+Z_1=
+\begin{pmatrix}
+0&-q_1\\
+\vdots&\vdots\\
+0&-q_M
+\end{pmatrix},
+\qquad
+u_a=Z_a\theta
+$$
+
+とします。$p_0=1-p$、$p_1=p$ です。初期値は $D^{(1)}=P_1-P_0$、$X^{(0)}=Z_1-Z_0$、$c^{(0)}=0$ とします。ここで $D^{(s)}$ は時点 $t+s$ の分布差をすべての初期状態について並べた $M\times M$ 行列、$X^{(s)}$ は $M\times2$ 行列、$c^{(s)}$ は $M\times1$ ベクトルです。各 $s=1,\ldots,\rho$ について、
+
+$$
+\begin{aligned}
+X^{(s)}&=X^{(s-1)}+\beta^s D^{(s)}Z_{k_s},\\
+c^{(s)}&=c^{(s-1)}-\beta^s D^{(s)}\log p_{k_s},\\
+D^{(s+1)}&=D^{(s)}P_{k_s}.
+\end{aligned}
+$$ {#eq-fd-common-recursion}
+
+と更新します。最初の二つの式はその期の報酬・価値補正を加算する操作です。分布を次期に更新する前の $D^{(s)}$ を掛けることに注意します。$\gamma$ の寄与は $D^{(1)}\mathbf1_M=0$ と $P_k\mathbf1_M=\mathbf1_M$ によりすべての $s$ で零です。
+
+$\rho$ 回目の更新後に $D^{(\rho+1)}=0$ ならば、時点 $t+\rho+1$ 以降の価値は相殺され、得られた価値差を
+
+$$
+\Delta=X^{(\rho)}\theta+c^{(\rho)}
+$$
+
+と計算できます。例えば $(k_1)=(1)$ のときは @eq-fd-index、$(k_1,k_2)=(0,1)$ のときは @eq-fd-two-period-index になります。行動列が共通である場合には二つの経路の状態分布を別々に保持する代わりに、その差だけを更新すれば十分です。
+
+### 固定オフセット付き二項Logit
+
+一般の二段階推定量 @eq-fd-general-estimator を共通モデルに適用します。第一段階の推定値を $\widehat p,\widehat P_0,\widehat P_1$ とし、$\widehat D=\widehat P_1-\widehat P_0$ とします。一期間の経路について @eq-fd-index から価値差に必要な量は、
+
+$$
+X^{(1)}=
+\begin{pmatrix}
+m_1&-q_1\\
+m_2&-q_2\\
+\vdots&\vdots\\
+m_M&-q_M
+\end{pmatrix},
+\qquad
+c^{(1)}=-\beta\widehat D\log\widehat p.
+$$
+
+ここで $m_s,q_s$ は状態番号 $s$ の走行距離と価格です。二期間の経路を用いる場合は @eq-fd-two-period-index から
+
+$$
+\begin{aligned}
+X^{(2)}&=\big[m-\beta\widehat Dm,\ -q\big],\\
+c^{(2)}&=-\beta\widehat D\log(1-\widehat p)
+-\beta^2\widehat D\widehat P_0\log\widehat p.
+\end{aligned}
+$$
+
+です。いずれも一般の共通行動列の事前計算 @eq-fd-common-recursion の特殊例です。従って選択確率は、状態ごとの説明変数を $X_s'$（事前計算した $X$ の第 $s$ 行）、オフセットを $c_s$ と書けば、
+
+$$
+s_s(\theta)=\frac{1}{1+\exp[-\eta_s(\theta)]},
+\qquad
+\eta_s(\theta)=X_s'\theta+c_s,
+\qquad
+\theta=\begin{pmatrix}\theta_c\\\theta_p\end{pmatrix}.
+$$
+
+本例では切片は設けず、維持費用の係数 $\theta_c$ と買い替え費用の係数 $\theta_p$ を推定します。オフセット $c_s$ は第一段階において推定した将来のCCPと遷移に基づき、第二段階では固定されます [@arcidiaconomiller2011, secs. 4.1–4.2]。
+
+#### 選択対数尤度
+
+状態 $s$ にある観測で維持・買い替えを選んだ回数を $n_{s0},n_{s1}$、総数を $n_s=n_{s0}+n_{s1}$ とします。条件付き対数尤度を各状態でまとめると、
+
+$$
+\ell(\theta)=\sum_{s=1}^M
+[n_{s1}\log s_s(\theta)+n_{s0}\log(1-s_s(\theta))].
+$$ {#eq-fd-loglik}
+
+logitの定義から、
+
+$$
+\begin{aligned}
+\log s_s(\theta)&=\eta_s(\theta)-\log(1+\exp(\eta_s(\theta))),\\
+\log(1-s_s(\theta))&=-\log(1+\exp(\eta_s(\theta))).
+\end{aligned}
+$$
+
+この二つの式を対数尤度に代入すると、
+
+$$
+\begin{aligned}
+\ell(\theta)
+&=\sum_s
+\{n_{s1}[\eta_s-\log(1+\exp(\eta_s))]
+-n_{s0}\log(1+\exp(\eta_s))\}\\
+&=\sum_s[n_{s1}\eta_s-n_s\log(1+\exp(\eta_s))].
+\end{aligned}
+$$
+
+この関数を最大化する $\theta$ を数値的に求めます。指数関数や対数確率の直接評価によって数値的な桁落ちを起こさないため、実装では基準となるlogit index $\eta_s$ から対数確率と両側の確率を安定的に計算します。
+
+#### ScoreとHessianの導出
+
+$\eta_s=X_s'\theta+c_s$ であることから $\nabla_\theta\eta_s=X_s$ です。合成関数の微分法を用いて、
+
+$$
+\nabla_\theta\log(1+\exp(\eta_s))
+=\frac{\exp(\eta_s)}{1+\exp(\eta_s)}X_s
+=s_s(\theta)X_s
+$$
+
+です。従ってscoreは、
+
+$$
+\begin{aligned}
+g(\theta)=\nabla_\theta\ell
+&=\sum_s[n_{s1}X_s-n_ss_s(\theta)X_s]\\
+&=\sum_s X_s[n_{s1}-n_ss_s(\theta)].
+\end{aligned}
+$$ {#eq-fd-score}
+
+$X_s$ の各成分について観測された買い替え回数とモデルによって予測された買い替え回数との差を検討していることがわかります。
+
+次に、選択確率を微分すると、
+
+$$
+\begin{aligned}
+\nabla_\theta s_s(\theta)
+&=\frac{\exp(\eta_s)}{(1+\exp(\eta_s))^2}X_s\\
+&=s_s(\theta)(1-s_s(\theta))X_s.
+\end{aligned}
+$$
+
+これをscoreの微分に代入して、
+
+$$
+\begin{aligned}
+\nabla_\theta^2\ell
+&=\sum_s X_s\left[\nabla_\theta(n_{s1}-n_ss_s)\right]'\\
+&=-\sum_s n_ss_s(\theta)(1-s_s(\theta))X_sX_s'.
+\end{aligned}
+$$
+
+従って、負のHessian（観測情報行列）は
+
+$$
+\mathcal I(\theta)=-\nabla_\theta^2\ell
+=\sum_s n_ss_s(\theta)(1-s_s(\theta))X_sX_s'.
+$$ {#eq-fd-information}
+
+任意の2次元ベクトル $b$ に対し、
+
+$$
+b'\mathcal I(\theta)b
+=\sum_s n_ss_s(\theta)(1-s_s(\theta))(X_s'b)^2\geq0.
+$$
+
+有限な $\theta$ において $0<s_s(\theta)<1$ であり、$n_s>0$ の状態の $X_s$ が2次元を張るならば、$b\ne0$ に対して右辺は厳密に正です。従って観測情報行列は正定値であり、有限の内点解が存在すれば対数尤度は厳密に凹なのでその解は一意です。真のCCPと遷移確率を用いた場合、@eq-fd-index が真のlogit indexと一致します。観測状態に正の確率があり、$X_s$ が2次元を張るなら真の構造パラメータは母集団尤度の一意の最大化解です。
+
+#### Newton法による数値計算
+
+@eq-fd-score と @eq-fd-information の解析的な式を使えば、対数尤度の最大化をNewton法で行えます。$\theta^{(r)}$ を反復 $r$ 回目のパラメータとすると、score方程式 $g(\theta)=0$ を $\theta^{(r)}$ の周りで一次近似して、
+
+$$
+g(\theta^{(r)}+d^{(r)})
+\simeq g(\theta^{(r)})-\mathcal I(\theta^{(r)})d^{(r)}=0
+$$
+
+を得ます。従ってNewtonの更新方向は、次の $2\times2$ 連立一次方程式を解いて得られます。
+
+$$
+\mathcal I(\theta^{(r)})d^{(r)}=g(\theta^{(r)}).
+$$
+
+正定値の情報行列をCholesky分解して $\mathcal I=C'C$（$C$ は上三角行列）と表せば、まず $C'z=g$ を前進代入で解き、続いて $Cd=z$ を後退代入で解くことにより、逆行列を明示的に形成せずにNewton方向 $d$ を計算できます。
+
+この線形方程式は効用パラメータの次元（本例では2）についての方程式です。CCPによる政策評価における126状態の価値関数の方程式とは異なります。情報行列が正定値ならば、非零のscoreに対して
+
+$$
+g(\theta^{(r)})'d^{(r)}
+=g(\theta^{(r)})'\mathcal I(\theta^{(r)})^{-1}
+g(\theta^{(r)})>0
+$$
+
+なので、Newton方向は尤度を増加させる方向です。ただし、方向に沿って大きな幅で更新すれば非線形な尤度が必ず増加するわけではないので、実装では @sec-nf-optimization の直線探索によって適切なステップ幅 $\alpha\in(0,1]$ を選び、
+
+$$
+\theta^{(r+1)}=\theta^{(r)}+\alpha d^{(r)}
+$$
+
+と更新します。既存の実装では、$\alpha=2^{-j}$ ($j=0,1,\ldots,60$) の順に候補を試し、原則としてArmijo条件
+
+$$
+\ell(\theta^{(r)}+\alpha d^{(r)})
+\geq\ell(\theta^{(r)})+
+10^{-4}\alpha\,g(\theta^{(r)})'d^{(r)}
+$$
+
+を満たしたステップを採用します。つまり、方向微分が示す尤度改善の一定割合以上の改善を求めます。丸め誤差の範囲にある場合には、尤度が実質的に減少せず、元の座標でのscoreの最大絶対値も小さくなる更新を許容します。
+
+共通モデルの走行距離（百万km）と価格（百万円）は値のスケールが異なります。既存の実装ではNewtonの線形方程式を解く際、$n_s>0$ の行について各説明変数列のEuclidノルム $a_j=\sqrt{\sum_{s:n_s>0}X_{sj}^2}$ を計算し、対角行列 $A=\operatorname{diag}(a_1,a_2)$ を用いて、
+
+$$
+\widetilde X=XA^{-1},\qquad \widetilde\theta=A\theta
+$$
+
+と変数を置き換えます。$\widetilde X\widetilde\theta=X\theta$ なので、logit indexと尤度は変わりません。変換した座標では $\widetilde g=A^{-1}g$、$\widetilde{\mathcal I}=A^{-1}\mathcal I A^{-1}$ なので、$\widetilde{\mathcal I}\widetilde d=\widetilde g$ を解き、元のパラメータにおける方向を $d=A^{-1}\widetilde d$ とします。
+
+収束時のscoreとNewton方向は元のパラメータの座標で評価します。二段階推定量の推論においては、オフセットと説明変数に第一段階の推定誤差が含まれるため、通常のlogitの条件付きHessianだけでは二段階推定量の分散を評価できません。分散評価には @sec-nf-ml-two-step の二段階推定の方法、または消費者単位で第一段階も再推定するbootstrapを用います。
+
+### 実装
+
+実装の第一段階では共通モデルの価格・走行距離の遷移の構造を維持して、観測された連続する期の状態遷移から価格の遷移行列 $H$ および走行距離の増分の確率を推定します（@sec-model の状態遷移の推定）。これらから $\widehat G_0,\widehat G_1$、$\widehat P_0,\widehat P_1$ を組み立てるため、推定された遷移でも有限依存性の条件 $(\widehat P_1-\widehat P_0)\widehat P_1=0$ が成り立ちます。
+
+状態によっては買い替えの観測が零であり、単純な頻度推定では $\log\widehat p$ が有限に定義されないことがあります。共通モデルでは @sec-ccp-kernel の積Kernelによって買い替え確率を推定します。状態 $s$ における走行距離と価格の格子番号を $j_s,k_s$、状態 $r$ との格子番号の距離を
+
+$$
+d_{sr}^2=(j_s-j_r)^2+(k_s-k_r)^2
+$$
+
+とすると、Gaussian product kernel を用いた推定値は
+
+$$
+\widehat p_s=
+\frac{\sum_{r=1}^M \exp[-d_{sr}^2/(2h^2)]n_{r1}}
+{\sum_{r=1}^M \exp[-d_{sr}^2/(2h^2)](n_{r0}+n_{r1})}.
+$$
+
+実装の既定の帯域幅は消費者数 $N$ に対して $h=(N/1000)^{-1/4}$（格子間隔を単位とする）です。観測の存在しない状態では度数が零なので分子・分母に寄与しません。同じ格子の観測が少なくても周辺状態の観測を使って推定できます。経路で利用する買い替えの推定確率は正である必要があり、二期間の経路では継続使用確率も正でなければなりません。
+
+#### Rの関数と数式の対応
+
+以下の実装では、状態ごとの値を126状態の順番で並べます。主な計算関数と数式の対応は次の通りです。
+
+| 関数 | 計算するもの |
+|---|---|
+| `estimate_transition()` | 増分確率・価格遷移と構造を保った $\widehat P_0,\widehat P_1$ |
+| `ccp_first_stage()` | kernel CCP $\widehat p$ と状態別選択度数 $n_{s0},n_{s1}$ |
+| `fd_precompute()` | 一期間経路の $X,c$ と $\max_{s,r}\lvert(\widehat D\widehat P_1)_{sr}\rvert$ |
+| `fd_common_path()` | @eq-fd-common-recursion による共通行動列の $X,c$ と終端分布差 |
+| `fd_eval()` | 価値差、CCP、対数尤度、scoreと観測情報行列 |
+| `fd_fit()` | 固定オフセット付き二項logitの尤度のNewton法による最大化 |
+
+一般の状態依存の補助行動規則を評価する関数 `fd_path()` は @eq-fd-distribution と @eq-fd-path の再帰に対応します。初期行動の直後の状態分布を初期値とし、各期に状態と行動の同時確率から一期報酬の期待値を計算し、次期の分布を更新します。最終的に得るのは初期効用と補正後の一期報酬の割引和、および終端分布です。二経路を比較すれば、終端分布が一致したときに値の差だけが必要であることがわかります。共通モデルの決定論的な補助行動列の場合は、@eq-fd-common-recursion に従い $D,X,c$ を全初期状態について一括して計算する関数を用います。
+
+```{r}
+#| label: setup-fd
+#| cache: false
+library(ggplot2)
+library(tinytable)
+for(file in c("replacement","ccp","finite_dependence","finite_dependence_paths","parquet_io","experiment_pipeline","visualization"))
+  source(file.path("R",paste0(file,".R")))
+theme_set(theme_dcdp())
+input <- "static/data/teaching/finite_dependence.parquet"
+worked_input <- "static/data/teaching/finite_dependence_paths.parquet"
+knitr::opts_chunk$set(cache.extra=tools::md5sum(c(input,worked_input,"R/finite_dependence_paths.R","R/replacement.R","R/ccp.R",
+  "R/finite_dependence.R","R/parquet_io.R","R/experiment_pipeline.R","R/visualization.R")))
+tr <- replacement_truth(); x <- replacement_states()
+P <- replacement_transition(tr$kappa,tr$H)
+sol <- solve_replacement(tr$theta,P,tr$beta,x,method="hybrid")
+pre <- fd_precompute(sol$p,P,tr$beta,x)
+```
+
+最初のコードでは、共通の基準パラメータ、状態格子および遷移行列を設定し、真のパラメータにおける最適価値とCCPを求めています。これはシミュレーションのデータ生成過程および有限依存性の式の正しさを調べる比較基準を得るためです。以下の推定では真の価値関数や真のCCPを推定量に用いる必要はありません。
+
+#### 一期間・二期間経路の推定手順
+
+一期間の経路について具体的な計算手順をまとめると、次のようになります。
+
+1. 観測された状態・選択・次期状態を集計して、第一段階の $\widehat P_0,\widehat P_1,\widehat p$ と $n_{s0},n_{s1}$ を得ます。
+2. $\widehat D=\widehat P_1-\widehat P_0$ を計算し、$\max_{s,r}|(\widehat D\widehat P_1)_{sr}|\leq10^{-10}$ であることを確認します。続いて $X=Z_1-Z_0+\beta\widehat D Z_1$、$c=-\beta\widehat D\log\widehat p$ を作成します。共通モデルでは $\widehat D Z_1=0$ なので $X$ の列は走行距離 $m$ と負の新車価格 $-q$ になります。
+3. 初期値 $(\theta_c^{(0)},\theta_p^{(0)})=(10,4)$ から、事前計算した $X,c$ を用いて価値差 $\eta=X\theta+c$、選択確率、対数尤度、score、観測情報行列を計算します。選択確率はlogitの両側の確率をそれぞれ計算します。例えばscoreの残差は $n_{s1}(1-s_s)-n_{s0}s_s$ として、$n_{s1}-n_ss_s$ と同じ量を安定的に求めます。
+4. 正定値の情報行列のCholesky分解を用いてNewton方向を計算します。列スケーリングを行った座標で尤度を変えずに方程式を解き、元の座標に戻します。
+5. 既定の収束基準は元の座標でのscoreの最大絶対値が $10^{-7}$ 以下、かつNewton方向の最大絶対値が $10^{-8}$ 以下です。両方を満たせば推定値を出力します。満たさない場合は $\alpha=1,1/2,1/4,\ldots$ とステップ幅を縮めながら、尤度の十分な増加を確認し、パラメータを更新します。既定の最大反復数500までに収束基準を満たさない場合は、未収束として扱います。
+
+次のコードが一期間の推定を実行する手順です。二期間の表現では事前計算を `fd_common_path(first$p, P_hat, c(0L, 1L), tr$beta, x)` に置き換えます。この関数は @eq-fd-common-recursion に従い、維持、買い替えの順に各期の説明変数とオフセットへの寄与を足し、遷移行列を掛けて分布差を更新します。終端分布差の最大絶対値を同じ許容誤差 $10^{-10}$ で判定した後、同じlogit尤度の数値解法を用います。
+
+```{r}
+#| label: fd-estimation-code
+#| eval: false
+#| echo: true
+data <- simulate_replacement(N=1000L,T=50L,observed=10L,seed=1L)
+P_hat <- estimate_transition(data)$P
+first <- ccp_first_stage(data,x,method="kernel")
+pre_hat <- fd_precompute(first$p,P_hat,tr$beta,x)
+fit <- fd_fit(pre_hat,first$counts)
+fit$theta
+```
+
+#### 真のCCPによる価値差の一致
+
+有限依存性の条件が成立し、真のCCPと遷移確率が既知なら、@eq-fd-index で求めた価値差は元のBellman方程式を解いて求めた $v_1-v_0$ と全状態において等しくなるはずです。この関係を、次の表で確認します。`pre$gap` は $DP_1$ の全要素の最大絶対値であり、もう一つの誤差は有限依存性による価値差とBellman方程式による価値差の126状態における最大絶対差です。
+
+```{r}
+#| label: tbl-fd-identity
+#| tbl-cap: 状態分布と価値差の一致
+#| echo: true
+delta <- drop(pre$X%*%tr$theta)+pre$c
+dcdp_table(data.frame(Quantity=c("Transition identity error","Maximum value difference error"),
+  Error=c(pre$gap,max(abs(delta-(sol$v1-sol$v0))))))
+```
+
+次の図では価格を220万円に固定し、@eq-fd-index の三つの量を比較します。Current utility は $\theta_c m-\theta_p q$、Continuation difference は $-\beta D\log p$、Total difference は両項の和です。走行距離が増えることによって現在の効用差が変化するだけでなく、買い替えが将来の走行距離の分布をどのように変えるかも将来項を通じて選択別価値差に反映されます。
+
+```{r}
+#| label: fig-fd-index
+#| fig-cap: 価格2.2における価値差の構成
+#| fig-width: 7
+#| fig-height: 4.5
+z <- x[x$price_id==3L,]
+z$flow <- drop(pre$X%*%tr$theta)[z$state_id]
+z$future <- pre$c[z$state_id]
+z$total <- delta[z$state_id]
+plot_data <- rbind(data.frame(Mileage=z$mileage,Value=z$flow,Component="Current utility"),
+ data.frame(Mileage=z$mileage,Value=z$future,Component="Continuation difference"),
+ data.frame(Mileage=z$mileage,Value=z$total,Component="Total difference"))
+ggplot(plot_data,aes(Mileage,Value,color=Component,linetype=Component))+geom_line(linewidth=.8)+
+ scale_color_manual(values=c("Current utility"=okabe_ito[5],"Continuation difference"=okabe_ito[3],"Total difference"=okabe_ito[8]))+
+ scale_linetype_manual(values=c("Current utility"="dashed","Continuation difference"="dotdash","Total difference"="solid"))+
+ scale_x_continuous(labels=dcdp_number)+scale_y_continuous(labels=dcdp_number)+
+ labs(x="Accumulated mileage",y="Choice-specific value difference")+
+ guides(color=guide_legend(ncol=2, direction="horizontal"),
+        linetype=guide_legend(ncol=2, direction="horizontal"))
+```
+
+```{r}
+#| label: export-fd-path-interactive
+#| cache: false
+if (knitr::is_html_output()) {
+  source("R/interactive_estimators.R")
+  demo <- interactive_fd(tr,x,P,sol)
+  ojs_define(fdCurves=demo$curves,fdValues=demo$values)
+}
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 行動経路と将来価値の相殺
+
+初期状態を指定した上で、継続使用から始めた経路と買い替えから始めた経路を比較します。共通の補助行動列として、翌期に買い替える一期間の経路（Replace next）、または翌期に継続使用しその次に買い替える二期間の経路（Maintain, then replace）を選ぶことができます。
+
+Periods after initial choice の値1は、初期行動の直後（時点 $t+1$）を表します。値を1つ増やすごとに、指定した補助行動列を1期分進めます。上図には各時点の二つの走行距離の周辺分布を描きます。数値表示の Total variation distance は走行距離だけでなく、価格も含む全126状態の分布の距離
+
+$$
+\operatorname{TV}(\mu_s^1,\mu_s^0)
+=\frac12\sum_{y\in\mathcal X}|\mu_s^1(y)-\mu_s^0(y)|
+$$
+
+です。分布が完全に一致するとこの値は零になります。
+
+初期行動間の価値差を分解するために、現在の初期効用差と時点 $t+1$ から $t+s-1$ までの補正後の一期報酬の累積差を
+
+$$
+A_s=u_1(x)-u_0(x)+\sum_{r=1}^{s-1}\beta^r
+(\mu_r^1-\mu_r^0)
+[u_{k_r}+\gamma\mathbf1_M-\log p_{k_r}]
+$$
+
+とおき、時点 $t+s$ 以降の残りの期待価値差を
+
+$$
+B_s=\beta^s(\mu_s^1-\mu_s^0)V
+$$
+
+とします。@eq-fd-path の差を取れば、経路をどこまで進めた時点でも $A_s+B_s=v_1(x)-v_0(x)$ が成立します。下図は Accumulated（$A_s$）、Continuation（$B_s$）、Total（$A_s+B_s$）を表しています。初めは $s=1$ なので累積差は初期効用差だけであり、将来の部分は $B_1$ に含まれています。
+
+補助行動を進めるごとに、その期の効用と価値補正は累積差の方に移されます。共通の買い替えの後には $\mu_s^1=\mu_s^0$ となり、残る将来価値差 $B_s$ は厳密に零になります。そのとき Total と Accumulated が一致します。ここで継続価値 $V$ を用いているのは相殺の過程を例示するためであり、有限依存性による推定そのものでは最後の価値を計算しません。
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+fdAll = transpose(fdValues)
+fdCurveRows = transpose(fdCurves)
+viewof fdMileage = Inputs.select([1,6,11,16,21],{value:21,label:"Initial mileage state",format:d=>dcdpNumber((d-1)*.5)+" (10,000 km)"})
+viewof fdPrice = Inputs.select([1,2,3,4,5,6],{value:3,label:"Initial price state",format:d=>dcdpNumber(2+(d-1)*.1)+" (million yen)"})
+viewof fdPath = Inputs.select(["Replace next","Maintain, then replace"],{value:"Maintain, then replace",label:"Common continuation actions"})
+fdState = (fdMileage-1)*6+fdPrice
+fdRows = fdAll.filter(d=>d.state===fdState&&d.path===fdPath)
+viewof fdPeriod = Inputs.range([1,fdRows.length],{step:1,value:1,label:"Periods after initial choice"})
+fdCurrent = fdRows.find(d=>d.period===fdPeriod)
+fdPlotRows = fdCurveRows.filter(d=>d.state===fdState&&d.path===fdPath&&d.period===fdPeriod)
+"Total variation distance = "+dcdpNumber(fdCurrent.gap)+"; accumulated difference = "+dcdpNumber(fdCurrent.accumulated)+"; continuation difference = "+dcdpNumber(fdCurrent.continuation)+"; total = "+dcdpNumber(fdCurrent.total)
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,700),height:320,
+  x:{label:"Mileage (10,000 km)"},y:{label:"Probability",domain:[0,1]},
+  color:{domain:["Maintain first","Replace first"],range:["#0072B2","#D55E00"],legend:true},
+  marks:[
+    Plot.line(fdPlotRows.filter(d=>d.action==="Maintain first"),{x:"mileage",y:"prob",stroke:()=>"Maintain first"}),
+    Plot.dot(fdPlotRows.filter(d=>d.action==="Maintain first"),{x:"mileage",y:"prob",fill:()=>"Maintain first",r:3}),
+    Plot.line(fdPlotRows.filter(d=>d.action==="Replace first"),{x:"mileage",y:"prob",stroke:()=>"Replace first",strokeDasharray:"5,3"}),
+    Plot.dot(fdPlotRows.filter(d=>d.action==="Replace first"),{x:"mileage",y:"prob",stroke:()=>"Replace first",r:5})
+  ]
+})
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,700),height:320,
+  x:{label:"Periods after initial choice",domain:[1,fdRows.length],ticks:fdRows.length},
+  y:{label:"Discounted value difference"},
+  color:{domain:["Accumulated","Continuation","Total"],range:["#0072B2","#D55E00","#000000"],legend:true},
+  marks:[
+    Plot.ruleX([fdPeriod],{stroke:"#777777",strokeDasharray:"3,3"}),
+    Plot.ruleY([0],{stroke:"#777777"}),
+    Plot.line(fdRows,{x:"period",y:"accumulated",stroke:()=>"Accumulated"}),
+    Plot.line(fdRows,{x:"period",y:"continuation",stroke:()=>"Continuation",strokeDasharray:"5,3"}),
+    Plot.line(fdRows,{x:"period",y:"total",stroke:()=>"Total",strokeDasharray:"2,3"}),
+    Plot.dot([fdCurrent],{x:"period",y:"accumulated",fill:"#0072B2",r:5}),
+    Plot.dot([fdCurrent],{x:"period",y:"continuation",fill:"#D55E00",r:5}),
+    Plot.dot([fdCurrent],{x:"period",y:"total",stroke:"#000000",r:7})
+  ]
+})
+```
+
+:::
+
+### 共通標本での推定
+
+1,000人を50期間シミュレートし、最後の10期間を観測する共通標本を用います。第一段階の買い替え確率と遷移行列は、一期間の経路でも二期間の経路でも同じものを利用します。一期間の経路では @eq-fd-index、二期間の経路では @eq-fd-two-period-index の説明変数と固定オフセットを事前計算し、それぞれ @eq-fd-loglik の条件付き尤度を最大化します。従って両者の推定値の差は、用いる有限依存性の経路が異なることから生じます。次の表では、真のパラメータとそれぞれの推定値を比較します。
+
+```{r}
+#| label: tbl-fd-worked
+#| tbl-cap: 共通標本における一期間・二期間経路の推定値
+#| echo: true
+worked <- read_table_parquet(worked_input,c("method","state_id"))
+fd_worked_validate(worked)
+parameters <- unique(worked[c("method","theta_c","theta_p")])
+dcdp_table(rbind(data.frame(method="True",theta_c=unname(tr$theta[1]),
+  theta_p=unname(tr$theta[2])),parameters))
+```
+
+第二段階で計算する選択確率を第一段階のCCPと比較します。第一段階のCCPは状態・選択の観測データをkernelによって平滑化したものです。一方、第二段階の確率とは、それぞれの経路表現に推定されたパラメータと第一段階のCCPを代入した $s_s(\widehat\theta)$ です。同じ走行距離・価格について、経路によって構成した動学的な価値差が買い替え確率をどのように説明するかを確認します。真の買い替え確率も比較のために示します。
+
+```{r}
+#| label: fig-fd-estimated-ccp
+#| fig-cap: 価格2.2における一期間・二期間経路と第一段階の買い替え確率
+#| fig-width: 7
+#| fig-height: 4.5
+z <- dcdp_slice(worked,"price",2.2)
+a <- z[z$method=="One-period path",]
+w <- rbind(data.frame(Mileage=a$mileage,Probability=a$true_ccp,Method="True"),
+ data.frame(Mileage=a$mileage,Probability=a$first_ccp,Method="First stage"),
+ data.frame(Mileage=z$mileage,Probability=z$fitted_ccp,Method=z$method))
+ggplot(w,aes(Mileage,Probability,color=Method,linetype=Method))+geom_line(linewidth=.8)+
+ scale_color_manual(values=c("True"=okabe_ito[8],"First stage"=okabe_ito[1],
+   "One-period path"=okabe_ito[5],"Two-period path"=okabe_ito[6]))+
+ scale_linetype_manual(values=c("True"="dashed","First stage"="dotted",
+   "One-period path"="solid","Two-period path"="longdash"))+
+ scale_x_continuous(labels=dcdp_number)+scale_y_continuous(labels=dcdp_number)+
+ labs(x="Accumulated mileage",y="Replacement probability")+
+ guides(color=guide_legend(ncol=2, direction="horizontal"),
+        linetype=guide_legend(ncol=2, direction="horizontal"))
+```
+
+次の表では標本サイズ250と1,000についてそれぞれ10反復の推定結果を比較します。Finite dependence では各標本でCCPと遷移確率を推定してから第二段階の推定を行います。Oracle CCP and transition では比較のため真のCCPと遷移確率を使い、同じ観測された選択に対して第二段階の尤度を最大化します。Oracleとの比較は、第一段階で確率を推定する場合の推定精度を評価するためです。
+
+パラメータ $\theta_\nu$ ($\nu=c,p$) のRMSEは、成功した反復の集合を $\mathcal R$ として、
+
+$$
+\operatorname{RMSE}_\nu=
+\sqrt{\frac{1}{|\mathcal R|}\sum_{r\in\mathcal R}
+(\widehat\theta_{\nu,r}-\theta_\nu)^2}
+$$
+
+と計算します。Successful は成功した反復数、Requested は予定した反復数です。維持費用と買い替え費用の推定誤差を別々に確認できます。
+
+```{r}
+#| label: tbl-fd-pilot
+#| tbl-cap: Finite dependenceによる構造パラメータ推定のRMSE
+results <- read_table_parquet(input,c("N","replication","method"))
+fd_validate(results)
+summary_fd <- do.call(rbind,lapply(split(results,list(results$N,results$method),drop=TRUE),function(a) {
+  ok <- a$error==""
+  data.frame(Consumers=a$N[1],Method=a$method[1],Successful=sum(ok),Requested=nrow(a),
+    Maintenance=if(any(ok)) sqrt(mean((a$theta_c[ok]-tr$theta[1])^2)) else NA_real_,
+    Replacement=if(any(ok)) sqrt(mean((a$theta_p[ok]-tr$theta[2])^2)) else NA_real_)
+}))
+dcdp_table(summary_fd)
+```

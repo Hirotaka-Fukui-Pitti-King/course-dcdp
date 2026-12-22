@@ -1,0 +1,527 @@
+# 数値解析の基礎 {#sec-nfxp-foundations}
+
+@sec-math-linear-system で連立一次方程式、@sec-math-calculus と @sec-math-optimization で微分とTaylor展開を扱いました。本章では、数学上の解を有限精度で計算し、その誤差を評価する方法を扱います。
+
+数値例の一部では、車を継続使用するか買い替えるかを選ぶ消費者を考えます。状態は新車価格と累積走行距離、行動は継続使用と買い替えです。現在と将来の費用を評価して行動を選ぶ問題であり、モデルの詳しい設定は @sec-model にあります。
+
+本章では計算機算術、数値誤差、線形・非線形方程式、数値微分、最適化および疑似乱数を解説します [@judd1998]。
+
+```{r}
+#| label: setup-foundations-nfxp
+#| cache: false
+library(ggplot2)
+library(tinytable)
+source("R/replacement.R")
+source("R/visualization.R")
+source("R/numerical_foundations.R")
+theme_set(theme_dcdp())
+knitr::opts_chunk$set(cache.extra=tools::md5sum(c(
+  "R/replacement.R","R/visualization.R","R/numerical_foundations.R")))
+truth <- replacement_truth()
+states <- replacement_states()
+P <- replacement_transition(truth$kappa,truth$H)
+sol <- solve_replacement(truth$theta,P,truth$beta,states,"hybrid",tol=1e-12)
+Q <- (1-sol$p)*P$P0+sol$p*P$P1
+```
+
+## 数値計算の目的と記号
+
+数学上の解を $x^*$、計算機によって求めた近似値を $\widehat x$ と書きます。例えば $x^2=2$ の正の解は $\sqrt2$ ですが、計算機では有限桁の数として表します。数値計算では近似値を求めるだけでなく、真の値との差がどの程度かを調べます。
+
+ベクトル $x=(x_1,\ldots,x_n)'$ は $n$ 個の数を縦に並べたものです。行列 $A=(a_{ij})$ の $i$ は行、$j$ は列を表します。行列とベクトルの積の第 $i$ 成分は $(Ax)_i=\sum_{j=1}^n a_{ij}x_j$ なので、$Ax=b$ は複数の連立一次方程式をまとめた記法です。
+
+## 計算機算術と誤差の発生 {#sec-nf-arithmetic}
+
+数値誤差には、有限精度の実数表現に起因する誤差と無限過程の有限化に起因する誤差があります [@judd1998, §§2.1, 2.7, pp. 29–31, 39–41]。2進浮動小数点では、表現できる非零数は限られた有効数字と指数の組合せです。Machine epsilon は計算機の数値表現の精度を表します。R の倍精度浮動小数点数では、1とその直後の表現可能数の差は $2^{-52}$ です。表現可能な範囲を超える大きさの演算では overflow が、非常に小さい数の演算では underflow が生じます。
+
+丸め誤差 (rounding error) は有限精度から発生します。打切り誤差 (truncation error) は無限反復を有限回で終了することや導関数の有限差分近似などから発生します。
+
+```{r}
+#| label: tbl-nf-machine
+#| tbl-cap: "R実行環境の浮動小数点定数"
+dcdp_table(data.frame(Quantity=c("Machine epsilon","Smallest positive normal","Largest finite"),
+              Value=c(.Machine$double.eps,.Machine$double.xmin,
+                              .Machine$double.xmax)))
+```
+
+### 2進数による表現と丸め
+
+十進数の $0.625$ は $1/2+1/8$ なので2進数で $0.101$ と表現できます。一方、十進数の $0.1$ は有限個の $2^{-j}$ の和では表現できません。有限の2進小数は整数を2のべき乗で割った有理数ですが、$1/10$ を既約分数で表した分母には5が含まれるからです。従って有限精度の計算機では、入力の時点ですでに近似が必要です。
+
+正規化された2進浮動小数点数を $(-1)^s(1.b_1\cdots b_{52})_2\,2^e$ と書くと、$[1,2)$ で隣り合う数の間隔は $2^{-52}$ です。最近接丸めの場合には最大絶対丸め誤差がその半分 $2^{-53}$ となります。この値を単位丸め誤差 $u$ とします。overflowやunderflowを除き、厳密な演算結果 $z$ の丸めを $\operatorname{fl}(z)=z(1+\delta)$、$|\delta|\le u$ と表すことができます。ただし計算途中で複数回丸めを行う場合、最終誤差は一回の丸め誤差の上界だけで評価できません。
+
+例えば二つの近い数 $a,b$ がそれぞれ絶対誤差 $e_a,e_b$ を持てば、差の相対誤差は $|(e_a-e_b)/(a-b)|$ です。分母が小さければ入力の小さな誤差が差に対して大きくなります。これは引き算を行う命令だけの問題ではなく、すでに誤差を含む二つの値を差し引いて小さな量を求めることに起因します。
+
+### 桁落ち
+
+近い二数 $a,b$ の近似値が $\hat a=a+e_a,\hat b=b+e_b$ なら、差の相対誤差は $|e_a-e_b|/|a-b|$ です。入力に小さな誤差しかなくても $a-b$ が小さければ誤差が増幅されます。二次方程式の解の計算は、数学的に同値な式が数値的には同等でないことを示す例です [@judd1998, §2.7]。
+
+買い替えの価値差 $\Delta=v_1-v_0$ に対し、$q_1=(1+e^{-\Delta})^{-1}$、$q_0=(1+e^\Delta)^{-1}$ です。$\Delta$ が大きいと $q_1$ が1に丸められ、$1-q_1$ では小さい正の $q_0$ を表せません。直接 plogis(-Delta) を評価することでこの誤差を避けます。
+
+```{r}
+#| label: fig-nf-cancellation
+#| fig-cap: "補確率を差として計算する場合の桁落ち"
+#| fig-width: 7
+#| fig-height: 3.8
+rr <- rounding_example()
+ggplot(rr,aes(delta,pmax(relative_error,.Machine$double.eps))) +
+  geom_line(color=okabe_ito[5],linewidth=.8) +
+  scale_y_log10(labels=dcdp_number) +
+  labs(x="Choice-specific value difference",y="Relative error") +
+  scale_x_continuous(labels=dcdp_number)
+```
+
+@fig-nf-cancellation は直接計算を参照値とした相対誤差を示します。
+
+有効数字を4桁に制限した計算を考えます。$a=1.23444$、$b=1.23401$ の差は $0.00043$ ですが、両方を4桁に丸めると $1.234$ となり、差は零になります。真の差 $d=a-b$ と計算した差 $\widehat d=(a+e_a)-(b+e_b)$ の関係は $\widehat d-d=e_a-e_b$ です。差が小さい場合には、元の数値の相対誤差が小さくても差の相対誤差は大きくなります。
+
+## 誤差評価と compute and verify {#sec-nf-errors}
+
+解の計算と、その解が問題を十分正確に解いているかの検証は異なる問題です [@judd1998, §2.10, pp. 45–48]。真の解 $x^*$ と数値解 $\hat x$ の forward error は $\|\hat x-x^*\|$ です。方程式 $F(x)=0$ の residual は $F(\hat x)$ です。小さな residual が必ず小さな forward error を保証するわけではありません。問題の感度が関係するためです。Backward error は $\hat x$ が近傍の問題の厳密解になるために必要な問題の変更を測ります。
+
+線形方程式 $Ax=b$ で $r=b-A\hat x$ とおくと、$\hat x$ は $A\hat x=b-r$ の厳密解であり、$x-\hat x=A^{-1}r$ です。よって $\|x-\hat x\|\le\|A^{-1}\|\|r\|$ です。
+
+## 反復法・収束次数・停止規則 {#sec-nf-convergence}
+
+数値解法は直接法 (direct method) と反復法 (iterative method) に分類できます [@judd1998, §§2.6, 2.8, pp. 39, 41–44]。直接法は厳密算術では所定の有限回の操作で解を得ます。反復法は解に近づく列 $x^{(k)}$ を生成し、精度と計算費用の間で停止点を選びます。
+
+$e_k=\|x^{(k)}-x^*\|$ とします。誤差が非零である十分大きな $k$ について
+
+$$
+\limsup_{k\to\infty}\frac{e_{k+1}}{e_k}\le c<1
+$$
+
+なら線形収束です。比が0に収束すれば超線形収束、$\limsup e_{k+1}/e_k^2<\infty$ なら少なくとも二次収束です。
+
+誤差上界 $e_k\le c^ke_0$ が既知であれば、$0<c<1$、$0<\varepsilon<e_0$ に対する十分な反復回数は
+
+$$
+k\ge \left\lceil\frac{\log(\varepsilon/e_0)}{\log c}\right\rceil.
+$$
+
+$c$ が1に近いと $\log c\simeq -(1-c)$ なので必要反復数が増大します。隣接反復値の差が小さいだけでは一般に収束を保証できません。
+
+反復回数の式を導きます。最初の誤差が $e_0$、各回の誤差が高々前回の $c$ 倍なら、繰り返し代入することで $e_k\le c^k e_0$ です。これを $\varepsilon$ 以下にしたいので、$c^k\le\varepsilon/e_0$ を満たす回数を選びます。対数をとると $k\log c\le\log(\varepsilon/e_0)$ となります。$\log c<0$ で割ると不等号が逆向きになります。最後に整数回の反復へ切り上げます。例えば $c=1/2$、$e_0=1$、$\varepsilon=1/100$ なら6回では $1/64>1/100$、7回では $1/128<1/100$ となります。
+
+### 線形収束の例
+
+Bellman 写像は $\mathcal T_\theta(V+a\mathbf1)=\mathcal T_\theta V+\beta a\mathbf1$ を満たします。$V^{(0)}=V^*+\mathbf1$ とおけば帰納的に $V^{(k)}-V^*=\beta^k\mathbf1$ です。従って $e_k=\beta^k$、$r_k=(1-\beta)\beta^k$ は厳密です。
+
+```{r}
+#| label: fig-nf-rate
+#| fig-cap: "割引因子と線形収束（定数方向の誤差）"
+#| fig-width: 8
+#| fig-height: 4.4
+cg <- convergence_grid()
+ggplot(subset(cg,k<=300 & error>=1e-16),
+       aes(k,error,color=factor(beta),linetype=factor(beta))) +
+  geom_line(linewidth=.8) +
+  geom_hline(yintercept=1e-8,linetype="dotted",color="grey40") +
+  scale_y_log10(labels=dcdp_number) + scale_color_okabe_ito(name="Discount factor")+
+  scale_linetype_manual(values=c("solid","dashed","dotted","dotdash","longdash","twodash"),name="Discount factor") +
+  labs(x="Iteration",y="Exact error") +
+  scale_x_continuous(labels=dcdp_number)
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 割引因子と要求精度
+
+:::
+
+
+R で計算した誤差と残差を表示します。割引因子と要求精度を変更して必要反復数を比較できます。表示は最大1000回です。
+
+```{r}
+#| label: export-nf-rate
+#| cache: false
+ojs_define(nfRateData=cg)
+```
+
+::: {.content-visible when-format="html"}
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+viewof nfBeta = Inputs.select([0.5,0.8,0.9,0.95,0.98,0.99],{label:"Discount factor β",value:0.95})
+viewof nfDigits = Inputs.range([2,12],{step:1,value:8,label:"Target error: 10^(-d), d"})
+```
+
+```{ojs}
+nfTarget = Math.pow(10,-nfDigits)
+nfRequired = Math.ceil(Math.log(nfTarget)/Math.log(nfBeta))
+"Required iterations: " + nfRequired + " / Target value error: " + dcdpNumber(nfTarget)
+```
+
+```{ojs}
+nfMaxK = Math.min(1000,Math.max(30,Math.ceil(nfRequired*1.1)))
+nfRateRows = transpose(nfRateData).filter(d=>Math.abs(d.beta-nfBeta)<1e-10&&d.k<=nfMaxK)
+dcdpPlot({
+  width:Math.min(700,width),height:330,
+  x:{label:"Iteration",domain:[0,nfMaxK]},
+  y:{type:"log",label:"Error or residual",domain:[nfTarget/100,1],grid:false},
+  color:{domain:["Exact error","Bellman residual","Tolerance"],range:["#0072B2","#D55E00","#777777"],legend:true},
+  marks:[
+    Plot.ruleY([nfTarget],{stroke:()=>"Tolerance",strokeDasharray:"4,4"}),
+    Plot.line(nfRateRows.filter(d=>d.error>=nfTarget/100),{x:"k",y:"error",stroke:()=>"Exact error"}),
+    Plot.line(nfRateRows.filter(d=>d.residual>=nfTarget/100),{x:"k",y:"residual",stroke:()=>"Bellman residual",strokeDasharray:"5,3"})
+  ]
+})
+```
+
+:::
+
+
+青実線は価値誤差、朱色破線は Bellman residual です。
+
+## 線形方程式と LU 分解 {#sec-nf-linear}
+
+線形方程式の求解を考えます [@judd1998, §3.1, pp. 55–58]。
+
+下三角行列 $L$ に対する $Lz=b$ は非零の対角成分の下で前進代入
+
+$$
+z_i=\frac{b_i-\sum_{j<i}l_{ij}z_j}{l_{ii}},\quad i=1,\ldots,n
+$$
+
+で解けます。上三角行列 $U$ に対する $Ux=z$ は逆順の後退代入で解けます。各式の和の長さは高々 $n-1$ なので各三角系の操作数は $O(n^2)$ です。
+
+Gauss 消去では第 $k$ 段階に $i>k$ について
+
+$$
+l_{ik}=a^{(k)}_{ik}/a^{(k)}_{kk},\qquad
+a^{(k+1)}_{ij}=a^{(k)}_{ij}-l_{ik}a^{(k)}_{kj},\quad j\ge k
+$$
+
+と更新して第 $k$ 列の対角より下の要素を零にします。$k=1,\ldots,n-1$ について反復すると上三角行列 $U$ を得ます。消去係数を対角1の下三角行列に格納すれば、行交換がない場合 $A=LU$ です。従って $Ly=b$、$Ux=y$ の順に解きます。
+
+ゼロまたは極端に小さい pivot を避けるため行交換 (pivoting) を用います。置換行列 $S$ に対し $SA=LU$ とし右辺を $Sb$ にします。非特異でも行交換が必要な場合があります。消去の乗算回数の主要項は $\sum_{k=1}^{n-1}(n-k)^2=n(n-1)(2n-1)/6$、すなわち $n^3/3$ です（加減算は別）。複数右辺に同じ分解を利用できます。R の solve(A,B) では逆行列を作って掛ける必要がありません。
+
+### LU分解の手計算
+
+二変数の連立方程式を考えます。
+
+$$
+\begin{pmatrix}2&1\\4&3\end{pmatrix}
+\begin{pmatrix}x_1\\x_2\end{pmatrix}
+=\begin{pmatrix}3\\7\end{pmatrix}.
+$$
+
+第2行の第1列の係数4を消すため、第1行を $4/2=2$ 倍して第2行から引きます。新しい第2行は $(0,1)$ です。この消去係数2を下三角行列に保存すると
+
+$$
+L=\begin{pmatrix}1&0\\2&1\end{pmatrix},\qquad
+U=\begin{pmatrix}2&1\\0&1\end{pmatrix},\qquad A=LU
+$$
+
+となります。まず $Ly=b$ を解き、$y_1=3$、$2y_1+y_2=7$ より $y_2=1$ を得ます。次に $Ux=y$ を解き、$x_2=1$、$2x_1+x_2=3$ より $x_1=1$ です。前進代入では最初の成分から順に、後退代入では最後の成分から逆順に計算します。未知数の行列を一度分解すると、右辺だけが変わる別の方程式でも同じ $L,U$ を使えます。
+
+## ノルム・スペクトル半径・条件数 {#sec-nf-conditioning}
+
+行列の条件数によって数値誤差の増幅を評価します [@judd1998, §§1.6, 3.5, pp. 22–23, 66–68]。最大ノルム $\|x\|_\infty=\max_i|x_i|$ に対する誘導行列ノルムは
+
+$$
+\|A\|_\infty=\sup_{x\ne0}\frac{\|Ax\|_\infty}{\|x\|_\infty}
+=\max_i\sum_j|a_{ij}|.
+$$
+
+三角不等式から右辺が上界であり、最大の行の各要素の符号に合わせた $x$ を選べば等号となります。誘導ノルムは $\|AB\|\le\|A\|\|B\|$ を満たします。固有値の最大絶対値を spectral radius $\rho(A)$ とします。固有ベクトル $x$ について $\|Ax\|=|\lambda|\|x\|\le\|A\|\|x\|$ なので $\rho(A)\le\|A\|$ です。
+
+非特異な $A$ の condition number は $\operatorname{cond}(A)=\|A\|\|A^{-1}\|$ です。$Ax=b$、$A\hat x=b+\delta b$ とすると $\hat x-x=A^{-1}\delta b$、$\|b\|\le\|A\|\|x\|$ より $b\ne0$ の場合
+
+$$
+\frac{\|\hat x-x\|}{\|x\|}\le
+\operatorname{cond}(A)\frac{\|\delta b\|}{\|b\|}.
+$$
+
+これは右辺のみが摂動された場合です。
+
+行確率行列 $Q$ に対して $A=I-\beta Q$、$0<\beta<1$ とします。後述する Neumann 級数により $(I-\beta Q)^{-1}$ は非負で各行和が $1/(1-\beta)$ です。従って
+
+$$
+\|(I-\beta Q)^{-1}\|_\infty=(1-\beta)^{-1},\qquad
+\operatorname{cond}_\infty(I-\beta Q)\le\frac{1+\beta}{1-\beta}.
+$$
+
+```{r}
+#| label: fig-nf-condition
+#| fig-cap: "割引因子と線形系の条件数"
+#| fig-width: 7
+#| fig-height: 4
+cn <- conditioning_grid(Q)
+ggplot(cn,aes(beta,condition,color="Condition number",linetype="Condition number")) +
+  geom_line(linewidth=.8) +
+  geom_line(aes(y=bound,color="Upper bound",linetype="Upper bound"),linewidth=.8) +
+  scale_y_log10(labels=dcdp_number) + scale_color_manual(values=c("Condition number"=okabe_ito[5],"Upper bound"=okabe_ito[8]),name=NULL)+
+  scale_linetype_manual(values=c("Condition number"="solid","Upper bound"="dashed"),name=NULL) +
+  labs(x="Discount factor",y="Infinity-norm condition number") +
+  scale_x_continuous(labels=dcdp_number)
+```
+
+@fig-nf-condition は $Q$ を固定し、$\beta$ に対する条件数とその上界を示します。
+
+条件数の不等式を導きます。元の式と摂動後の式の差から $\widehat x-x=A^{-1}\delta b$ となり、誘導ノルムの定義により $\|\widehat x-x\|\le\|A^{-1}\|\|\delta b\|$ です。一方、$b=Ax$ から $\|b\|\le\|A\|\|x\|$、したがって $1/\|x\|\le\|A\|/\|b\|$ です。両方を掛け合わせると前掲の相対誤差上界を得ます。例えば $A=\operatorname{diag}(1,0.001)$ なら $A^{-1}=\operatorname{diag}(1,1000)$、最大値ノルムによる条件数は1000です。第2成分の右辺の微小な変化は、解の第2成分では1000倍に増幅されます。
+
+### 条件数と小さな残差の具体例
+
+$A=\operatorname{diag}(1,10^{-6})$、$b=(1,10^{-6})'$ の解は $x^*=(1,1)'$ です。近似値を $\hat x=(1,0)'$ とすると $r=b-A\hat x=(0,10^{-6})'$ で、最大ノルムの相対残差は $10^{-6}$ ですが相対解誤差は1です。$\|A\|_\infty=1$、$\|A^{-1}\|_\infty=10^6$ なので条件数は $10^6$、残差から得られる上界は $10^6(10^{-6})=1$ です。第二方程式の係数が小さいため、方程式の値がほぼ零でも未知数を正確に決められないことが分かります。
+
+係数にも誤差 $\Delta A$ がある場合、$(A+\Delta A)(x+\Delta x)=b+\Delta b$ と $Ax=b$ の差を取ると
+
+$$
+A\Delta x=\Delta b-\Delta A x-\Delta A\Delta x.
+$$
+
+両辺に $A^{-1}$ を掛け、ノルムを取って最後の項を左辺へ移せば、$\|A^{-1}\|\|\Delta A\|<1$ の下で
+
+$$
+\|\Delta x\|\le
+\frac{\|A^{-1}\|(\|\Delta b\|+\|\Delta A\|\|x\|)}
+{1-\|A^{-1}\|\|\Delta A\|}.
+$$
+
+この式では右辺の誤差だけでなく係数の誤差も解に影響します。条件数の大きい問題では、計算アルゴリズムを改善しても入力データそのものの感度は残ります。
+
+## 線形不動点と Neumann 級数 {#sec-nf-neumann}
+
+線形方程式の反復解法を考えます [@judd1998, §§3.6, 3.8, 3.10, pp. 70–71, 77–78, 84–85]。$Ax=b$ を $A=M-N$ と分割し、$M$ が可逆なら
+
+$$
+x^{(k+1)}=M^{-1}Nx^{(k)}+M^{-1}b.
+$$
+
+真の解を引くと反復誤差は $(M^{-1}N)^k(x^{(0)}-x^*)$ となります。全ての初期値に対する収束の必要十分条件は $\rho(M^{-1}N)<1$ です。$\|M^{-1}N\|<1$ は十分条件です。
+
+Neumann の補題 (Lemma 3.10.1) は $\rho(B)<1$ の下で
+
+$$
+(I-B)^{-1}=\sum_{j=0}^{\infty}B^j
+$$
+
+と主張します。$(I-B)\sum_{j=0}^k B^j=I-B^{k+1}$ と $B^{k+1}\to0$ から従います。$B=\beta Q$ なら打切り誤差の上界は $\beta^{k+1}/(1-\beta)$ です。$z=(I-\beta Q)^{-1}b$ は $z^{(k+1)}=b+\beta Qz^{(k)}$ の反復によって求められます。
+
+Neumann級数をスカラーの等比級数から考えます。$x=c+ax$、$|a|<1$ とし、$x^{(0)}=0$ から反復すると $x^{(1)}=c$、$x^{(2)}=c+ac$、$x^{(3)}=c+ac+a^2c$ です。一般に $x^{(k)}=c\sum_{j=0}^{k-1}a^j$ であり、極限は $c/(1-a)$ です。行列の場合にはスカラーのべき乗 $a^j$ が行列のべき乗 $B^j$ に置き換わります。有限和に左から $I-B$ を掛けると隣り合う項が相殺され、$I-B^{k+1}$ だけが残ります。これが逆行列を級数で表せる理由です。
+
+## Markov 連鎖の定常分布 {#sec-nf-stationary}
+
+確率行列の定常分布を求めます [@judd1998, §3.11, pp. 85–86]。価格遷移行列 $H$ の定常分布を列ベクトル $\pi$ とすると
+
+$$
+(H'-I)\pi=0,\qquad\mathbf1'\pi=1.
+$$
+
+$H\mathbf1=\mathbf1$ なので $H'-I$ は特異です。固有値1が単純なら従属する式の一行を $\mathbf1'$ に置換し対応する右辺を1とすれば非特異な線形系を得ます。基準モデルの $H$ は全要素が正なので定常分布は一意であり、任意の初期分布から $\pi^{(k+1)}=H'\pi^{(k)}$ も収束します。
+
+```{r}
+#| label: tbl-nf-stationary
+#| tbl-cap: "価格の定常分布"
+H <- truth$H
+A <- t(H)-diag(nrow(H))
+A[nrow(H),] <- 1
+pi <- drop(solve(A,c(rep(0,nrow(H)-1),1)))
+dcdp_table(data.frame(Price=sort(unique(states$price)),
+              Stationary=pi,Next_period=drop(pi%*%H)))
+```
+
+二状態の例として $H=\begin{pmatrix}0.8&0.2\\0.3&0.7\end{pmatrix}$ を考えます。$H_{ij}$ は現在の状態 $i$ から次の状態 $j$ への遷移確率であり、各行の和は1です。現在の分布を $\pi=(p,1-p)'$ とすると次期の第1状態の確率は $0.8p+0.3(1-p)$ です。定常状態ではこれが $p$ に等しいので $0.5p=0.3$、従って $\pi=(0.6,0.4)'$ です。定常分布とは個々の状態が不変になることではなく、遷移を繰り返しても状態の確率分布が変化しないことです。
+
+## Taylor 展開と数値微分 {#sec-nf-differentiation}
+
+有限差分による導関数の近似を考えます [@judd1998, §§1.6, 2.5, 7.7, pp. 23–24, 35–38, 279–282]。
+
+$f$ が2回連続微分可能なら Taylor の定理より
+
+$$
+f(x+h)=f(x)+hf'(x)+\tfrac12h^2 f''(\xi)
+$$
+
+なので一方向差分 $D_+f=(f(x+h)-f(x))/h$ の打切り誤差は $M_2h/2$ 以下です。$M_2$ は区間上の $|f''|$ の上界です。各関数評価の絶対誤差が $\delta$ 以下なら、差分演算自体の丸めを別にして
+
+$$
+|\widehat D_+f-f'|\le M_2h/2+2\delta/h.
+$$
+
+$M_2,\delta>0$ のとき右辺を最小化する幅は $h^*=2\sqrt{\delta/M_2}$、最小上界は $2\sqrt{\delta M_2}$ です。
+
+$f$ が3回連続微分可能なら $f(x\pm h)$ の Taylor 展開の差で二次項が相殺し、
+
+$$
+D_0f=\frac{f(x+h)-f(x-h)}{2h}=f'(x)+O(h^2).
+$$
+
+$|f'''|\le M_3$ なら打切り誤差は $M_3h^2/6$ 以下、評価誤差の寄与は $\delta/h$ 以下です。従って上界 $M_3h^2/6+\delta/h$ の最小化幅は $(3\delta/M_3)^{1/3}$ です。小さい $h$ は打切り誤差を減らす一方で評価誤差を増幅します。多変数の場合は座標方向 $e_j$ に沿って $x\pm he_j$ を評価し、Jacobian の各列を計算します。Hessian の混合偏微分は二方向の差分を必要とします。
+
+### 差分公式と誤差の計算
+
+一方向差分はTaylor展開の両辺から $f(x)$ を引き、$h$ で割って得られます。
+
+$$
+\frac{f(x+h)-f(x)}{h}=f'(x)+\frac h2 f''(\xi).
+$$
+
+左辺は区間の平均変化率、右辺の第一項は点 $x$ の瞬間的な変化率、第二項は打切り誤差です。関数の評価誤差をそれぞれ $e_+,e_0$ とすると、差分の追加誤差は $(e_+-e_0)/h$ です。各絶対値が $\delta$ 以下なら追加誤差の絶対値は $2\delta/h$ 以下となります。
+
+中心差分では二つのTaylor展開
+
+$$
+\begin{aligned}
+f(x+h)&=f(x)+hf'(x)+\tfrac12h^2 f''(x)+\tfrac16h^3 f'''(\xi_+),\\
+f(x-h)&=f(x)-hf'(x)+\tfrac12h^2 f''(x)-\tfrac16h^3 f'''(\xi_-)
+\end{aligned}
+$$
+
+の差を $2h$ で割ります。定数項と二次項が消えるため、
+
+$$
+D_0f=f'(x)+\frac{h^2}{12}[f'''(\xi_+)+f'''(\xi_-)]
+$$
+
+です。例えば $f(x)=x^2$、$x=2$ では真の微分は4、一方向差分は $4+h$、中心差分は4です。厳密な算術で中心差分が正確なのは二次項が相殺されるためです。
+
+一方向差分の誤差上界を $E(h)=M_2h/2+2\delta/h$ とすると、$E'(h)=M_2/2-2\delta/h^2$ です。これを零とおいて $h^2=4\delta/M_2$ を得ます。中心差分では $E'(h)=M_3h/3-\delta/h^2$ なので $h^3=3\delta/M_3$ です。どちらも刻み幅を小さくすることによる打切り誤差の減少と評価誤差の増幅が釣り合う点です。
+
+```{r}
+#| label: fig-nf-fd
+#| fig-cap: "差分幅と数値微分の誤差（許容誤差 1e-6）"
+#| fig-width: 7
+#| fig-height: 4.2
+fd <- likelihood_fd_grid()
+fd$tol_label <- dcdp_number(fd$tolerance)
+plot_fig_nf_fd <- function(condition) {
+  ggplot(dcdp_slice(fd,"tolerance",condition),aes(h,pmax(error,.Machine$double.eps),color=method,linetype=method)) +
+    geom_line(linewidth=.8) +
+    scale_x_log10(labels=dcdp_number) + scale_y_log10(labels=dcdp_number) + scale_color_okabe_ito(name=NULL) +
+    labs(x="Finite-difference step",y="Absolute derivative error",linetype=NULL) +
+    coord_cartesian(xlim=range(fd$h),ylim=range(pmax(fd$error,.Machine$double.eps)))
+}
+plot_fig_nf_fd(1e-6)
+```
+
+```{r}
+#| label: fig-nf-fd-tol-10
+#| fig-cap: "差分幅と数値微分の誤差（許容誤差 1e-10）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_nf_fd(1e-10)
+```
+
+```{r}
+#| label: fig-nf-fd-tol-12
+#| fig-cap: "差分幅と数値微分の誤差（許容誤差 1e-12）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_nf_fd(1e-12)
+```
+
+$\theta=(12,5)'$ における平均負の対数尤度の $\theta_c$ 微分を比較します。各状態における選択確率を重みとして用い、解析的微分と有限差分を比較します。
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 差分法と関数評価の精度
+
+:::
+
+
+```{r}
+#| label: export-nf-fd
+#| cache: false
+ojs_define(nfFDData=fd)
+```
+
+::: {.content-visible when-format="html"}
+
+```{ojs}
+viewof nfTol = Inputs.select(["1e-06","1e-10","1e-12"],{label:"Bellman residual tolerance",value:"1e-10"})
+viewof nfDiffMethod = Inputs.select(["Forward","Central","Both"],{label:"Difference method",value:"Both"})
+```
+
+```{ojs}
+nfFDRows = transpose(nfFDData).filter(d=>Math.abs(Math.log10(d.tolerance)-Math.log10(Number(nfTol)))<1e-8&&(nfDiffMethod==="Both"||d.method===nfDiffMethod)).map(d=>({...d,plotted_error:Math.max(d.error,2.220446049250313e-16)}))
+dcdpPlot({
+  width:Math.min(700,width),height:330,
+  x:{type:"log",label:"Finite-difference step",logValues:nfFDRows.map(d=>d.h)},
+  y:{type:"log",label:"Absolute derivative error",logValues:nfFDRows.map(d=>d.plotted_error),grid:false},
+  color:{domain:["Forward","Central"],range:["#0072B2","#D55E00"],legend:true},
+  marks:[Plot.line(nfFDRows,{x:"h",y:"plotted_error",stroke:"method"}),
+         Plot.dot(nfFDRows,{x:"h",y:"plotted_error",fill:"method",r:3,title:d=>d.method+"; h="+dcdpNumber(d.h)+"; error="+dcdpNumber(d.error)})]
+})
+```
+
+:::
+
+
+非線形方程式の数値解法は @sec-nf-nonlinear-equations、非制約付き最適化は @sec-nf-unconstrained-optimization で扱います。
+
+## 疑似乱数と逆分布関数法 {#sec-nf-simulation}
+
+疑似乱数を使った標本生成を考えます [@judd1998, §8.1, pp. 285–290]。疑似乱数列は決定的なアルゴリズムから生成されます。再現性のため seed を固定します。$U\sim U(0,1)$、$F^{-1}(u)=\inf\{x:F(x)\ge u\}$ とすると
+
+$$
+\Pr(F^{-1}(U)\le x)=\Pr(U\le F(x))=F(x).
+$$
+
+標準 Gumbel の場合は $\epsilon=-\log[-\log U]$ です。離散分布では累積確率が初めて $U$ 以上になる添字を選びます。
+
+逆分布関数法を離散分布で確認します。三つの値 $1,2,3$ が確率 $0.2,0.5,0.3$ で生じるとします。累積確率は $0.2,0.7,1$ です。一様乱数 $U$ が $(0,0.2]$ なら1、$(0.2,0.7]$ なら2、$(0.7,1]$ なら3を選びます。各区間の長さが目的とする確率に一致するため、この方法で目的の分布を持つ乱数が得られます。標準Gumbelの場合には $F(x)=\exp[-\exp(-x)]$ とおき、$F(x)=u$ の両辺に二度対数をとることで $x=-\log(-\log u)$ を得ます。
+
+## 計算費用と精度 {#sec-nf-cost}
+
+数値解法の選択では、時間、記憶容量、実装費用、精度のトレードオフを考慮します [@judd1998, §§2.3, 2.11, pp. 33–34, 48–49]。反復法の誤差が $e_k\le c^k e_0$、$0<c<1$ を満たすとき、要求精度 $\varepsilon$ に必要な反復回数は @sec-nf-convergence の式で与えられます。計算量は反復回数と一回の反復に必要な演算数によって決まります。

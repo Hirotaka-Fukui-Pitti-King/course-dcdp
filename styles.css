@@ -1,0 +1,3 @@
+:root { --course-accent: #176b78; }
+.theorem { border-left: 3px solid var(--course-accent); padding-left: 1rem; }
+figure { margin-block: 1.25rem; }

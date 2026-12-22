@@ -1,0 +1,518 @@
+# 最尤推定と二段階推定 {#sec-nf-ml}
+
+@sec-stat-inference で導入した尤度と統計的推論を一般のパラメトリックモデルに適用します。標本平均の一致性、CLT、Delta法、一様大数の法則は @sec-stat-asymptotic を参照してください。
+
+@sec-math-multivariate の微分、@sec-math-multivariate-opt の最適性条件を、観測データの確率を最大にするパラメータの推定に利用します。
+
+最尤推定は観測された標本の確率を最大化するパラメータを求めます。本章では @bhansen2021 [chs. 22, 25] の M-estimation と二項選択の理論、および @addacooper2003 [§§4.2, 4.3.2] の尤度の構成を説明します。
+
+## 尤度と識別 {#sec-nf-ml-likelihood}
+
+独立同分布な $Z_i$ の密度または確率質量関数を $f(z;\theta)$ とすると、
+
+$$
+L_n(\theta)=\prod_{i=1}^n f(Z_i;\theta),\qquad
+\ell_n(\theta)=\sum_{i=1}^n\log f(Z_i;\theta),\qquad
+\widehat\theta=\arg\max_{\theta\in\Theta}\ell_n(\theta).
+$$
+
+母集団対数尤度 $Q(\theta)=E_{\theta_0}\log f(Z;\theta)$ を考えます。密度が共通の台で正で期待値が有限なら
+
+$$
+Q(\theta)-Q(\theta_0)=E_{\theta_0}\log\frac{f(Z;\theta)}{f(Z;\theta_0)}
+\le E_{\theta_0}\left[\frac{f(Z;\theta)}{f(Z;\theta_0)}-1\right]=0.
+$$
+
+$\log u\le u-1$ で等号は $u=1$ のときだけです。したがって密度が真の密度と異なるパラメータでは不等号は厳密です。分布がパラメータを一意に決定するという識別条件によって、真値が母集団 criterion の一意の最大点となります。
+
+コイン投げの例では、表の確率を $\Phi(\theta)$、裏を $1-\Phi(\theta)$ とします [@addacooper2003, eqs. (4.1)–(4.2), Example 4.1]。回数を $N_1,N_0$ とすると
+
+$$
+\ell(\theta)=N_1\log\Phi(\theta)+N_0\log[1-\Phi(\theta)].
+$$
+
+微分は $\phi(\theta)[N_1/\Phi(\theta)-N_0/(1-\Phi(\theta))]$ です。$N_1,N_0>0$ なら $\Phi(\widehat\theta)=N_1/(N_1+N_0)$、従って $\widehat\theta=\Phi^{-1}(N_1/(N_1+N_0))$ です。
+
+コイン投げで表3回、裏2回という特定の観測列が得られたとします。表の確率を $p=\Phi(\theta)$ とすると、独立性から尤度は $p^3(1-p)^2$ です。対数をとって微分すると
+
+$$
+\ell(p)=3\log p+2\log(1-p),\qquad
+\ell'(p)=\frac{3-5p}{p(1-p)}.
+$$
+
+分母は $0<p<1$ で正なので微分が零となるのは $p=3/5$ です。第二微分 $-3/p^2-2/(1-p)^2$ は負なので最大点です。元のパラメータでは $\widehat\theta=\Phi^{-1}(3/5)$ となります。対数は単調増加関数なので最大点を変えません。
+
+## Score と情報行列 {#sec-nf-ml-information}
+
+$s(z;\theta)=\nabla_\theta\log f(z;\theta)$、$H(z;\theta)=\nabla_{\theta\theta'}^2\log f(z;\theta)$ と定義します [@addacooper2003, §4.3.2]。正則な密度で積分と微分を交換できるなら、
+
+$$
+E_\theta[s(Z;\theta)]=\int \nabla_\theta f(z;\theta)dz
+=\nabla_\theta\int f(z;\theta)dz=0.
+$$
+
+さらに $\nabla_\theta f=fs$ より $\nabla_{\theta\theta'}^2f=fH+fss'$ です。これを積分すると
+
+$$
+\mathcal I(\theta)=E_\theta[ss']=-E_\theta[H].
+$$ {#eq-nf-ml-information}
+
+これが情報行列等式です。標本の負の Hessian と score の外積和はそれぞれこの行列の推定量を与えます。
+
+情報行列等式を成分ごとに導きます。第 $j$ 成分のscoreは $s_j=(\partial f/\partial\theta_j)/f$ なので $\partial f/\partial\theta_j=fs_j$ です。さらに $\theta_k$ で微分すると
+
+$$
+\frac{\partial^2 f}{\partial\theta_k\partial\theta_j}
+=\frac{\partial f}{\partial\theta_k}s_j+
+f\frac{\partial s_j}{\partial\theta_k}
+=f(s_ks_j+H_{jk}).
+$$
+
+密度の積分は任意の $\theta$ について1です。積分と微分を交換できれば左辺の積分は零、右辺は $E_\theta[s_ks_j+H_{jk}]$ となります。すべての成分についてまとめたものが情報行列等式です。scoreの平均は零なので $E[ss']$ はscoreの共分散です。
+
+### Bernoulli尤度から情報量を計算する
+
+成功確率 $p\in(0,1)$ のBernoulli観測 $D$ について $\log f(D;p)=D\log p+(1-D)\log(1-p)$ です。scoreとHessianを直接計算すると
+
+$$
+s(D;p)=\frac{D-p}{p(1-p)},\qquad
+H(D;p)=-\frac D{p^2}-\frac{1-D}{(1-p)^2}.
+$$
+
+$ED=p$ なので $Es=0$、$E[(D-p)^2]=p(1-p)$ から
+
+$$
+E[s^2]=\frac{1}{p(1-p)},\qquad
+-E[H]=\frac p{p^2}+\frac{1-p}{(1-p)^2}
+=\frac{1}{p(1-p)}.
+$$
+
+一観測当たりの情報量が一致することを、期待値を取る二つの方法で確認できます。独立な $n$ 観測では情報量が $n$ 倍になるので情報量の逆数は $p(1-p)/n$ です。これは標本比率の実際の分散と一致します。
+
+情報行列等式で積分と微分の交換は重要です。例えば一様分布 $U(0,\theta)$ は密度の台自体が $\theta$ に依存します。台の内部だけで対数密度を微分するとscoreは $-1/\theta$ となり平均が零ではありません。正則なモデルについての等式を、その仮定が成立しないモデルへ機械的に適用してはいけません。
+
+## M-estimation の一致性 {#sec-nf-ml-consistency}
+
+$\rho_i(\theta)=-\log f(Z_i;\theta)$ とし、$S_n(\theta)=n^{-1}\sum_i\rho_i(\theta)$、$S(\theta)=E\rho_i(\theta)$ とします [@bhansen2021, §§22.3–22.5]。M-estimator は $S_n$ の最小化で定義されます。
+
+::: {#thm-nf-ml-consistency}
+$\sup_{\theta\in\Theta}|S_n(\theta)-S(\theta)|\to_p0$、かつ任意の $\varepsilon>0$ について $\inf_{\|\theta-\theta_0\|\ge\varepsilon}S(\theta)>S(\theta_0)$ なら $\widehat\theta\to_p\theta_0$ となる [@bhansen2021, Theorem 22.1]。
+:::
+
+::: {.proof}
+一致性を示すため、標本と母集団の最小化から
+
+$$
+\begin{aligned}
+0&\le S(\widehat\theta)-S(\theta_0)\\
+&=[S(\widehat\theta)-S_n(\widehat\theta)]
++[S_n(\widehat\theta)-S_n(\theta_0)]
++[S_n(\theta_0)-S(\theta_0)]\\
+&\le 2\sup_{\theta\in\Theta}|S_n(\theta)-S(\theta)|\to_p0.
+\end{aligned}
+$$
+
+一意の最小値の条件によって、固定した $\varepsilon>0$ に対し $\|\widehat\theta-\theta_0\|\ge\varepsilon$ なら $S(\widehat\theta)-S(\theta_0)\ge\delta$ となる $\delta>0$ が存在します。よって
+
+$$
+\Pr(\|\widehat\theta-\theta_0\|\ge\varepsilon)
+\le\Pr(S(\widehat\theta)-S(\theta_0)\ge\delta)\to0.
+$$
+:::
+
+一様大数の法則は、標本が i.i.d.、$\rho_i(\theta)$ がほとんど確実に連続、可積分な envelope $|\rho_i(\theta)|\le G(Z_i)$、$\Theta$ がコンパクトという条件の下で成立します [@bhansen2021, Theorem 22.2]。この条件と母集団での一意の最小化を合わせると M-estimator の一致性を得ます [@bhansen2021, Theorem 22.3]。
+
+## 漸近正規性と共分散 {#sec-nf-ml-asymptotic}
+
+$\psi_i(\theta)=\nabla_\theta\rho_i(\theta)$、$\psi_n=n^{-1}\sum_i\psi_i$、$\psi(\theta)=E\psi_i(\theta)$ とします。$A=D_\theta\psi(\theta_0)$、$\Omega=E[\psi_i(\theta_0)\psi_i(\theta_0)']$ と定義します。
+
+漸近正規性を導くため、一致性、真値の内点性、$\psi_i(\theta_0)$ の有限二次モーメント、$A$ の正定値性、$D_\theta\psi$ の真値近傍での連続性、さらに
+
+$$
+\|\psi_i(\theta_1)-\psi_i(\theta_2)\|\le B(Z_i)\|\theta_1-\theta_2\|,
+\quad E B(Z_i)^2<\infty
+$$
+
+を仮定します [@bhansen2021, Theorem 22.4]。母集団の一階条件を展開して
+
+$$
+0=\psi(\widehat\theta)+A_n(\theta_0-\widehat\theta),
+\qquad A_n\to_p A
+$$
+
+を得ます。ここで平均値展開は各成分について行います。$v_n(\theta)=\sqrt n[\psi_n(\theta)-\psi(\theta)]$ とおけば、標本の一階条件から
+
+$$
+\sqrt n\psi(\widehat\theta)
+=-v_n(\widehat\theta)=-v_n(\theta_0)+r_n,\quad
+r_n=v_n(\theta_0)-v_n(\widehat\theta).
+$$
+
+漸近的同程度連続性（asymptotic equicontinuity）は上記 Lipschitz 条件から得られます。任意の $\epsilon,\eta>0$ に対し十分小さな $\delta$ で
+
+$$
+\limsup_n\Pr\left(\sup_{\|\theta-\theta_0\|\le\delta}
+\|v_n(\theta)-v_n(\theta_0)\|>\eta\right)\le\epsilon.
+$$
+
+一致性より $\Pr(\|\widehat\theta-\theta_0\|>\delta)\to0$ です。二つの事象に分けて $\limsup_n\Pr(\|r_n\|>\eta)\le\epsilon$ となり、$\epsilon$ の任意性から $r_n=o_p(1)$ です。$\psi(\theta_0)=0$ と中心極限定理を用いると、
+
+$$
+\sqrt n(\widehat\theta-\theta_0)
+=-A^{-1}\frac1{\sqrt n}\sum_i\psi_i(\theta_0)+o_p(1)
+\xrightarrow{d}N(0,A^{-1}\Omega A^{-1}).
+$$
+
+正しく特定された尤度では $\psi_i=-s_i$、$A=-E H=\Omega=\mathcal I$ なので、漸近共分散は $\mathcal I^{-1}$ です。標準誤差は共分散を $n$ で割った行列の対角要素の平方根です。
+
+誤特定されている場合、母集団の期待対数尤度を最大にする pseudo-true parameter が推定対象になります (@bhansen2021 [§25.6])。情報行列等式は一般に成立しないため、sandwich を用います。
+
+$$
+\widehat A=-n^{-1}\sum_i H_i(\widehat\theta),\quad
+\widehat\Omega=n^{-1}\sum_i s_i(\widehat\theta)s_i(\widehat\theta)',\quad
+\widehat{\operatorname{Var}}(\widehat\theta)
+=n^{-1}\widehat A^{-1}\widehat\Omega\widehat A^{-1}.
+$$
+
+正しく特定されたモデルでは $(n\widehat A)^{-1}$ または $(n\widehat\Omega)^{-1}$ も利用できます。独立なクラスタについては $\widehat\Omega=n^{-1}\sum_g(\sum_{i\in g}s_i)(\sum_{i\in g}s_i)'$ とします (@sec-nf-gmm-cluster)。
+
+### Sandwich共分散の各因子の役割
+
+一変数の推定方程式 $0=\psi_n(\widehat\theta)$ を考えます。一致性と真値近傍での導関数の一様収束を仮定し、連続微分可能な場合には平均値の定理から、$\theta_0$ と $\widehat\theta$ の間の $\tilde\theta$ について
+
+$$
+0=\psi_n(\theta_0)+\psi'_n(\tilde\theta)(\widehat\theta-\theta_0)
+$$
+
+と厳密に書けます。一致性により $\tilde\theta\to_p\theta_0$ であり、導関数の一様収束により $\psi'_n(\tilde\theta)\to_p A\ne0$ です。従って両辺を $\sqrt n$ 倍して解けば $\sqrt n(\widehat\theta-\theta_0)=-[\psi'_n(\tilde\theta)]^{-1}\sqrt n\psi_n(\theta_0)$ です。$\sqrt n\psi_n(\theta_0)$ の漸近分散を $\Omega$ とすればSlutskyの定理から推定誤差の漸近分散は $\Omega/A^2$ です。分子は標本ごとの一階条件の変動、分母はパラメータを動かしたときの一階条件の感度です。尤度が平坦で $A$ が小さい場合、同じ標本変動が大きなパラメータ誤差を生みます。
+
+多変数の場合は同じ一次変換の公式により $A^{-1}\Omega A^{-1\prime}$ です。$A$ が対称な目的関数のHessianであれば最後の転置は省略できます。推定量自体の共分散は漸近共分散の $1/n$ 倍なので標準誤差は対角成分の平方根です。観測を追加することが分子の不確実性を減らしても、識別に必要な感度の階数が不足していれば通常の逆行列による近似は成立しません。
+
+## 正規回帰の情報下限 {#sec-nf-ml-efficiency}
+
+正規回帰 $Y_i=X_i'b+e_i$、$e\mid X\sim N(0,\sigma^2 I)$ を考えます [@bhansen2021, §5.14, pp. 152–153]。$s=\sigma^2$ と表記すると
+
+$$
+\ell_n(b,s)=-\frac n2\log(2\pi s)-\frac{1}{2s}(Y-Xb)'(Y-Xb).
+$$
+
+一階条件から $\widehat b=(X'X)^{-1}X'Y$、$\widehat s=\widehat e'\widehat e/n$ です。真値での score は
+
+$$
+S_b=\frac{X'e}{s},\qquad S_s=\frac{1}{2s^2}\sum_i(e_i^2-s).
+$$
+
+条件付き正規分布より $E[e_i^3\mid X]=0$、$E[e_i^4\mid X]=3s^2$ です。従って $E[S_b S_s\mid X]=0$、$\operatorname{Var}(S_s\mid X)=n(3s^2-s^2)/(4s^4)=n/(2s^2)$ です。情報行列とその逆行列は
+
+$$
+\mathcal I_n=\begin{pmatrix}X'X/s&0\\0&n/(2s^2)\end{pmatrix},
+\qquad
+\mathcal I_n^{-1}=\begin{pmatrix}s(X'X)^{-1}&0\\0&2s^2/n\end{pmatrix}.
+$$
+
+Cramér–Rao lower bound は不偏推定量の共分散の下限を与えます。$\widehat b$ は条件付き不偏で共分散 $s(X'X)^{-1}$ を持つため、この下限を達成します。分散の不偏推定量 $\widehat e'\widehat e/(n-k)$ は分散 $2s^2/(n-k)$ を持ち、$2s^2/n$ より大きくなります。ここで $k$ は回帰係数の数です。これは不偏推定量の有限標本での効率性に関する結果です。
+
+## 二項選択の尤度と数値最適化 {#sec-nf-ml-binary}
+
+二項選択では、$p_i=G(X_i'\theta)$、$Y_i\in\{0,1\}$、$G$ は標準正規または logistic 分布関数です [@bhansen2021, §25.5]。対称性を用い $Z_i=(2Y_i-1)X_i$ とすれば
+
+$$
+\ell_n(\theta)=\sum_i\log G(Z_i'\theta).
+$$
+
+$h(t)=G'(t)/G(t)$、$J(t)=-h'(t)$ とおくと、
+
+$$
+s_i=Z_i h(Z_i'\theta),\qquad
+-H_i=X_iX_i'J(Z_i'\theta).
+$$
+
+Logit では $h(t)=1-G(t)$、$J(t)=G(t)(1-G(t))$。Probit では $h(t)=\phi(t)/\Phi(t)$ であり、$\phi'(t)=-t\phi(t)$ を用いて
+
+$$
+h'(t)=\frac{-t\phi(t)\Phi(t)-\phi(t)^2}{\Phi(t)^2}
+=-h(t)[t+h(t)]
+$$
+
+となります。従って両モデルの尤度は凹であり、正定値の情報行列の下で内点の最大点は一意です。Logit の条件付き分散から $E[s_is_i'\mid X_i]=X_iX_i'p_i(1-p_i)$ が得られ、負の Hessian と一致します。Probit では条件付き期待情報は $X_iX_i'\phi(X_i'\theta)^2/[p_i(1-p_i)]$ です。
+
+Newton 更新は @sec-nf-optimization の最大化の更新則です。$S=\sum_i s_i$、$I=-\sum_i H_i$ として $\theta^{k+1}=\theta^k+I^{-1}S$。Fisher scoring では $I$ を条件付き期待情報に置き換え、score の外積を使用する場合は $\sum_i s_is_i'$ に置き換えます。後者は BHHH 型の方向です。いずれも同じ尤度を最大化します。
+
+```{r}
+#| label: setup-ml
+#| cache: false
+library(ggplot2)
+library(tinytable)
+source("R/maximum_likelihood.R")
+source("R/visualization.R")
+source("R/parquet_io.R")
+theme_set(theme_dcdp())
+knitr::opts_chunk$set(cache.extra=tools::md5sum(c("R/maximum_likelihood.R","R/visualization.R")))
+knitr::opts_chunk$set(cache.extra=c(knitr::opts_chunk$get("cache.extra"),
+  tools::md5sum(c("R/parquet_io.R","static/data/teaching/ml_bootstrap_draws.parquet"))))
+d <- ml_example()
+fits <- lapply(c("Newton","Fisher","BHHH","BFGS"),function(m)
+  ml_binary_fit(d$X,d$y,link="probit",method=m))
+```
+
+```{r}
+#| label: tbl-ml-fit
+#| tbl-cap: "Probit の数値最適化"
+dcdp_table(do.call(rbind,lapply(fits,function(a)
+ data.frame(method=a$method,intercept=a$theta[1],slope=a$theta[2],loglik=a$loglik))))
+```
+
+```{r}
+#| label: fig-ml-iteration
+#| fig-cap: "尤度の反復経路"
+#| fig-width: 7
+#| fig-height: 4
+paths <- do.call(rbind,lapply(fits[1:3],function(a)
+ data.frame(iteration=a$history[,1],loglik=a$history[,2],method=a$method)))
+ggplot(paths,aes(iteration,loglik,color=method,linetype=method))+
+ geom_line()+geom_point(size=1)+scale_color_okabe_ito(name=NULL)+
+ labs(x="Iteration",y="Log likelihood",linetype=NULL) +
+  scale_x_continuous(labels=dcdp_number) +
+  scale_y_continuous(labels=dcdp_number)
+```
+
+## 尤度に基づく検定 {#sec-nf-ml-tests}
+
+尤度比統計量は、制約付き推定量 $\widetilde\theta$ と非制約付き推定量 $\widehat\theta$ について $LR=2[\ell_n(\widehat\theta)-\ell_n(\widetilde\theta)]$ です [@bhansen2021, §5.13]。正規回帰で $q$ 個の係数を零に制約し、非制約モデルの説明変数の数を $k$ とすれば、
+
+$$
+LR=n\log(\widetilde\sigma^2/\widehat\sigma^2),
+\qquad F=\frac{(\widetilde\sigma^2-\widehat\sigma^2)/q}{\widehat\sigma^2/(n-k)}.
+$$
+
+帰無仮説下の正規回帰では二つの独立な残差平方和の二次形式から $F\sim F_{q,n-k}$ です。制約の有無による尤度の比較と、推定量と制約値の距離による Wald 検定 (@sec-nf-gmm-tests)、制約付き推定値での score に基づく検定を区別します。二項 logit の傾き一つを零に制約する数値例では、Wald は $\widehat\theta_2^2/\widehat{\operatorname{Var}}(\widehat\theta)_{22}$、score は制約付き推定値で $S'I^{-1}S$ です。正則な logit モデルの帰無仮説下でこれらの統計量および尤度比は漸近的に $\chi_1^2$ に従います。
+
+```{r}
+#| label: tbl-ml-tests
+#| tbl-cap: "Logit の傾きに関する検定"
+dcdp_table(ml_logit_tests(d$X,d$y))
+```
+
+## Markov 過程の条件付き尤度 {#sec-nf-ml-markov}
+
+Markov 過程の尤度を構成します [@addacooper2003, §4.2.1; @ljungqvist2018, §2.2.9]。Markov 過程の初期分布を $\mu$ とすれば、状態系列の同時確率は
+
+$$
+\mu(x_0)\prod_{t=1}^T P_\theta(x_{t-1},x_t).
+$$
+
+初期状態を条件とする尤度では $\mu(x_0)$ を除きます。$N_{ij}$ を状態 $i$ から $j$ への遷移回数とすれば、条件付き対数尤度は $\sum_{ij}N_{ij}\log P_{ij}$ です。各行の確率の和が1という制約の下で最大化すると、観測のある行で $\widehat P_{ij}=N_{ij}/\sum_jN_{ij}$ となります。
+
+選択と状態をともに観測するモデルでは、各期の選択確率と選択を条件とした状態遷移確率を掛け合わせます。遷移尤度のみを最大化してから選択尤度を最大化する部分最尤推定は、両者を同時に最大化する方法と区別されます。
+
+## 二段階推定 {#sec-nf-ml-two-step}
+
+二つの推定方程式を持つ問題を考えます。第1段階で $\eta$、第2段階で $\theta$ を求めます。
+
+$$
+\frac1n\sum_i g_{1i}(\widehat\eta)=0,\qquad
+\frac1n\sum_i g_{2i}(\widehat\theta,\widehat\eta)=0.
+$$
+
+@sec-nf-gmm-moments の just-identified moment equations として、$g_i=(g_{1i}',g_{2i}')'$、パラメータ $(\eta',\theta')'$ を考えます。真値での微分を
+
+$$
+A_{11}=E D_\eta g_{1i},\quad A_{21}=E D_\eta g_{2i},
+\quad A_{22}=E D_\theta g_{2i},\quad
+A=\begin{pmatrix}A_{11}&0\\ A_{21}&A_{22}\end{pmatrix}
+$$
+
+とします。既存のモーメント推定の正則性条件の下で
+
+$$
+\sqrt n\begin{pmatrix}\widehat\eta-\eta_0\\\widehat\theta-\theta_0\end{pmatrix}
+=-A^{-1}\frac1{\sqrt n}\sum_i g_i+o_p(1).
+$$
+
+第1行を第2行に代入すると
+
+$$
+\sqrt n(\widehat\theta-\theta_0)
+=-A_{22}^{-1}\frac1{\sqrt n}\sum_i
+[g_{2i}-A_{21}A_{11}^{-1}g_{1i}]+o_p(1).
+$$ {#eq-nf-ml-two-step}
+
+第1段階の推定誤差は $A_{21}A_{11}^{-1}g_{1i}$ を通じて現れます。$A_{21}=0$ ならこの項は消えます。$\Omega=E[g_ig_i']$ とすると積み重ねた推定量の漸近共分散は $A^{-1}\Omega A^{-1\prime}$ です。第2段階の共分散はその右下のブロックです。
+
+### 二段階推定の誤差を手計算で分解する
+
+同じ独立標本 $(X_i,Y_i)$ から $\eta_0=EX$ と $\theta_0=EY/EX$（$EX\ne0$）を推定します。第一段階は $\widehat\eta=\bar X$、第二段階は $\widehat\theta=\bar Y/\widehat\eta$ です。推定方程式を $g_{1i}=X_i-\eta$、$g_{2i}=Y_i-\theta\eta$ と置くと
+
+$$
+A_{11}=-1,\quad A_{21}=-\theta_0,\quad A_{22}=-\eta_0.
+$$
+
+従って二段階の影響関数は
+
+$$
+-A_{22}^{-1}[g_{2i}-A_{21}A_{11}^{-1}g_{1i}]
+=\frac{Y_i-\theta_0X_i}{\eta_0}.
+$$
+
+この結果はDelta法で比率の漸近分布を計算したものと一致します。漸近分散は
+
+$$
+\frac{\operatorname{Var}(Y)+\theta_0^2\operatorname{Var}(X)
+-2\theta_0\operatorname{Cov}(X,Y)}{\eta_0^2}.
+$$
+
+第一段階の推定値を既知として扱うと $\operatorname{Var}(Y)/\eta_0^2$ だけになり、誤差を正しく評価できません。補正項には第一段階の分散だけでなく、二段階に共通する標本による共分散も含まれます。そのため補正後の分散は常に大きくなるとは限りません。
+
+### Generated regressors
+
+生成された説明変数を含む線形モデルを考えます [@bhansen2021, §12.26, eqs. (12.48)–(12.57)]。
+
+$$
+Y=W'\theta+v,\quad W=A'Z,\quad
+X=A'Z+u,\quad E[Zv]=E[Zu']=0.
+$$
+
+$A$ を最小二乗で推定し、$\widehat W_i=\widehat A'Z_i$ を第2段階の説明変数として使います。観測行列を $Z,X,W$ と書くと $\widehat A=(Z'Z)^{-1}Z'X$、$\widehat W=Z\widehat A$ です。推定誤差を展開すると
+
+$$
+\begin{aligned}
+\widehat\theta-\theta
+&=(\widehat W'\widehat W)^{-1}\widehat W'[(W-\widehat W)\theta+v]\\
+&=(\widehat A'Z'Z\widehat A)^{-1}
+\widehat A' Z'[v-U\theta].
+\end{aligned}
+$$
+
+ここで $W-\widehat W=-Z(Z'Z)^{-1}Z'U$ を代入しました。$e_i=v_i-u_i'\theta=Y_i-X_i'\theta$ なので、正則性条件（有限四次モーメント、$A'E[ZZ']A>0$、第1段階の最小二乗）により漸近共分散は次のようになります [@bhansen2021, Theorem 12.11]。
+
+$$
+(A'E[ZZ']A)^{-1}A'E[ZZ'e^2]A(A'E[ZZ']A)^{-1}.
+$$
+
+この共分散の標本推定量は標本の $\widehat W$ と $\widehat e=Y-X\widehat\theta$ を使います。第2段階の通常の残差 $Y-\widehat W\widehat\theta$ ではなく、元の $X$ で計算する点が重要です。
+
+### 数値例
+
+このモデルで $Z$ は独立な標準正規二変数、$A=(1,0.5)'$、$u,v$ は独立な標準正規、$\theta=2$ としてシミュレーションします。両段階の推定方程式を用いる共分散と、補正済み共分散を比較します。スカラーの $\theta$ について、第1段階のモーメントは $g_{1i}=Z_i(X_i-A'Z_i)$、第2段階は $g_{2i}=W_i(Y_i-W_i\theta)$ です。その交差微分の期待値は $A_{21}=E[(Y-2W\theta)Z']=-\theta E[W Z']$ です。最後の等号は $E[Zv]=0$ を用いています。この母集団の等式を使って標本の微分行列を構成すると、@eq-nf-ml-two-step の補正済みモーメントは $\widehat W_i(Y_i-X_i\widehat\theta)$ となり、上で導出した補正済み共分散が得られます。bootstrap は各反復で両段階を再推定します。
+
+```{r}
+#| label: tbl-ml-two-step
+#| tbl-cap: "生成された説明変数と標準誤差"
+g <- ml_generated_example()
+a <- ml_generated(g$y,g$x,g$z)
+bs <- read_table_parquet("static/data/teaching/ml_bootstrap_draws.parquet")$estimate
+dcdp_table(data.frame(method=c("Fixed first stage","Adjusted","Stacked","Bootstrap"),
+  estimate=a$b,se=c(sqrt(a$vcov_fixed),sqrt(a$vcov),
+                     sqrt(a$stacked$second[1,1]),sd(bs))))
+```
+
+```{r}
+#| label: fig-ml-bootstrap
+#| fig-cap: "二段階推定量の bootstrap 分布"
+#| fig-width: 7
+#| fig-height: 3.8
+ggplot(data.frame(estimate=bs),aes(estimate))+
+ geom_histogram(bins=24,fill=okabe_ito[5],color="white")+
+ geom_vline(xintercept=a$b,linetype="dashed")+
+ labs(x="Estimate",y="Frequency") +
+  scale_x_continuous(labels=dcdp_number) +
+  scale_y_continuous(labels=dcdp_number)
+```
+
+::: {.content-visible when-format="html"}
+
+## Interactive: コイン投げと尤度
+
+:::
+
+
+```{r}
+#| label: export-ml-coin
+#| cache: false
+coin <- do.call(rbind,lapply(seq(10,90,by=10),function(k) {
+  t <- seq(-2.5,2.5,length.out=251)
+  data.frame(heads=k,theta=t,loglik=k*pnorm(t,log.p=TRUE)+
+    (100-k)*pnorm(-t,log.p=TRUE),mle=qnorm(k/100))
+}))
+ojs_define(mlCoin=coin)
+```
+
+::: {.content-visible when-format="html"}
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+viewof mlHeads = Inputs.range([10,90],{step:10,value:60,label:"Heads out of 100"})
+mlRows = transpose(mlCoin).filter(d=>d.heads===mlHeads)
+"MLE = "+dcdpNumber(mlRows[0].mle)
+```
+
+```{ojs}
+dcdpPlot({width:Math.min(width,700),height:320,
+ x:{label:"Parameter"},y:{label:"Log likelihood"},
+ marks:[Plot.line(mlRows,{x:"theta",y:"loglik",stroke:"#0072B2",strokeWidth:2}),
+ Plot.ruleX([mlRows[0].mle],{stroke:"#D55E00",strokeDasharray:"5,3"})]})
+```
+
+破線は表の頻度に対応する最尤推定値です。
+
+:::
+

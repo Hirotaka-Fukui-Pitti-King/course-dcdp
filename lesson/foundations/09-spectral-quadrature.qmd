@@ -1,0 +1,338 @@
+# 固有値分解とGauss–Legendre求積 {#sec-nf-spectral-quadrature}
+
+@sec-math-eigenvalues の固有値・固有ベクトルと @sec-math-integration の定積分を基礎として、対称行列の分解と数値求積の計算を扱います。
+
+## 対称行列の固有値分解 {#sec-nf-spectral}
+
+正方行列 $A$ の固有値 $\lambda$ と固有ベクトル $u\ne0$ は $Au=\lambda u$ を満たします。固有ベクトルを列に並べた行列が可逆であれば対角化が可能です [@judd1998, §1.6, pp. 22–23]。実対称行列の場合は正規直交基底を選べるので、
+
+$$
+A=U\operatorname{diag}(\lambda_1,\ldots,\lambda_d)U',
+\qquad U'U=I
+$$
+
+と書けます。特に半正定値行列では $\lambda_j\ge0$ です。固有値を大きい順に並べると、正の固有値の個数が階数であり、零固有値の固有ベクトルは零空間の基底になります。スペクトル半径と条件数については @sec-nf-conditioning を参照してください。
+
+任意のベクトル $v$ は正規直交固有ベクトルを用いて
+
+$$
+v=\sum_{j=1}^d(u_j'v)u_j,\qquad
+Av=\sum_{j=1}^d\lambda_j(u_j'v)u_j
+$$
+
+と書けます。$u_j'v$ は第 $j$ 固有方向の成分であり、行列 $A$ を掛ける操作は各固有方向の成分を対応する固有値倍する操作です。固有値が零ならその方向は零ベクトルに写ります。例えば $A=\operatorname{diag}(2,0)$ なら $(v_1,v_2)'$ は $(2v_1,0)'$ に写されます。
+
+### 対称性から直交する固有方向が得られる理由
+
+実対称行列 $A$ について $Au_i=\lambda_i u_i$、$Au_j=\lambda_j u_j$ とします。対称性から
+
+$$
+\lambda_i u_i'u_j=(Au_i)'u_j=u_i'Au_j=\lambda_j u_i'u_j.
+$$
+
+従って $(\lambda_i-\lambda_j)u_i'u_j=0$ です。異なる固有値に対応する固有ベクトルは直交します。同じ固有値に対応する部分空間ではGram–Schmidtの直交化により正規直交基底を選べます。例えば $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ では $u_1=(1,1)'/\sqrt2$、$u_2=(1,-1)'/\sqrt2$、固有値は3,1です。
+
+$$
+A=3u_1u_1'+u_2u_2'
+=\frac32\begin{pmatrix}1&1\\1&1\end{pmatrix}
++\frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+$$
+
+各項は一つの固有方向への射影を対応する固有値で重み付けした行列です。小さい固有値を切断する操作は対応する方向を完全に取り除くことを意味します。$A-A_\kappa$ の2ノルムは捨てた固有値の最大値です。これは任意の単位ベクトルを固有基底で表し、二乗ノルムが $\sum_{\lambda_j\le\kappa}\lambda_j^2 z_j^2$ となることから分かります。
+
+### 固有値の切断と零空間 {#sec-nf-spectral-cut}
+
+半正定値行列の小さい固有値を閾値 $\kappa$ により零に置き換えます。
+
+$$
+A_\kappa=\sum_{j:\lambda_j>\kappa}\lambda_j u_j u_j'.
+$$
+
+$B$ を $\lambda_j\le\kappa$ に対応する固有ベクトルを列に持つ行列とすると、直交性により $A_\kappa B=0$ です。$r_\kappa$ を残した固有値の個数とすれば、零空間の次元は $d-r_\kappa$ になります。小さい固有値を残すか切断するかで、階数と零空間が変化します。
+
+### 数値例
+
+四つの固有値が $2,0.35,0.06,0.005$ の対称行列を用い、閾値を変えます。
+
+```{r}
+#| label: setup-spectral-quadrature
+#| cache: false
+source("R/spectral_quadrature.R")
+source("R/visualization.R")
+library(ggplot2)
+knitr::opts_chunk$set(cache.extra = tools::md5sum(c(
+  "R/spectral_quadrature.R", "R/visualization.R")))
+A <- spectral_example()
+rank_path <- spectral_path(A)
+quadrature <- quadrature_example()
+```
+
+```{r}
+#| label: tbl-nf-spectral-cut
+#| tbl-cap: "固有値の切断と階数"
+#| echo: true
+thresholds <- c(.001, .01, .07, .4, 2.1)
+ranks <- vapply(thresholds, function(t) spectral_cut(A, t)$rank, integer(1))
+dcdp_table(data.frame(Threshold = thresholds, Rank = ranks, Nullity = 4L - ranks))
+```
+
+```{r}
+#| label: fig-nf-spectral-rank
+#| fig-cap: "閾値と切断後の階数"
+#| fig-width: 7
+#| fig-height: 4
+ggplot(rank_path, aes(threshold, rank)) +
+  geom_step(colour = okabe_ito[5], linewidth = .8) +
+  scale_x_log10(breaks = c(.001, .01, .1, 1), labels = dcdp_number) +
+  scale_y_continuous(breaks = 0:4, labels = dcdp_number) +
+  labs(x = "Threshold", y = "Rank") + theme_dcdp()
+```
+
+閾値が固有値に達するたびに階数が一つ減少します。
+
+## Gauss–Legendre求積 {#sec-nf-gauss-legendre}
+
+### 直交多項式とGaussian quadrature
+
+積分を $n$ 個の節点における関数評価の加重和で近似します。Gaussian quadratureでは節点も重みも選択することで、$2n-1$ 次以下の多項式を厳密に積分します [@judd1998, §7.2, pp. 257–258, Theorem 7.2.1]。
+
+重み関数 $w(x)$ に対する内積を $\langle f,g\rangle=\int_a^b f(x)g(x)w(x)\,dx$ とします。$w(x)=1$、区間 $[-1,1]$ に対応する直交多項式はLegendre多項式です。$P_0(x)=1$、$P_1(x)=x$ として [@judd1998, §6.3, pp. 203–206, eq. (6.3.1)]、
+
+$$
+P_{k+1}(x)=\frac{2k+1}{k+1}xP_k(x)
+-\frac{k}{k+1}P_{k-1}(x).
+$$
+
+$n$ 次の直交多項式の零点を $x_1,\ldots,x_n$ とします。各節点に対応する正の重みを $\omega_i$ とすると、次数が $2n-1$ 以下の多項式 $p$ について
+
+$$
+\int_{-1}^1p(x)\,dx=\sum_{i=1}^n\omega_i p(x_i)
+$$
+
+が成り立ちます。これは多項式を $p=P_nq+r$（$\deg q,\deg r\le n-1$）と分解し、直交性により $\int_{-1}^1P_nq=0$、節点で $P_n(x_i)=0$、重みを $r$ の補間多項式の積分に一致するように選ぶことから得られます。
+
+例えば $n=2$ では $P_2(x)=(3x^2-1)/2$ なので節点は $\pm1/\sqrt{3}$、重みはそれぞれ1です。定数、一次、二次、三次の各単項式の積分が厳密に求まります。
+
+求積の重みを決める手順を確認します。節点 $x_i$ のLagrange基底を $L_i(x)$ とします（@sec-nf-interpolation）。次数が $n-1$ 以下の多項式 $r$ について
+
+$$
+r(x)=\sum_{i=1}^n r(x_i)L_i(x),\qquad
+\int_{-1}^1 r(x)\,dx=\sum_{i=1}^n r(x_i)\int_{-1}^1 L_i(x)\,dx.
+$$
+
+従って $\omega_i=\int_{-1}^1 L_i(x)\,dx$ と定めます。次数が $2n-1$ 以下の多項式 $p=P_nq+r$ では $P_nq$ の積分が直交性によって零であり、節点では $p(x_i)=r(x_i)$ なので同じ重みで正確に積分できます。
+
+二節点の例で定数と一次関数を積分する条件は $\omega_1+\omega_2=2$、$-\omega_1/\sqrt3+\omega_2/\sqrt3=0$ です。解は $\omega_1=\omega_2=1$ です。二次関数の求積和は $1/3+1/3=2/3$ で真の積分と一致し、三次関数では両方とも零です。
+
+### 三点Gauss–Legendre公式を手計算する
+
+三点の場合、漸化式に $P_1(x)=x$、$P_2(x)=(3x^2-1)/2$ を代入すると
+
+$$
+P_3(x)=\frac53xP_2(x)-\frac23P_1(x)
+=\frac{5x^3-3x}{2}.
+$$
+
+根は $0,\pm\sqrt{3/5}$ です。対称性から左右の重みは等しく $w$、中央を $w_0$ とします。定数と二次の単項式を厳密に積分する条件は
+
+$$
+2w+w_0=2,\qquad
+2w\frac35=\int_{-1}^1x^2dx=\frac23.
+$$
+
+従って $w=5/9,w_0=8/9$ です。四次についても $2(5/9)(3/5)^2=2/5=\int_{-1}^1x^4dx$ で一致します。奇数次は左右が相殺されるので五次まで一致します。六次については $2(5/9)(3/5)^3=6/25$ で真値 $2/7$ と異なります。節点を適切に選ぶと少ない評価回数で高い次数の多項式を厳密に積分できますが、すべての関数の積分が厳密に求まるわけではありません。
+
+### 誤差と区間変換
+
+$f\in C^{2n}[-1,1]$ であれば、ある $\xi\in[-1,1]$ について [@judd1998, §7.2, p. 260, eq. (7.2.8)]、
+
+$$
+\int_{-1}^1 f(x)\,dx
+-\sum_{i=1}^n\omega_i f(x_i)
+=
+\frac{2^{2n+1}(n!)^4}{(2n+1)![(2n)!]^2}
+f^{(2n)}(\xi).
+$$
+
+従って誤差は高階導関数の大きさと節点数に依存します。Riemann積分可能な関数については節点数を増やすと求積誤差が零に収束します [@judd1998, p. 265, Theorem 7.2.2]。
+
+区間 $[a,b]$ への変換 $t=(a+b)/2+(b-a)x/2$ を用いると、
+
+$$
+\int_a^b f(t)\,dt
+\approx \frac{b-a}{2}\sum_{i=1}^n
+\omega_i f\left(\frac{a+b}{2}+\frac{b-a}{2}x_i\right).
+$$
+
+$X\sim U[a,b]$ の期待値では積分を $b-a$ で割るので、重みは $\omega_i/2$ になります [@judd1998, p. 260, eq. (7.2.9)]。
+
+### Rによる節点と重みの計算
+
+直交多項式の三項漸化式を用いた対称三重対角Jacobi行列による計算法を使います（[NIST DLMF §3.5(vi)](https://dlmf.nist.gov/3.5.vi)）。Legendreの場合、対角要素は零、隣接する非対角要素は $J_{k,k+1}=J_{k+1,k}=k/\sqrt{4k^2-1}$ です。固有値が節点であり、単位固有ベクトルの第一成分を $u_{1i}$ とすると積分重みは $\omega_i=2u_{1i}^2$ です。
+
+```{r}
+#| label: tbl-nf-gauss-legendre
+#| tbl-cap: "Gauss–Legendre求積の節点と重み"
+#| echo: true
+dcdp_table(gauss_legendre_rule(4))
+```
+
+$\int_{-1}^1 \exp(3x)\,dx=(\exp(3)-\exp(-3))/3$ を近似します。
+
+```{r}
+#| label: fig-nf-quadrature-error
+#| fig-cap: "Gauss–Legendre求積の絶対誤差"
+#| fig-width: 7
+#| fig-height: 4
+ggplot(subset(quadrature$estimates, error > 0), aes(n, error)) +
+  geom_line(colour = okabe_ito[5], linewidth = .8) +
+  geom_point(colour = okabe_ito[5]) +
+  scale_x_continuous(breaks = 1:8, labels = dcdp_number) +
+  scale_y_log10(labels = dcdp_number) +
+  labs(x = "Nodes", y = "Absolute error") + theme_dcdp()
+```
+
+## 積求積 {#sec-nf-product-quadrature}
+
+二つの変数の積分には、それぞれの一次元求積公式を順に適用します [@judd1998, §7.5, pp. 269–270, eqs. (7.5.1)–(7.5.2)]。
+
+$$
+\int_{-1}^1\int_{-1}^1 f(x,y)\,dx\,dy
+\approx\sum_{i=1}^n\sum_{j=1}^n
+\omega_i\omega_j f(x_i,x_j).
+$$
+
+独立な $U[-1,1]$ に関する期待値では積重みを $\omega_i\omega_j/4$ にします。各方向に $n$ 点を使用すると二次元では $n^2$ 回の関数評価を要します。
+
+```{r}
+#| label: tbl-nf-product-quadrature
+#| tbl-cap: "積求積による期待値の計算"
+#| echo: true
+q <- gauss_product_uniform(4L)
+estimate <- sum(q$weight * q$x^4 * q$y^6)
+dcdp_table(data.frame(Nodes = nrow(q), Weight = sum(q$weight),
+                      Estimate = estimate, Exact = 1/35,
+                      Error = abs(estimate - 1/35)))
+```
+
+$E[X^4Y^6]=E[X^4]E[Y^6]=1/35$ です。四点公式は各変数について七次以下の多項式を厳密に積分するので、この例では丸め誤差を除いて一致します。
+
+```{r}
+#| label: export-spectral-quadrature
+#| cache: false
+if (knitr::is_html_output()) {
+  curve <- transform(quadrature$curve, y = exp(3 * x))
+  ojs_define(spectralRanks = rank_path, quadratureNodes = quadrature$nodes,
+             quadratureEstimates = quadrature$estimates, quadratureCurve = curve)
+}
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 固有値切断と階数
+
+閾値を動かして、切断後の階数と零空間の次元を確認します。
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+spectralRows = transpose(spectralRanks)
+viewof thresholdIndex = Inputs.range([1,spectralRows.length],{step:1,value:1,label:"Threshold index"})
+spectralSelected = spectralRows[thresholdIndex-1]
+"Threshold = "+dcdpNumber(spectralSelected.threshold)+"; rank = "+spectralSelected.rank+"; nullity = "+(4-spectralSelected.rank)
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,650),height:320,
+  x:{label:"Threshold",type:"log",domain:[0.001,2.5]},
+  y:{label:"Rank",domain:[0,4.2],ticks:[0,1,2,3,4]},
+  marks:[
+    Plot.line(spectralRows,{x:"threshold",y:"rank",curve:"step-after",stroke:"#0072B2"}),
+    Plot.dot([spectralSelected],{x:"threshold",y:"rank",fill:"#D55E00",r:5})
+  ]
+})
+```
+
+### Interactive: 求積点と近似誤差
+
+節点数を変更すると、被積分関数上の評価点と近似誤差が変わります。
+
+```{ojs}
+quadratureRows = transpose(quadratureEstimates)
+viewof quadratureN = Inputs.range([1,8],{step:1,value:2,label:"Nodes"})
+quadratureSelected = quadratureRows.find(d => d.n===quadratureN)
+"Integral = "+dcdpNumber(quadratureSelected.estimate)+"; absolute error = "+dcdpNumber(quadratureSelected.error)
+```
+
+```{ojs}
+dcdpPlot({
+  width:Math.min(width,650),height:320,
+  x:{label:"x",domain:[-1,1]},y:{label:"exp(3x)",domain:[0,21]},
+  marks:[
+    Plot.line(transpose(quadratureCurve),{x:"x",y:"y",stroke:"#0072B2"}),
+    Plot.dot(transpose(quadratureNodes).filter(d=>d.n===quadratureN),
+      {x:"node",y:"value",fill:"#D55E00",r:5})
+  ]
+})
+```
+
+:::

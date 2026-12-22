@@ -1,0 +1,257 @@
+# 広義積分と多重積分 {#sec-math-multiple-integrals}
+
+## 無限区間の積分
+
+積分の上限が無限大の場合、
+
+$$
+\int_a^\infty f(x)\,dx
+=\lim_{b\to\infty}\int_a^b f(x)\,dx
+$$
+
+によって積分を定義します。右辺が有限の値に収束する場合に、その値を広義積分の値とします。
+
+例えば $r>0$ について
+
+$$
+\begin{aligned}
+\int_0^\infty e^{-rt}\,dt
+&=\lim_{T\to\infty}\left[-\frac1r e^{-rt}\right]_0^T\\
+&=\lim_{T\to\infty}\frac{1-e^{-rT}}r\\
+&=\frac1r.
+\end{aligned}
+$$
+
+べき関数について
+
+$$
+\int_1^b x^{-p}\,dx
+=\begin{cases}
+\dfrac{b^{1-p}-1}{1-p},&p\ne1,\\
+\log b,&p=1
+\end{cases}
+$$
+
+です。$p>1$ なら $b^{1-p}\to0$ なので
+
+$$
+\int_1^\infty x^{-p}\,dx=\frac1{p-1}.
+$$
+
+$p=1$ または $p<1$ では積分は発散します。
+
+両側が無限大の場合、例えば
+
+$$
+\int_{-\infty}^{\infty}e^{-|x|}\,dx
+$$
+
+を零で分割して
+
+$$
+\begin{aligned}
+\int_{-\infty}^0 e^x\,dx+\int_0^\infty e^{-x}\,dx
+&=[e^x]_{-\infty}^0+[-e^{-x}]_0^\infty\\
+&=1+1=2.
+\end{aligned}
+$$
+
+と計算します。
+
+## 被積分関数が非有界の場合
+
+有限区間でも、例えば $f(x)=x^{-p}$ が $x=0$ で発散する場合は、
+
+$$
+\int_0^1x^{-p}\,dx
+=\lim_{\varepsilon\downarrow0}\int_\varepsilon^1x^{-p}\,dx
+$$
+
+によって値を求めます。$p\ne1$ なら
+
+$$
+\int_\varepsilon^1x^{-p}\,dx
+=\frac{1-\varepsilon^{1-p}}{1-p}.
+$$
+
+$p<1$ では $\varepsilon^{1-p}\to0$ なので積分値は $1/(1-p)$ です。$p>1$ では発散します。$p=1$ では $-\log\varepsilon\to\infty$ となります。
+
+従って
+
+$$
+\int_0^1\frac1{\sqrt{x}}\,dx=2,
+\qquad
+\int_0^1\frac1x\,dx=\infty.
+$$
+
+被積分関数が無限に大きくなる点があっても、増加の速さによっては面積が有限になります。
+
+## 二重積分
+
+二変数関数 $f(x,y)$ の長方形領域 $D=[a,b]\times[c,d]$ 上の積分を考えます。各方向を小区間に分割すると、小長方形の面積は $\Delta x_i\Delta y_j$ です。関数値を掛けた総和は
+
+$$
+\sum_i\sum_j f(\xi_i,\eta_j)\Delta x_i\Delta y_j.
+$$
+
+連続関数について区間幅を零に近づけた極限を
+
+$$
+\iint_D f(x,y)\,dx\,dy
+$$
+
+と書きます。長方形領域上では、一方の変数について積分し、その結果をもう一方の変数について積分できます。
+
+$$
+\iint_D f(x,y)\,dx\,dy
+=\int_a^b\left(\int_c^d f(x,y)\,dy\right)dx.
+$$
+
+例えば $f(x,y)=x+2y$ を $0\le x\le2,0\le y\le1$ の範囲で積分すると
+
+$$
+\begin{aligned}
+\int_0^2\int_0^1 (x+2y)\,dy\,dx
+&=\int_0^2[xy+y^2]_0^1\,dx\\
+&=\int_0^2(x+1)\,dx\\
+&=\left[\frac{x^2}{2}+x\right]_0^2=4.
+\end{aligned}
+$$
+
+内側で積分する際には $x$ を定数として扱います。順序を逆にしても
+
+$$
+\begin{aligned}
+\int_0^1\int_0^2(x+2y)\,dx\,dy
+&=\int_0^1\left[\frac{x^2}{2}+2yx\right]_0^2\,dy\\
+&=\int_0^1(2+4y)\,dy=4.
+\end{aligned}
+$$
+
+です。
+
+## 積分領域と積分順序
+
+長方形ではない領域では、一方の変数の範囲が他方の変数に依存します。例えば三角形
+
+$$
+D=\{(x,y):0\le x\le1,\ 0\le y\le x\}
+$$
+
+について、
+
+$$
+\begin{aligned}
+\iint_D (x+y)\,dx\,dy
+&=\int_0^1\int_0^x(x+y)\,dy\,dx\\
+&=\int_0^1\left[xy+\frac{y^2}2\right]_0^x dx\\
+&=\int_0^1\frac32x^2\,dx=\frac12.
+\end{aligned}
+$$
+
+順序を逆にする場合、領域を $0\le y\le1,y\le x\le1$ と書き換えます。
+
+$$
+\begin{aligned}
+\int_0^1\int_y^1(x+y)\,dx\,dy
+&=\int_0^1\left[\frac{x^2}{2}+yx\right]_y^1dy\\
+&=\int_0^1\left(\frac12+y-\frac32y^2\right)dy\\
+&=\frac12+\frac12-\frac12=\frac12.
+\end{aligned}
+$$
+
+Fubiniの定理によれば、絶対積分が有限な関数では積分の順序を交換できます。非負の関数ではTonelliの定理により、無限大の値を含めて同じ交換が可能です。
+
+## 二変数の変数変換
+
+変数を $(x,y)$ から $(u,v)$ に変える写像
+
+$$
+x=x(u,v),\qquad y=y(u,v)
+$$
+
+を考えます。微小な変化はJacobian
+
+$$
+J=\begin{pmatrix}
+\partial x/\partial u&\partial x/\partial v\\
+\partial y/\partial u&\partial y/\partial v
+\end{pmatrix}
+$$
+
+によって $(dx,dy)'=J(du,dv)'$ と近似されます。$(u,v)$ 平面の小長方形が $(x,y)$ 平面で作る平行四辺形の面積は $|\det J|\,du\,dv$ です。
+
+一対一の微分可能な変換でJacobianが零にならない場合、変換先の領域を $D$、変換元を $E$ とすると
+
+$$
+\iint_D f(x,y)\,dx\,dy
+=\iint_E f(x(u,v),y(u,v))|\det J|\,du\,dv.
+$$
+
+例えば
+
+$$
+x=u+v,\qquad y=u-v,\qquad 0\le u,v\le1
+$$
+
+によって作られる平行四辺形 $D$ 上の積分を考えます。
+
+$$
+J=\begin{pmatrix}1&1\\1&-1\end{pmatrix},
+\quad \det J=-2,\quad |\det J|=2.
+$$
+
+従って
+
+$$
+\begin{aligned}
+\iint_D (x^2+y^2)\,dx\,dy
+&=\int_0^1\int_0^1[(u+v)^2+(u-v)^2]\cdot2\,du\,dv\\
+&=4\int_0^1\int_0^1(u^2+v^2)\,du\,dv\\
+&=4\left(\frac13+\frac13\right)=\frac83.
+\end{aligned}
+$$
+
+変換後の領域が長方形になるため積分が簡単になります。
+
+確率密度の変数変換でも同じ面積の変換が現れます。例えば独立な二つの一様分布 $U,V$ が $[0,1]$ に値を取るとき、その同時密度は単位正方形内で1です。$X=U+V,Y=U-V$ とすると逆変換は $U=(X+Y)/2,V=(X-Y)/2$ です。そのJacobianの絶対行列式は $1/2$ なので、$(X,Y)$ の密度は上の平行四辺形内で $1/2$ となります。平行四辺形の面積は2であり、密度を積分した値は1です。
+
+## 積分によるモーメントの計算
+
+確率変数 $X$ が $x\ge0$ で密度
+
+$$
+f(x)=\lambda e^{-\lambda x},\qquad \lambda>0
+$$
+
+を持つとします。密度の積分は
+
+$$
+\int_0^\infty\lambda e^{-\lambda x}\,dx
+=\lambda\frac1\lambda=1.
+$$
+
+平均を求めるため部分積分を用います。
+
+$$
+\begin{aligned}
+E[X]
+&=\int_0^\infty x\lambda e^{-\lambda x}\,dx\\
+&=[-xe^{-\lambda x}]_0^\infty+\int_0^\infty e^{-\lambda x}\,dx\\
+&=\frac1\lambda.
+\end{aligned}
+$$
+
+二次モーメントは
+
+$$
+\begin{aligned}
+E[X^2]
+&=\int_0^\infty x^2\lambda e^{-\lambda x}\,dx\\
+&=[-x^2e^{-\lambda x}]_0^\infty+
+2\int_0^\infty xe^{-\lambda x}\,dx\\
+&=\frac2{\lambda^2}.
+\end{aligned}
+$$
+
+従って分散は $E[X^2]-(E[X])^2=1/\lambda^2$ です。$\lambda=2$ の場合、平均は0.5、分散は0.25となります。

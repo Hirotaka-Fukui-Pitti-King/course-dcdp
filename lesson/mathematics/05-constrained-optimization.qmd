@@ -1,0 +1,195 @@
+# 等式制約付き最適化 {#sec-math-constraints}
+
+## Lagrange乗数法
+
+等式制約 $g(x,y)=b$ の下で $f(x,y)$ を最大化する問題に対し、Lagrange関数を
+
+$$
+\mathcal L(x,y,\lambda)=f(x,y)+\lambda[b-g(x,y)]
+$$
+
+と定義します。$\lambda$ をLagrange乗数と呼びます [@chiangwainwright2005, §§12.1–12.2]。内点で制約の勾配が零でなければ、一階条件は
+
+$$
+\begin{aligned}
+\mathcal L_x&=f_x-\lambda g_x=0,\\
+\mathcal L_y&=f_y-\lambda g_y=0,\\
+\mathcal L_\lambda&=b-g(x,y)=0.
+\end{aligned}
+$$
+
+です。最初の二式から $\nabla f=\lambda\nabla g$ が得られ、第三式で制約を満たします。
+
+例えば $f(x,y)=x^2+y^2$ を $x+2y=5$ の下で最小化します。Lagrange関数は
+
+$$
+\mathcal L=x^2+y^2+\lambda(5-x-2y).
+$$
+
+一階条件は $2x=\lambda$、$2y=2\lambda$、$x+2y=5$ です。これらから $x=\lambda/2$、$y=\lambda$ なので
+
+$$
+\frac{\lambda}{2}+2\lambda=5,\qquad
+\lambda=2,\quad (x,y)=(1,2).
+$$
+
+制約上で $x=5-2y$ を代入すると $f=5(y-2)^2+5$ となり、最小値は5です。
+
+$n$ 個の選択変数と $m$ 本の等式制約をまとめて
+
+$$
+\max_x f(x)\quad\text{subject to}\quad g(x)=b
+$$
+
+とします。$g=(g_1,\ldots,g_m)'$、$b=(b_1,\ldots,b_m)'$ で、$Dg$ は $m\times n$ のJacobianです。制約を満たす経路 $x(t)$ を $t$ で微分すると
+
+$$
+Dg(x(t))x'(t)=0.
+$$
+
+従って最適点 $x^*$ で取り得る接方向 $d$ は $Dg(x^*)d=0$ を満たします。$Dg$ の行が一次独立であれば、陰関数定理を用いて、この零空間の任意の方向を初期速度とする制約上の経路を構成できます。内点の最適点では
+
+$$
+\nabla f(x^*)'d=0\qquad(Dg(x^*)d=0).
+$$
+
+零空間に直交するベクトルは $Dg$ の行ベクトルの線形結合として表されるので、ある $\lambda\in\mathbb R^m$ に対して
+
+$$
+\nabla f(x^*)=Dg(x^*)'\lambda
+$$
+
+が成立します。これを用いて
+
+$$
+\mathcal L(x,\lambda)=f(x)+\lambda'[b-g(x)]
+$$
+
+の一階条件を
+
+$$
+\nabla_x\mathcal L=0,\qquad g(x)=b
+$$
+
+と書けます。
+
+## 制約下の二階条件
+
+等式制約の下では目的関数のHessianだけでなく、制約による経路の曲がり方も考慮します。$g(x(t))=b$ を二回微分すると、各制約 $j$ について
+
+$$
+x'(t)'H_{g_j}(x(t))x'(t)+\nabla g_j(x(t))'x''(t)=0.
+$$
+
+一方、目的関数の二階微分は
+
+$$
+\frac{d^2 f(x(t))}{dt^2}
+=x'(t)'H_f(x(t))x'(t)+\nabla f(x(t))'x''(t).
+$$
+
+最適候補で $d=x'(0)$ として一階条件 $\nabla f=\sum_j\lambda_j\nabla g_j$ を代入すると、
+
+$$
+\begin{aligned}
+\left.\frac{d^2 f(x(t))}{dt^2}\right|_{t=0}
+&=d'H_fd+\sum_j\lambda_j\nabla g_j'x''(0)\\
+&=d'H_fd-\sum_j\lambda_j d'H_{g_j}d\\
+&=d'H_{\mathcal L}d,
+\end{aligned}
+$$
+
+ただし
+
+$$
+H_{\mathcal L}=H_f-\sum_j\lambda_jH_{g_j}
+$$
+
+は選択変数に関するLagrange関数のHessianです。
+
+従って局所最大点では接方向すべてについて $d'H_{\mathcal L}d\le0$ が必要です。零でない接方向について厳密に負であれば局所最大の十分条件になります。接空間の基底を列に持つ行列 $Z$ を取ると、任意の接方向は $d=Zs$ で表されるため、
+
+$$
+d'H_{\mathcal L}d=s'(Z'H_{\mathcal L}Z)s.
+$$
+
+$Z'H_{\mathcal L}Z$ が負定値であることが最大化の二階十分条件です。
+
+この条件を代入法によって確かめます。制約 $g(x,y)=b$ から $y=h(x)$ が得られるとき、目的関数 $\phi(x)=f(x,h(x))$ の二階微分は
+
+$$
+\phi''=f_{xx}+2f_{xy}h'+f_{yy}(h')^2+f_yh''.
+$$
+
+同じ経路に沿って制約を二回微分して
+
+$$
+g_{xx}+2g_{xy}h'+g_{yy}(h')^2+g_yh''=0.
+$$
+
+一階条件 $f_y=\lambda g_y$ を用いると
+
+$$
+\phi''=\mathcal L_{xx}+2\mathcal L_{xy}h'
++\mathcal L_{yy}(h')^2.
+$$
+
+これは $d=(1,h')'$ に対する $d'H_{\mathcal L}d$ に等しくなります。
+
+## 縁付きHessian
+
+二つの変数と一つの制約では
+
+$$
+B=\begin{pmatrix}
+0&g_x&g_y\\
+g_x&\mathcal L_{xx}&\mathcal L_{xy}\\
+g_y&\mathcal L_{yx}&\mathcal L_{yy}
+\end{pmatrix}
+$$
+
+を縁付きHessian（bordered Hessian）と呼びます [@chiangwainwright2005, §12.3]。行列式を第一行に沿って展開すると
+
+$$
+\begin{aligned}
+\det B
+&=-g_x(g_x\mathcal L_{yy}-g_y\mathcal L_{xy})
++g_y(g_x\mathcal L_{yx}-g_y\mathcal L_{xx})\\
+&=-g_x^2\mathcal L_{yy}+2g_xg_y\mathcal L_{xy}
+-g_y^2\mathcal L_{xx}.
+\end{aligned}
+$$
+
+接方向 $d=(g_y,-g_x)'$ は $\nabla g'd=0$ を満たし、
+
+$$
+d'H_{\mathcal L}d
+=g_y^2\mathcal L_{xx}-2g_xg_y\mathcal L_{xy}
++g_x^2\mathcal L_{yy}=-\det B.
+$$
+
+従って $\nabla g\ne0$ のとき、$\det B>0$ が局所最大、$\det B<0$ が局所最小の十分条件です。
+
+例えば $f(x,y)=xy$、制約 $2x+3y=60$ では
+
+$$
+H_{\mathcal L}=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+\quad B=\begin{pmatrix}0&2&3\\2&0&1\\3&1&0\end{pmatrix},
+\quad\det B=12.
+$$
+
+$H_{\mathcal L}$ 自体は不定値ですが、接方向 $(3,-2)'$ については二次形式が $-12$ になります。
+
+非線形制約の例として $f(x,y)=x+y$ を $x^2+y^2=1$ の下で最大化します。
+
+$$
+\mathcal L=x+y+\lambda(1-x^2-y^2).
+$$
+
+条件 $1-2\lambda x=1-2\lambda y=0$ から $x=y$ であり、制約から $x=y=\pm1/\sqrt2$ です。正の解では $\lambda=1/\sqrt2$、負の解では $\lambda=-1/\sqrt2$ です。
+
+$$
+H_{\mathcal L}=-2\lambda I_2.
+$$
+
+従って正の解では接方向の二次形式が負、負の解では正です。最大値は $\sqrt2$、最小値は $-\sqrt2$ です。

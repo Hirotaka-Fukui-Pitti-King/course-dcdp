@@ -1,0 +1,818 @@
+# Modified Policy Iteration Estimators and Bootstrap Inference {#sec-modified-npl}
+
+@sec-npl では固定された有限回の政策反復による推定量と部分最尤推定量が一次漸近同値であることを示しました。本章では両者の差の高次の確率的オーダーを求め、政策反復を二回用いる擬似尤度と、一回の Newton 更新を用いる推定法を導入します。これらを用いて parametric bootstrap の計算を簡略化できます [@kasaharashimotsu2008]。
+
+## 確率的オーダーと政策反復写像
+
+前章と同じ独立な標準Gumbelショックを仮定します。構造パラメータを $\theta$、遷移パラメータを $\eta$ とし、部分最尤推定値を $\widehat\theta$、その最適 CCP を $\widehat p=p_{\widehat\theta,\widehat\eta}$ とします。標本サイズ $n$ は独立な観測の個数とします。非負の確率変数列 $Y_n$ に対して $X_n=O_p(Y_n)$ とは、任意の $\varepsilon>0$ について十分大きな $n$ で $\Pr(\|X_n\|>C Y_n)<\varepsilon$ となる有限の $C$ が存在することです。$X_n=o_p(Y_n)$ では任意の $C>0$ に対してこの確率が零に収束します。
+
+有限状態の確率ベクトルに関する微分を用います。写像 $g$ が点 $x$ で微分可能であれば、Jacobian $Dg(x)$ により
+
+$$
+g(x+h)-g(x)=Dg(x)h+o(\|h\|)
+$$
+
+と表せます。これは原著の Fréchet 微分の有限次元の場合です。高次微分も通常の多変数微分です。
+
+政策評価 $\Phi$、政策改善 $\Lambda$ の合成を $\Psi=\Lambda\circ\Phi$ とします。加法分離された効用、条件付き独立性、観測状態のコンパクトな台、ショック密度の滑らかさと有限な一次モーメントを仮定します。固定点 $p$ では $D_p\Phi(p)=0$ であり、$\Psi$ が Fréchet 微分可能なら $D_p\Psi(p)=0$ です [@kasaharashimotsu2008, Proposition 1]。
+
+::: {.proof}
+政策平均報酬を $u^p$、政策下の条件付き期待作用素を $E^p$ とします。評価方程式の差を取ると
+
+$$
+\Phi(p+h)-\Phi(p)
+=(I-\beta E^{p+h})^{-1}
+[u^{p+h}-u^p+\beta(E^{p+h}-E^p)\Phi(p)].
+$$
+
+各状態で $\sum_a h(a|x)=0$ です。基準行動を除いた確率差を $\bar h_x$、選択価値差を $\widetilde v_x$、CCP 写像の逆を $Q_x^{-1}$ とします。期待ショックの微分公式から
+
+$$
+u^{p+h}(x)-u^p(x)
+=\sum_a h(a|x)u(x,a)
+-Q_x^{-1}(p_x)'\bar h_x+o(\|h\|).
+$$
+
+固定点では
+
+$$
+\beta(E^{p+h}-E^p)\Phi(p)(x)
+=\widetilde v_x'\bar h_x-\sum_a h(a|x)u(x,a).
+$$
+
+$\widetilde v_x=Q_x^{-1}(p_x)$ であるため一次項が相殺します。逆作用素は縮小性から有界であり、$\Phi(p+h)-\Phi(p)=o(\|h\|)$ です。連鎖律により $D_p\Psi=D_V\Lambda D_p\Phi=0$ となります。
+:::
+
+## NPL の高次漸近理論 {#sec-modified-npl-rate}
+
+### 仮定
+
+加法分離、条件付き独立性、コンパクトな状態の台に加え、以下を仮定します [@kasaharashimotsu2008, Assumption 4]。
+
+- 構造・遷移パラメータの集合はコンパクトです。政策写像は三回連続 Fréchet 微分可能で、各選択確率は正です。
+- 観測 $(a_i,x_i',x_i)$ は独立同分布で、状態の分布はその台上で正の密度を持ちます。遷移パラメータの真値は一意な内点解です。
+- 最適 CCP を識別する構造パラメータの真値は一意な内点にあり、真の CCP を入力とした擬似尤度も真値を識別します。
+- 一階から四階の政策写像の微分のノルムの二乗について一様な可積分包絡条件を満たします。連続状態の成分について、CCP はその次元数まで一様有界かつ Lipschitz 連続な導関数を持ちます。
+- 遷移推定量は $\sqrt n$ 一致、初期 CCP は一致、部分最尤推定量は $\sqrt n$ 漸近正規です。真値での期待 Hessian は非特異です。
+
+以下の理論では $\widehat\eta$ を固定して構造パラメータを更新します。擬似 score を
+
+$$
+g_n(p,\theta)=\frac1n\sum_i D_\theta\log\Psi_{\theta,\widehat\eta}(p)(a_i|x_i)
+$$
+
+とします。$\widehat p$ は $\sqrt n$ 一致です。これは $D_\theta p_\theta=D_\theta\Psi(p_\theta)$ と政策写像の微分の有界性から従います。
+
+::: {#prp-modified-npl-rate}
+上の仮定のもとで、各固定された $k\ge1$ について
+
+$$
+\begin{aligned}
+\widehat\theta_k^{\mathrm{PL}}-\widehat\theta
+&=O_p(n^{-1/2}r_{k-1}+r_{k-1}^2),\\
+\widehat p_k^{\mathrm{PL}}-\widehat p
+&=O_p(\|\widehat\theta_k^{\mathrm{PL}}-\widehat\theta\|),
+\end{aligned}
+$$ {#eq-modified-npl-rate}
+
+ただし $r_{k-1}=\|\widehat p_{k-1}^{\mathrm{PL}}-\widehat p\|$ です [@kasaharashimotsu2008, Proposition 2]。
+:::
+
+::: {.proof}
+初期 CCP の一致性を用い、帰納法で示します。前段階の確率が一致するとき、一様収束と識別条件により $\widehat\theta_k^{\mathrm{PL}}$ は一致します。擬似尤度最大化の一階条件と固定点での score の同値性から
+
+$$
+g_n(\widehat p_{k-1}^{\mathrm{PL}},\widehat\theta_k^{\mathrm{PL}})
+=g_n(\widehat p,\widehat\theta)=0.
+$$
+
+$d=\widehat\theta_k^{\mathrm{PL}}-\widehat\theta$、$e=\widehat p_{k-1}^{\mathrm{PL}}-\widehat p$ とし、$p_t=\widehat p+te$、$\theta_t=\widehat\theta+td$ とおきます。積分形 Taylor 展開により
+
+$$
+0=\left[\int_0^1D_\theta g_n(p_t,\theta_t)dt\right]d
++\left[\int_0^1D_p g_n(p_t,\theta_t)dt\right]e.
+$$
+
+第1の積分は一致性と一様収束から非特異な母集団期待 Hessian に収束します。第2の積分について、真値で $E[D_pD_\theta\log\Psi]=0$ です。例えば有限状態では条件付き期待値をとると
+
+$$
+\sum_a p_0(a|x)D_pD_\theta\log\Psi(a|x)
+=\sum_a D_pD_\theta\Psi(a|x)=0,
+$$
+
+ここで $D_p\Psi=0$ と確率の総和が1であることを用いました。独立同分布と Appendix B の一様微分評価から真値での標本平均のノルムは $O_p(n^{-1/2})$ です [@kasaharashimotsu2008, Lemma 7(c)]。
+
+$(\widehat p,\widehat\theta,\widehat\eta)$ は真値から $O_p(n^{-1/2})$ の距離にあり、滑らかさから一様に
+
+$$
+D_p g_n(p_t,\theta_t)
+=O_p(n^{-1/2}+\|e\|+\|d\|).
+$$
+
+従って $d=O_p(n^{-1/2}\|e\|+\|e\|^2+\|d\|\|e\|)$ です。$\|e\|=o_p(1)$ なので最後の項を左辺の係数に吸収して @eq-modified-npl-rate の第1式を得ます。政策更新を MLE の固定点まわりで展開すると
+
+$$
+\widehat p_k^{\mathrm{PL}}-\widehat p
+=D_\theta\Psi(\widehat p,\widehat\theta)d
++O_p(\|d\|^2+\|e\|^2).
+$$
+
+この展開から直接得られる確率誤差の上界は $O_p(\|d\|+\|e\|^2)$ です。第1式と組み合わせると、パラメータと CCP の誤差はともに $O_p(n^{-1/2}\|e\|+\|e\|^2)$ で評価できます。これは以下で用いる収束オーダーの帰納法に十分です。命題の第2式は原著の記述です [@kasaharashimotsu2008, Appendix A.2]。
+:::
+
+初期 CCP が $O_p(n^{-b})$、$b\in(1/4,1/2]$ なら最初の差は $O_p(n^{-2b})$ です。$2b>1/2$ であるため、次の段階以降は $n^{-1/2}r$ の項が上界を決めます。従って
+
+$$
+\widehat\theta_k^{\mathrm{PL}}-\widehat\theta
+=O_p(n^{-(k-1)/2-2b}).
+$$
+
+特に $b=1/2$ なら $O_p(n^{-(k+1)/2})$ です。これは真値からの推定誤差ではなく、同一標本の MLE からの距離についての結果です。
+
+## Nested Modified Pseudo-Likelihood {#sec-nmpl}
+
+::: {#def-nmpl}
+二重政策写像と擬似目的関数を
+
+$$
+\begin{aligned}
+\Psi^{[2]}_{\theta,\eta}(p)&=\Psi_{\theta,\eta}(\Psi_{\theta,\eta}(p)),\\
+Q_n^{\mathrm{MPL}}(\theta,p;\widehat\eta)&=\frac1n\sum_i
+\log\Psi^{[2]}_{\theta,\widehat\eta}(p)(a_i|x_i)
+\end{aligned}
+$$
+
+と定義します。NMPL の各段階は
+
+$$
+\begin{aligned}
+\widehat\theta_k^{\mathrm{MPL}}&=\arg\max_\theta
+ Q_n^{\mathrm{MPL}}(\theta,\widehat p_{k-1}^{\mathrm{MPL}};\widehat\eta),\\
+\widehat p_k^{\mathrm{MPL}}&=\Psi_{\widehat\theta_k^{\mathrm{MPL}},\widehat\eta}
+(\widehat p_{k-1}^{\mathrm{MPL}})
+\end{aligned}
+$$ {#eq-nmpl-update}
+
+です [@kasaharashimotsu2008, §3.2]。
+:::
+
+擬似尤度には二回の政策反復を用い、外側の確率更新には一回の政策反復を用います。第1回目の政策改善を $q_\theta=\Psi_{\theta,\widehat\eta}(p)$、第2回目を $z_\theta=\Psi_{\theta,\widehat\eta}(q_\theta)$ と書けば、固定した $p$ に対するパラメータ微分は
+
+$$
+D_\theta z_\theta
+=D_\theta\Psi_{\theta,\widehat\eta}(q_\theta)
++D_p\Psi_{\theta,\widehat\eta}(q_\theta)
+ D_\theta\Psi_{\theta,\widehat\eta}(p).
+$$ {#eq-nmpl-general-chain}
+
+右辺第1項は入力 $q_\theta$ を固定した直接効果、第2項は第1回目の政策改善を通じた間接効果です。NPL で外側の確率更新だけを二重写像に変更しても、構造パラメータの推定誤差に関する第1段階のオーダーは改善されません。NMPL では候補パラメータごとに第2回目の政策評価が必要になります。線形効用の logit モデルでも二重写像の擬似尤度は一般に大域的凹性を保証されません [@kasaharashimotsu2008, §3.2]。
+
+### 高次の微分と誤差
+
+二重写像の入力確率の微分は
+
+$$
+D_p\Psi^{[2]}(p)=D_p\Psi(\Psi(p))D_p\Psi(p)
+$$
+
+です。固定点では両方の因子が零です。パラメータによる混合微分をとっても各積に零の因子が残るので、$D_pD_\theta\log\Psi^{[2]}=0$ が観測ごとに成立します。二重写像のパラメータの一階・二階微分は固定点で最適 CCP の全微分に一致します。さらに真値で $E[D_{pp}D_\theta\log\Psi^{[2]}]=E[D_\theta D_pD_\theta\log\Psi^{[2]}]=0$ です。対応する標本平均は $O_p(n^{-1/2})$ となります [@kasaharashimotsu2008, Lemma 8]。
+
+::: {#prp-nmpl-rate}
+上の仮定に加え、二重政策写像による母集団擬似尤度が真値を識別し、その一階から四階の微分の二乗が可積分な一様包絡を持ち、初期 CCP が一致するとします。$r=\|\widehat p_{k-1}^{\mathrm{MPL}}-\widehat p\|$ とすれば
+
+$$
+\begin{aligned}
+\widehat\theta_k^{\mathrm{MPL}}-\widehat\theta
+&=O_p(n^{-1/2}r^2+r^3),\\
+\widehat p_k^{\mathrm{MPL}}-\widehat p&=O_p(r^2).
+\end{aligned}
+$$ {#eq-nmpl-rate}
+
+[@kasaharashimotsu2008, Assumption 5, Proposition 3]
+:::
+
+::: {.proof}
+$g_n^{[2]}=D_\theta Q_n^{\mathrm{MPL}}$ とおきます。一致性から積分形 Taylor 展開のパラメータ方向の係数は非特異な期待 Hessian に収束します。$d,e,p_t,\theta_t$ を前節と同様に定義すると、
+
+$$
+0=\int_0^1D_\theta g_n^{[2]}(p_t,\theta_t)d\,dt
++\int_0^1D_p g_n^{[2]}(p_t,\theta_t)e\,dt.
+$$
+
+$D_p g_n^{[2]}(\widehat p,\widehat\theta)=0$ であるため、$p_{v,t}=\widehat p+vte,\theta_{v,t}=\widehat\theta+vtd$ を用いて
+
+$$
+\begin{aligned}
+D_p g_n^{[2]}(p_t,\theta_t)
+={}&\int_0^1D_{pp}g_n^{[2]}(p_{v,t},\theta_{v,t})[te]\,dv\\
+&+\int_0^1D_{\theta p}g_n^{[2]}(p_{v,t},\theta_{v,t})[td]\,dv.
+\end{aligned}
+$$
+
+Lemma 8(c)、真値からの $\sqrt n$ 一致性、一様四階微分評価から両被積分作用素のノルムは $O_p(n^{-1/2}+\|e\|+\|d\|)$ です。従って右の積分にさらに $e$ を作用させると $O_p(n^{-1/2}\|e\|^2+\|e\|^3)+o_p(\|d\|)$ となります。非特異な Hessian を用いて $d$ について解くと第1式を得ます。
+
+確率の更新は一重写像なので、Zero Jacobian Property を用いると
+
+$$
+\widehat p_k^{\mathrm{MPL}}-\widehat p
+=O_p(\|d\|+\|e\|^2)=O_p(\|e\|^2).
+$$
+
+初期 CCP の一致性から帰納法が成立します。
+:::
+
+初期 CCP が $O_p(n^{-b})$、$0<b\le1/2$ なら各段階で確率の誤差の指数が倍になります。
+
+$$
+\begin{aligned}
+\widehat p_k^{\mathrm{MPL}}-\widehat p&=O_p(n^{-b2^k}),\\
+\widehat\theta_k^{\mathrm{MPL}}-\widehat\theta
+&=O_p(n^{-1/2-b2^k}+n^{-3b2^{k-1}}).
+\end{aligned}
+$$
+
+$b>1/6$ なら最初の段階から部分 MLE と一次漸近同値です。NPL では $b>1/4$ が十分条件でした。初期値がより遅く収束する場合にも元の漸化式から各段階の指数を求められます。
+
+## One-step 推定 {#sec-one-step-npl}
+
+一段階の擬似尤度最大化を一回の Newton–Raphson 更新で置き換えます。$s$ は PL または MPL とし、現在の $(\widetilde p_{k-1},\widetilde\theta_{k-1})$ で $g_k=D_\theta Q_n^s$、$H_k=D_{\theta\theta}Q_n^s$ を評価します。
+
+$$
+\begin{aligned}
+\widetilde\theta_k&=\widetilde\theta_{k-1}-M_k^{-1}g_k,\\
+\widetilde p_k&=\Psi_{\widetilde\theta_k,\widehat\eta}(\widetilde p_{k-1}).
+\end{aligned}
+$$ {#eq-one-step-update}
+
+Newton では $M_k=H_k$、OPG では $M_k=-n^{-1}\sum_i s_i s_i'$ です。line-search Newton では方向 $d=-H_k^{-1}g_k$ を一度だけ計算して $\lambda\in(0,1]$ を選びます。default Newton では全ステップを試し、目的関数が改善しない場合は小さな勾配上昇ステップに置き換えます。line search は目的関数を評価してステップ幅を選び、default 更新の係数も数値計算の設定として与えます。内側の最大化を収束まで行う方法と異なり、パラメータ更新は各段階で一度です [@kasaharashimotsu2008, §4]。
+
+### One-step NMPL の誤差
+
+初期パラメータおよび CCP が一致すると仮定します。$u=\|\widetilde\theta_{k-1}^{\mathrm{MPL}}-\widehat\theta\|$、$r=\|\widetilde p_{k-1}^{\mathrm{MPL}}-\widehat p\|$ とします。
+
+::: {#prp-one-step-nmpl}
+@prp-nmpl-rate の仮定のもとで Newton、default Newton、line-search Newton を用いると
+
+$$
+\widetilde\theta_k^{\mathrm{MPL}}-\widehat\theta
+=O_p(u^2+n^{-1/2}r^2+r^3)
+$$
+
+です。OPG ではさらに $O_p(n^{-1/2}u+r^2)$ が加わります。更新後の確率は
+
+$$
+\widetilde p_k^{\mathrm{MPL}}-\widehat p
+=O_p(\|\widetilde\theta_k^{\mathrm{MPL}}-\widehat\theta\|+r^2).
+$$
+
+[@kasaharashimotsu2008, Proposition 4]
+:::
+
+::: {.proof}
+現在値を $(p,\theta)$ とし、$\bar g=g_n^{[2]}$ とします。真の標本最尤推定値では $\bar g(\widehat p,\widehat\theta)=0$ なので
+
+$$
+0=\bar g(p,\theta)+D_\theta\bar g(p,\theta)(\widehat\theta-\theta)
++D_p\bar g(p,\theta)(\widehat p-p)+R.
+$$
+
+Newton 型更新は $\bar g(p,\theta)+M_k(\widetilde\theta_k-\theta)=0$ を満たします。差を取ると
+
+$$
+\begin{aligned}
+0={}&M_k(\widehat\theta-\widetilde\theta_k)
++(D_\theta\bar g-M_k)(\widehat\theta-\theta)\\
+&+D_p\bar g(\widehat p-p)+R.
+\end{aligned}
+$$
+
+第2項は Newton では零、OPG では情報行列等式と一様微分評価から $O_p((n^{-1/2}+u+r)u)$ です。$D_p\bar g$ の固定点での零性と前節の高次微分評価から $D_p\bar g=O_p(n^{-1/2}(u+r)+u^2+r^2)$ です。
+
+積分形剰余の $\theta\theta$ 微分は $O_p(1)$、$pp$ と $\theta p$ の微分は $O_p(n^{-1/2}+u+r)$ なので、
+
+$$
+R=O_p(u^2+(n^{-1/2}+u+r)(u^2+r^2)).
+$$
+
+一致性、積の評価 $2ur\le u^2+r^2$ と非特異な極限行列を利用して第1式を得ます。OPG の場合は交差項を加えます。default と line-search については全 Newton ステップを採択する確率が1に収束する場合に同じ評価となります。確率の更新を固定点のまわりで展開すれば第2式が従います。
+:::
+
+One-step NPL の対応する誤差評価は $O_p(u^2+n^{-1/2}r+r^2)$ であり、OPG ではさらに $O_p(n^{-1/2}u)$ が加わります。確率の誤差は構造パラメータの誤差のオーダーです [@kasaharashimotsu2008, p. 96]。
+
+## 推定アルゴリズム
+
+遷移パラメータ $\widehat\eta$ と初期 CCP $p_0$ を与えます。One-step 法ではさらに初期構造パラメータ $\theta_0$ を用意します。
+
+1. 前段階の CCP $p_{k-1}$ を固定します。
+2. NPL では一重写像、NMPL では二重写像を用いて擬似尤度を構成します。
+3. 完全最大化ではその擬似尤度を最大化します。One-step 法では前段階のパラメータで score と Hessian または OPG を計算し、@eq-one-step-update に従って一回だけ更新します。
+4. 新しいパラメータを用いて一重の政策改善を行い、$p_k=\Psi_{\theta_k,\widehat\eta}(p_{k-1})$ とします。
+5. 所定の段階数まで繰り返します。収束を基準とする計算では、パラメータと確率の変化に加えて固定点残差と score を確認します。
+
+固定された段階数の推定量と、収束するまで反復するアルゴリズムは区別します。高次漸近理論は初期推定量の一致性と各命題の正則条件に基づく同一標本の部分 MLE からの距離の評価です。固定点の局所安定性については @sec-npl のプロファイル写像と単一主体モデルの Zero Jacobian Property を用います [@kasaharashimotsu2012, Remark 1]。
+
+## Parametric Bootstrap {#sec-parametric-bootstrap}
+
+### 二段階推定の共分散
+
+$\zeta=(\theta',\eta')'$、選択尤度と遷移尤度の score をそれぞれ $s^C_\theta,s^C_\eta,s^T_\eta$ とします。二段階推定の推定方程式は $m_i=(s^C_{\theta,i}{}',s^T_{\eta,i}{}')'$ です。負の期待微分と score の共分散を
+
+$$
+D=-E[D_\zeta m_i],\qquad V=E[m_i m_i']
+$$
+
+とすれば、$\sqrt n$ の漸近共分散は $\Sigma=D^{-1}VD^{-T}$ です [@kasaharashimotsu2008, eq. (11)]。
+
+条件付き尤度の情報行列等式を利用した推定量は
+
+$$
+\widehat D=\frac1n\sum_i
+\begin{bmatrix}
+s^C_{\theta,i}s^C_{\theta,i}{}'&
+s^C_{\theta,i}(s^C_{\eta,i}+s^T_{\eta,i})'\\
+0&s^T_{\eta,i}s^T_{\eta,i}{}'
+\end{bmatrix}.
+$$
+
+上右のブロックは選択 score の遷移パラメータ方向の負の期待微分です。$\eta$ を固定した曲率だけではこの効果を考慮できません。$D$ の上右ブロックを $D_{12}$ とすると、構造パラメータの influence function は
+
+$$
+D_{11}^{-1}(s^C_\theta-D_{12}D_{22}^{-1}s^T_\eta).
+$$
+
+### Bootstrap の計算順序
+
+1. 元の標本の遷移推定量、部分 MLE、最適 CCP を求めます。
+2. 推定されたモデルから新しい標本を生成します。外生的な状態を固定する設計では観測された状態を用い、状態の分布もモデル化する設計では推定された分布から生成します。パネルでは独立な標本単位の履歴を生成します。
+3. 新しい標本の遷移パラメータを再推定します。
+4. 完全求解による bootstrap MLE、または元の標本の推定値 $(\widehat\theta,\widehat p)$ を初期値とした有限回の NPL/NMPL/one-step 推定量を計算します。
+5. 各推定量に対応する共分散を計算します。近似推定量ではその擬似尤度の微分を用い、各標本で最適政策を完全に求め直す計算を省きます。
+6. bootstrap 統計量を計算し、これを $B$ 回繰り返します。
+
+これは観測履歴を再抽出する nonparametric bootstrap と異なります。元の標本の推定値は bootstrap 標本における完全求解の推定値から $O_p^*(n^{-1/2})$ の距離にあるため、各 bootstrap 標本の最適政策を初めから求め直さず、有限回の更新で近似できます。ここで $O_p^*$ は元の標本を所与とした bootstrap 分布についての確率的オーダーです [@kasaharashimotsu2008, §§6.3–6.4]。
+
+### Bootstrap t と Wald
+
+成分 $r$ の標準化統計量は
+
+$$
+T_r^*=(\widehat\zeta_r^*-\widehat\zeta_r)/\widehat{\mathrm{se}}_r^*
+$$
+
+です。$c_{1-\alpha}$ を $|T_r^*|$ の分位点、$q_\gamma$ を $T_r^*$ の $\gamma$ 分位点とすると、対称型・等裾型信頼区間はそれぞれ
+
+$$
+\begin{aligned}
+CI_{\mathrm{sym}}&=[\widehat\zeta_r-c_{1-\alpha}\widehat{\mathrm{se}}_r,
+\widehat\zeta_r+c_{1-\alpha}\widehat{\mathrm{se}}_r],\\
+CI_{\mathrm{ET}}&=[\widehat\zeta_r-q_{1-\alpha/2}\widehat{\mathrm{se}}_r,
+\widehat\zeta_r-q_{\alpha/2}\widehat{\mathrm{se}}_r].
+\end{aligned}
+$$
+
+線形制約 $R\zeta=r$ に対して、元の Wald 統計量は $(R\widehat\zeta-r)'(R\widehat{\operatorname{Var}}(\widehat\zeta)R')^{-1}(R\widehat\zeta-r)$、bootstrap 版では $R(\widehat\zeta^*-\widehat\zeta)$ と bootstrap 共分散を使います。非線形制約では同様に制約関数の差と delta method の微分を用います [@kasaharashimotsu2008, eqs. (13)–(15)]。
+
+## Bootstrap の高次改善 {#sec-bootstrap-refinement}
+
+一次の正規近似に対し Edgeworth 展開は標準化統計量の分布を $n^{-1/2}$ のべきによる補正項で近似します。高次改善は信頼区間の被覆確率や検定の棄却確率と名目水準の差のオーダーで評価されます。
+
+真値の集合 $\Theta_0$ とその近傍 $\Theta_1,\Theta_2$ をとり、次を仮定します。$2c$ は非負整数です [@kasaharashimotsu2008, Assumptions 6–8]。
+
+- 一様な識別、対数尤度と score の $q_0=\max(2c+1,2)$ 次モーメントの一様有界性。
+- score の $\max(2c+2,3)$ 階までの微分可能性。score、score の外積、およびそれらの導関数から成るベクトル $h(w,\zeta)$ と Lipschitz 包絡に $q_1>2c+2$ 次の一様モーメント条件を課すこと。
+- 情報行列と $h$ の分散行列の最小固有値が一様に零から離れること。
+- 任意の $\varepsilon>0$ に対してある $\delta>0$ が存在し、$\|t\|>\varepsilon$ なら $\sup_{\zeta_0\in\Theta_1}|E_{\zeta_0}\exp(it'h)|\le1-\delta$ となる Cramér 条件。
+
+完全な parametric bootstrap MLE では、Lemma 2 の条件のもとで対称型区間の被覆誤差が $O(n^{-2})$ ($c=2$)、等裾型が $o(n^{-1}\log n)$ ($c=1$)、Wald 検定が $o(n^{-3/2}\log n)$ ($c=3/2$) となります。
+
+元の MLE を初期値とする one-step bootstrap では、近似推定量と bootstrap MLE の距離を確率的に制御します。Lemma 3 の追加的な一様微分条件のもとで
+
+$$
+\mu_{n,k}=
+\begin{cases}
+n^{-2^{k-1}}(\log n)^{2^k}, &\text{Newton 系 one-step NMPL},\\
+n^{-(k+1)/2}(\log n)^{k+1}, &\text{one-step NPL または OPG NMPL}.
+\end{cases}
+$$
+
+任意の $\varepsilon>0$ に対し
+
+$$
+\sup_{\zeta_0\in\Theta_0}
+\Pr_{\zeta_0}\left[
+\Pr^*(\|\zeta_k^*-\zeta^*\|>\mu_{n,k})>n^{-c}\varepsilon
+\right]=o(n^{-c})
+$$
+
+が成立し、$t$ と Wald 統計量の差についても閾値 $\sqrt n\mu_{n,k}$ で同様の評価を得ます。$\mu_{n,k}=o(n^{-(c+1/2)})$ なら bootstrap 分布間の一様な差の評価 (Lemma 4) を通じて MLE bootstrap と同じ高次精度が得られます。対称型区間では $\mu_{n,k}=o(n^{-5/2})$ が必要で、Newton 系 NMPL では $k\ge3$、one-step NPL または OPG NMPL では $k\ge5$ が十分です [@kasaharashimotsu2008, Lemmas 2–5]。
+
+観測状態のすべての成分が有限の台を持つ場合、Cramér 条件（Assumption 8(a)）は成立しません。従って以下の有限状態モデルでは bootstrap の被覆精度を数値実験によって比較します。
+
+## 自動車買い替えモデルでの計算
+
+### 有限状態での数値計算 {#sec-modified-computation}
+
+#### 二重写像の政策評価
+
+既存の自動車買い替えモデルでは状態数 $S=126$、パラメータ数2です。政策評価を
+
+$$
+L(p)V^p=D^p\theta+e^p,\quad L(p)=I-\beta F^p
+$$
+
+とします。固定された入力 $p$ に対する係数 $A^p,b^p,X^p,c^p$ を @sec-npl-k-stage と同じ方法で計算します。候補 $\theta$ ごとに $\delta=X^p\theta+c^p$、$q=\operatorname{logit}^{-1}(\delta)$ を求めます。
+
+第2回目の政策評価は $q$ を用いて $L(q)V^q=D^q\theta+e^q$ を解き、$\delta^{[2]}=u_1-u_0+\beta(F_1-F_0)V^q$、$z=\operatorname{logit}^{-1}(\delta^{[2]})$ を求めます。$q$ は候補パラメータに依存するので第2回目の係数行列は候補ごとに再計算します。
+
+#### 微分の計算
+
+固定された $p$ では $D_\theta V^p=A^p$、$D_\theta q=\operatorname{diag}(q(1-q))X^p$ です。第2回目の評価方程式を全微分すると
+
+$$
+L(q)D_\theta V^q
+=D^q+\operatorname{diag}(\delta^{[2]}-\operatorname{logit}(q))D_\theta q.
+$$ {#eq-nmpl-derivative}
+
+数値計算では $q=\operatorname{logit}^{-1}(\delta)$ から逆変換する代わりに、最初の選択価値差 $\delta$ をそのまま用います。有限の $\delta$ に対して丸められた $q$ が $0$ または $1$ となっても、$\delta^{[2]}-\delta$ は有限です。確率の微分には $\operatorname{logit}^{-1}(\delta)\operatorname{logit}^{-1}(-\delta)$ を用い、二つの裾を別々に計算します。
+
+この式の右辺は $126\times2$、左辺の係数は $126\times126$ です。政策価値の直接的なパラメータ効果と入力確率の間接効果を同時に解きます。
+
+$$
+J=D_\theta\delta^{[2]}
+=D_1-D_0+\beta(F_1-F_0)D_\theta V^q.
+$$
+
+状態別選択数 $C_{sa}$ を使えば対数擬似尤度の和、score、OPG は
+
+$$
+\begin{aligned}
+\ell&=\sum_s[C_{s1}\log z_s+C_{s0}\log(1-z_s)],\\
+g&=J'(C_1-C\odot z),\\
+B&=J'\operatorname{diag}(C_{s1}(1-z_s)^2+C_{s0}z_s^2)J .
+\end{aligned}
+$$
+
+Hessian はこの score の中心差分で求めます。各方向の刻みを $h_j=h\max(1,|\theta_j|)$ とし、
+
+$$
+H_{:j}\simeq\frac{g(\theta+h_j e_j)-g(\theta-h_j e_j)}{2h_j}.
+$$
+
+二重写像では $J$ 自身が $\theta$ に依存するため NPL の固定係数の logit Hessian と異なります。
+
+#### アルゴリズム
+
+入力は初期 CCP、構造パラメータ、遷移行列、段階数です。次の計算を各段階で実行します。
+
+1. 入力確率 $p$ を固定し、$L(p)$ と三列の右辺から $A^p,b^p$ を求めます。$X^p,c^p$ を保存します。
+2. 候補 $\theta$ で第1回目の改善確率 $q$ とその微分を計算します。
+3. $q$ の政策評価を行い、二重写像の確率 $z$ を計算します。
+4. @eq-nmpl-derivative の二列の右辺を解き、$J$、擬似尤度、score、OPG を求めます。Hessian が必要なら追加の候補で score を評価します。
+5. 完全最大化では BFGS と必要に応じた Newton 補正を行います。One-step では Hessian または OPG によって一つの方向を計算し、一回の更新を行います。
+6. 最終候補の第1回目の改善確率 $q$ を新しい入力とします。第2回目の確率 $z$ ではありません。
+7. 指定段階数なら終了し、それ以外では手順1に戻ります。収束までの計算ではパラメータ・確率の変化と更新後の固定点残差・score を確認します。
+
+```text
+for k = 1, ..., K:
+    pre = evaluate_policy_coefficients(p)
+    evaluate(theta):
+        q, Dq = first_policy_improvement(theta, pre)
+        z, Dz = second_policy_improvement(theta, q, Dq)
+        return loglik(z), score(z, Dz), OPG(z, Dz), q
+    if full maximization:
+        theta = maximize loglik with p fixed
+    else:
+        direction = solve(-Hessian_or_negative_OPG, score)
+        theta = theta + accepted_step * direction
+    p = evaluate(theta).q
+return theta, p
+```
+
+NPL では手順3が不要であり、擬似尤度の係数は全候補で共通です。NMPL の一段階あたりの費用は大きくなるため、段階数と総計算時間は別々に比較します。
+
+### 遷移パラメータとパネルの共分散
+
+自動車買い替えモデルでは $\eta$ の自由成分は走行距離増分確率2個と価格遷移の各行5個、計32個です。第6列は残りの確率です。走行距離増分の確率を $q=(1-\kappa_1-\kappa_2,\kappa_1,\kappa_2)$、観測された増分に整合する集合を $A$ とすると、
+
+$$
+\frac{\partial\log\sum_{d\in A}q_d}{\partial\kappa_j}
+=\frac{1\{j\in A\}-1\{0\in A\}}{\sum_{d\in A}q_d}.
+$$
+
+価格遷移の観測が $(i,j)$ のとき自由成分 $H_{ik}$ の score は $1\{j=k\}/H_{ik}-1\{j=6\}/H_{i6}$ です。
+
+選択尤度の遷移パラメータ微分は政策価値方程式を微分して求めます。$F^p_\eta$ は各行動の遷移行列の微分を $p$ で加重したものです。入力確率が $\zeta$ に依存する場合には、
+
+$$
+L(p)D_\zeta V^p
+=[D^p,\ \beta(D_\eta F^p)V^p]
++\operatorname{diag}(\delta-\operatorname{logit}(p))D_\zeta p.
+$$
+
+$\delta$ の微分にはさらに $\beta(D_\eta(F_1-F_0))V^p$ の直接項を含めます。固定した入力では最後の項は零です。二重写像では第1回目の確率の微分を最後の項に代入します。
+
+数値例では、独立な消費者ごとに $m_i$ を合計し、クラスタ sandwich を計算します。$D_\Sigma=\sum_i\widehat D_i$、$M_c=\sum_{i\in c}m_i$ とすれば推定量自身の共分散は
+
+$$
+\widehat{\operatorname{Var}}(\widehat\zeta)
+=D_\Sigma^{-1}\left(\sum_c M_cM_c'\right)D_\Sigma^{-T}.
+$$
+
+選択観測は全期間を用い、遷移 score は連続する観測が存在する期間に限ります。擬似尤度の微分による近似共分散は、一重または二重写像を用いて同様に構成します。
+
+数値例では価格の定常分布から初期価格を抽出し、走行距離を零から開始して既存の観測期間と同じパネルを生成します。半減による line search と、平均目的関数の勾配に係数 $0.001$ を乗じる default 更新を用います。
+
+```{r}
+#| label: setup-modified
+#| cache: false
+library(ggplot2)
+library(tinytable)
+source("R/replacement.R")
+source("R/ccp.R")
+source("R/pml.R")
+source("R/npl.R")
+source("R/modified_npl.R")
+source("R/parametric_bootstrap.R")
+source("R/visualization.R")
+source("R/parquet_io.R")
+theme_set(theme_dcdp())
+knitr::opts_chunk$set(cache.extra=tools::md5sum(c(
+ "R/replacement.R","R/ccp.R","R/pml.R","R/npl.R","R/modified_npl.R",
+ "R/parametric_bootstrap.R","R/visualization.R")))
+knitr::opts_chunk$set(cache.extra=c(knitr::opts_chunk$get("cache.extra"),
+  tools::md5sum(c("R/parquet_io.R","static/data/teaching/modified_benchmark.parquet",
+  "static/data/teaching/modified_bootstrap_draws.parquet",
+  "static/data/teaching/modified_bootstrap_intervals.parquet"))))
+data <- simulate_replacement()
+tr <- estimate_transition(data)
+truth <- replacement_truth()
+first <- ccp_first_stage(data)
+ref <- fit_nfxp(data,tr$P,hessian=FALSE)
+```
+
+### 理論上のオーダー
+
+```{r}
+#| label: tbl-modified-rates
+#| tbl-cap: "MLE からの距離の上界の指数"
+rates <- do.call(rbind,lapply(c(1/2,1/3,1/4,1/5,1/6),modified_rates,K=4L))
+dcdp_table(rates)
+```
+
+表の指数 $a$ は誤差の上界 $O_p(n^{-a})$ を表します。
+
+```{r}
+#| label: fig-modified-rates
+#| fig-cap: "初期 CCP の精度と構造推定量の誤差の指数（1 段階）"
+#| fig-width: 7
+#| fig-height: 4.2
+rr <- do.call(rbind,lapply(seq(.1,.5,by=.01),modified_rates,K=5L))
+z <- rbind(transform(rr,Method="NPL",Rate=NPL_theta),
+           transform(rr,Method="NMPL",Rate=NMPL_theta))
+plot_fig_modified_rates <- function(condition) {
+  ggplot(dcdp_slice(z,"K",condition),aes(b,Rate,color=Method,linetype=Method))+
+   geom_line()+geom_hline(yintercept=.5,linetype=3)+scale_color_okabe_ito(name=NULL)+
+   labs(x="Initial CCP exponent",y="Parameter error exponent",linetype=NULL) +
+    scale_x_continuous(labels=dcdp_number) +
+    scale_y_continuous(labels=dcdp_number)
+}
+plot_fig_modified_rates(1)
+```
+
+```{r}
+#| label: fig-modified-rates-stage-2
+#| fig-cap: "初期 CCP の精度と構造推定量の誤差の指数（2 段階）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_modified_rates(2)
+```
+
+```{r}
+#| label: fig-modified-rates-stage-3
+#| fig-cap: "初期 CCP の精度と構造推定量の誤差の指数（3 段階）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_modified_rates(3)
+```
+
+```{r}
+#| label: fig-modified-rates-stage-4
+#| fig-cap: "初期 CCP の精度と構造推定量の誤差の指数（4 段階）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_modified_rates(4)
+```
+
+```{r}
+#| label: fig-modified-rates-stage-5
+#| fig-cap: "初期 CCP の精度と構造推定量の誤差の指数（5 段階）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_modified_rates(5)
+```
+
+### 最初の二段階の計算
+
+```{r}
+#| label: modified-worked
+#| echo: true
+a1 <- modified_stage(c(10,4),first$p,first$counts,tr$P)
+a2 <- modified_stage(a1$theta,a1$p,first$counts,tr$P)
+ix <- which(replacement_states()$price_id==3L)[c(1,6,11,16,21)]
+```
+
+```{r}
+#| label: tbl-modified-worked
+#| tbl-cap: "一回目と二回目の政策改善"
+dcdp_table(data.frame(Mileage=replacement_states()$mileage[ix]*100,
+ Input=a1$input[ix],Value1=a1$fit$first$V[ix],CCP1=a1$p[ix],
+ Value2=a1$fit$second$V[ix],CCP2=a1$fit$likelihood_p[ix]))
+```
+
+次の段階の入力は CCP1 です。
+
+```{r}
+#| label: tbl-modified-worked-parameters
+#| tbl-cap: "NMPL の最初の二段階"
+dcdp_table(data.frame(Stage=1:2,theta_c=c(a1$theta[1],a2$theta[1]),
+ theta_p=c(a1$theta[2],a2$theta[2]),
+ Pseudo_loglik=c(a1$fit$loglik,a2$fit$loglik),
+ Score=c(max(abs(a1$fit$score)),max(abs(a2$fit$score)))))
+```
+
+```{r}
+#| label: tbl-one-step-direction
+#| tbl-cap: "One-step NMPL の Newton 更新"
+start <- npl_step(first$p,first$counts,tr$P)$theta
+one <- modified_stage(start,first$p,first$counts,tr$P,update="NR")
+dcdp_table(data.frame(Parameter=names(start),Initial=start,
+ Score=one$initial$score,Direction=one$direction,
+ Step=one$step,Updated=one$theta))
+```
+
+### 反復回数と計算費用
+
+```{r}
+#| label: modified-comparison
+hh <- read_table_parquet("static/data/teaching/modified_benchmark.parquet")
+```
+
+```{r}
+#| label: fig-modified-distance
+#| fig-cap: "部分最尤推定量と最適 CCP からの距離（構造パラメータ）"
+#| fig-width: 7
+#| fig-height: 4.2
+z <- rbind(transform(hh,Quantity="Parameters",Distance=theta_distance),
+           transform(hh,Quantity="CCP",Distance=ccp_distance))
+plot_fig_modified_distance <- function(condition) {
+  ggplot(dcdp_slice(subset(z,Distance>0),"Quantity",condition),aes(stage,Distance,color=method,linetype=method))+
+   geom_line()+geom_point()+scale_y_log10(labels=dcdp_number)+
+   scale_color_okabe_ito(name=NULL)+labs(x="Stage",y="Maximum absolute distance",linetype=NULL) +
+    scale_x_continuous(labels=dcdp_number) +
+    coord_cartesian(xlim=range(z$stage),ylim=range(z$Distance[z$Distance>0]))
+}
+plot_fig_modified_distance("Parameters")
+```
+
+```{r}
+#| label: fig-modified-distance-ccp
+#| fig-cap: "部分最尤推定量と最適 CCP からの距離（条件付き選択確率）"
+#| fig-width: 7
+#| fig-height: 4.2
+plot_fig_modified_distance("CCP")
+```
+
+```{r}
+#| label: tbl-modified-comparison
+#| tbl-cap: "最終推定値と計算費用"
+dcdp_table(do.call(rbind,lapply(split(hh,hh$method),function(z) {
+ a <- tail(z,1)
+ data.frame(Method=a$method,theta_c=a$theta_c,theta_p=a$theta_p,
+ Distance=a$theta_distance,Linear=sum(z$linear),
+ Diagnostic=sum(z$diagnostic_linear),Seconds=a$total_seconds)
+})))
+```
+
+計算時間は初期 CCP と初期パラメータ推定を含む実測時間です。診断のための求解を推定本体と分けて示します。
+
+```{r}
+#| label: export-modified-rates
+#| cache: false
+ojs_define(modifiedRateData=rbind(transform(rr,Method="NPL",Rate=NPL_theta),
+                                transform(rr,Method="NMPL",Rate=NMPL_theta)))
+```
+
+::: {.content-visible when-format="html"}
+
+### Interactive: 初期 CCP の精度と漸近オーダー
+
+```{ojs}
+dcdpNumber = x => {
+  if (typeof x !== "number") return x == null ? "" : String(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  if (Math.abs(x) < 0.001 || Math.abs(x) >= 1e12) return x.toExponential(3);
+  return Number.isInteger(x) ? String(x) : x.toFixed(3);
+}
+dcdpLogTicks = (values, limit) => {
+  const positive = values.filter(v => Number.isFinite(v) && v > 0);
+  if (!positive.length) return [];
+  const lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) return [lo];
+  const a = Math.log10(lo), b = Math.log10(hi);
+  const major = [];
+  for (let k = Math.ceil(a-1e-12); k <= Math.floor(b+1e-12); k++) {
+    const v = 10**k;
+    if (v >= lo && v <= hi) major.push(v);
+  }
+  let ticks;
+  if (major.length >= 2) {
+    const stride = Math.max(1,Math.ceil((major.length-1)/(limit-1)),
+      Math.ceil((b-a)/(limit-1)-1e-12));
+    ticks = major.filter((v,i) => i % stride === 0);
+  } else {
+    const candidates = [];
+    for (let k = Math.floor(a); k <= Math.floor(b); k++) {
+      for (const m of [1,2,5]) {
+        const v = m*10**k;
+        if (v >= lo && v <= hi) candidates.push(v);
+      }
+    }
+    const gap = (b-a)/(limit-1);
+    ticks = candidates.slice(0,1);
+    for (const v of candidates.slice(1)) {
+      if (Math.log10(v)-Math.log10(ticks[ticks.length-1]) >= gap-1e-12)
+        ticks.push(v);
+    }
+    if (ticks.length < 2 && hi > lo) ticks = [lo,hi];
+  }
+  return ticks.filter((v,i) => i === 0 ||
+    dcdpNumber(v) !== dcdpNumber(ticks[i-1])).slice(0,limit);
+}
+dcdpAxis = (axis, pixels, spacing) => {
+  const {logValues, ...settings} = axis ?? {};
+  const limit = Math.max(2,Math.floor(pixels/spacing)+1);
+  return {
+    line:true,grid:false,tickFormat:dcdpNumber,tickSpacing:spacing,
+    ...(settings.type === "log" && settings.ticks === undefined
+      ? {ticks:dcdpLogTicks(settings.domain ?? logValues ?? [],limit)}
+      : {}),
+    ...settings
+  };
+}
+dcdpPlot = options => Plot.plot({
+  marginLeft:76, marginRight:22, marginTop:34, marginBottom:46,
+  ...options,
+  style:{fontFamily:"sans-serif",fontSize:"12px",...options.style},
+  color:{range:["#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#56B4E9","#000000","#F0E442"],...options.color},
+  x:dcdpAxis(options.x,(options.width??640)-(options.marginLeft??76)-(options.marginRight??22),100),
+  y:dcdpAxis(options.y,(options.height??320)-(options.marginTop??34)-(options.marginBottom??46),42)})
+viewof initialRate = Inputs.range([0.1,0.5],{step:0.01,value:0.25,label:"Initial CCP exponent"})
+rateRows = transpose(modifiedRateData).filter(d=>Math.abs(d.b-initialRate)<1e-8)
+dcdpPlot({width:Math.min(width,700),height:300,
+  y:{label:"Parameter error exponent"},color:{legend:true},
+  marks:[Plot.ruleY([0.5],{strokeDasharray:"4,4"}),
+  Plot.line(rateRows,{x:"K",y:"Rate",stroke:"Method"}),
+  Plot.dot(rateRows,{x:"K",y:"Rate",fill:"Method"})]})
+```
+
+:::
+
+### Bootstrap の数値例
+
+```{r}
+#| label: tbl-modified-bootstrap
+#| tbl-cap: "Parametric bootstrap の信頼区間"
+boot <- list(draws=read_table_parquet("static/data/teaching/modified_bootstrap_draws.parquet"),
+             intervals=read_table_parquet("static/data/teaching/modified_bootstrap_intervals.parquet"))
+ci <- subset(boot$intervals,parameter %in% c("theta_c","theta_p"))
+dcdp_table(ci[,c("method","parameter","estimate","symmetric_lower","symmetric_upper",
+ "equal_lower","equal_upper","successful")])
+```
+
+```{r}
+#| label: fig-modified-bootstrap-t
+#| fig-cap: "Bootstrap t 統計量の分布"
+#| fig-width: 8
+#| fig-height: 4.4
+z <- subset(boot$draws,error=="" & method %in% c("NFXP","One-step NPL 3","One-step NMPL 3"))
+ggplot(z,aes(t_theta_c,color=method,linetype=method))+
+ geom_density()+scale_color_okabe_ito(name=NULL)+labs(x="Bootstrap t statistic",y="Density",linetype=NULL) +
+  scale_x_continuous(labels=dcdp_number) +
+  scale_y_continuous(labels=dcdp_number)
+```
+
+### Monte Carlo 実験
+
+各標本サイズについて同じ疑似パネルからすべての推定量を計算し、部分 MLE との最大絶対距離を記録します。被覆率の実験では各パネルについて parametric bootstrap を実行し、信頼区間が真値を含むかを記録します。$R$ 個の独立な標本での被覆率 $\widehat c$ の Monte Carlo 標準誤差は $\sqrt{\widehat c(1-\widehat c)/R}$ です。
+
+```{r}
+#| label: modified-mc-example
+#| echo: true
+#| eval: false
+draws <- modified_npl_mc(Ns=c(250L,500L,1000L,2000L,4000L,8000L),B=100L)
+coverage <- bootstrap_coverage_mc(Ns=c(250L,1000L),R=1000L,B=599L)
+coverage_summary(coverage)
+```
+
+同一の bootstrap 標本を用いて完全求解と近似推定を比較することで、推定アルゴリズムによる差と標本生成の変動を区別できます。
