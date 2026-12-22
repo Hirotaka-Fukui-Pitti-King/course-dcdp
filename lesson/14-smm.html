@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.12.3">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>52&nbsp; Simulated Method of Moments – Dynamic Discrete Choice: Econometrics and Computation</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}@media print {
+  html {
+    color-scheme: light only;
+  }
+  html, body, pre, code {
+    background-color: transparent;
+  }
+  body, a, a:visited, blockquote {
+    color: black;
+  }
+  pre, code {
+    padding: 0;
+  }
+  p, h2, h3 {
+    orphans: 3;
+    widows: 3;
+  }
+  h2, h3, h4 {
+    page-break-after: avoid;
+  }
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../lesson/09-estimator-comparison.html" rel="next">
+<link href="../lesson/13-eccp.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c65da67e2ccd7271deb104e05bb4b4d6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-7749293871c339a7c6910f03739b02b3.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c65da67e2ccd7271deb104e05bb4b4d6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-7690f895448d724757b186f362d634b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-54ed285af9645e7e897ee3a25c51181c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7690f895448d724757b186f362d634b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<script type="ojs-define">
+{"contents":[{"name":"smmSlice","value":{"theta_p":[4.5,4.5,4.5,4.55,4.55,4.55,4.6,4.6,4.6,4.65,4.65,4.65,4.7,4.7,4.7,4.75,4.75,4.75,4.8,4.8,4.8,4.85,4.85,4.85,4.9,4.9,4.9,4.95,4.95,4.95,5,5,5,5.05,5.05,5.05,5.1,5.1,5.1,5.15,5.15,5.15,5.2,5.2,5.2,5.25,5.25,5.25,5.3,5.3,5.3,5.35,5.35,5.35,5.4,5.4,5.4,5.45,5.45,5.45,5.5,5.5,5.5,5.55,5.55,5.55,5.6,5.6,5.6,5.65,5.65,5.65,5.7,5.7,5.7,5.75,5.75,5.75,5.8,5.8,5.8,5.85,5.85,5.85,5.9,5.9,5.9,5.95,5.95,5.95,6,6,6,6.05,6.05,6.05,6.1,6.1,6.1,6.15,6.15,6.15,6.2,6.2,6.2,6.25,6.25,6.25,6.3,6.3,6.3,6.35,6.35,6.35,6.4,6.4,6.4,6.45,6.45,6.45,6.5,6.5,6.5,6.55,6.55,6.55,6.6,6.6,6.6,6.65,6.65,6.65,6.7,6.7,6.7,6.75,6.75,6.75,6.8,6.8,6.8,6.85,6.85,6.85,6.9,6.9,6.9,6.95,6.95,6.95,7,7,7,7.05,7.05,7.05,7.1,7.1,7.1,7.15,7.15,7.15,7.2,7.2,7.2,7.25,7.25,7.25,7.3,7.3,7.3,7.35,7.35,7.35,7.4,7.4,7.4,7.45,7.45,7.45,7.5,7.5,7.5],"S":[1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50,1,10,50],"objective":[0.0036083032,0.00352281797025,0.00360665099441,0.003357405825,0.003229665465,0.00329144581193,0.00317516,0.002965304525,0.00300751729236,0.002889394225,0.00268491211625,0.00274312890345,0.002660477225,0.002455205581,0.00249738676388,0.0023591848,0.00222554187825,0.00225077138073,0.0022179153,0.002032805625,0.00204519150144,0.0020360232,0.00186289084,0.00184111032593,0.001899876,0.0017273523,0.00166393354905,0.001629385425,0.00153641737625,0.00148645681889,0.001461738625,0.00137952606,0.00132780668865,0.001357693225,0.001232326689,0.00118085186681,0.001229757625,0.001094078676,0.00104734688673,0.001077326225,0.000997402796,0.00093485612561,0.000980923625,0.000879515309,0.00082199374193,0.000892103225,0.00076579785625,0.00071891684948,0.0007567121,0.000668093508,0.00062229321225,0.000652591625,0.00058931480825,0.0005363512794,0.000560222225,0.00050889111425,0.00046005721281,0.000464372025,0.000423858584,0.00039017307216,0.000420464625,0.00035233647225,0.00032598925081,0.000347493825,0.00028812580425,0.00026871956625,0.00028765,0.00023542772025,0.00022095282409,0.000234910625,0.00019212328225,0.00017836707089,0.000179883425,0.00015232338,0.00013766373065,0.000129665425,0.000114644868,0.00010532816769,0.000107494425,9.2464929e-05,7.87550722e-05,9.3708e-05,6.85155142500001e-05,5.426784425e-05,7.3191025e-05,4.732401825e-05,3.505891028e-05,5.1951025e-05,3.0813165e-05,2.210111545e-05,3.33941e-05,1.7437305e-05,1.104927425e-05,1.44733e-05,8.58395825000001e-06,4.16797721e-06,5.68360000000001e-06,2.67889625e-06,7.64823050000001e-07,3.294625e-06,4.99232250000001e-07,5.0558769e-07,9.24500000000001e-07,5.41816249999998e-07,3.01080881e-06,1.250825e-06,3.36660825e-06,8.42058915999999e-06,4.47162500000001e-06,9.58030424999998e-06,1.619326736e-05,9.487625e-06,1.6532033e-05,2.578876897e-05,1.91261e-05,2.752318625e-05,3.93163184e-05,3.6508625e-05,3.931107225e-05,5.470945456e-05,5.7786e-05,5.366892425e-05,7.035021369e-05,6.37265e-05,6.965077225e-05,8.70679016e-05,7.6288025e-05,8.959975625e-05,0.00010800168132,9.9572e-05,0.000110915393,0.00012925261476,0.000131966225,0.00013548258825,0.00015315046345,0.0001607581,0.00015621980625,0.00017538672225,0.0001957569,0.00017717457425,0.00019859899092,0.000235771025,0.00020243317025,0.00022566861536,0.0002682193,0.0002301595,0.0002506029394,0.000298551225,0.000257758689,0.0002798344784,0.000332105625,0.00028633488225,0.00030762986953,0.000366585625,0.00031639615025,0.00033410599665,0.000398956625,0.00034356722225,0.00036468096569,0.000454040225,0.00037846197425,0.00039714803921,0.000483853625,0.00040676804825,0.00042614916137,0.00052525,0.00043409462625,0.0004565100912,0.0005317389,0.000462805361,0.00048570535412,0.0005633312,0.00050556237025,0.00051855498713,0.000600533825,0.000530494477,0.00054739576672,0.0006280877,0.000558712725,0.00057829657705,0.000685786425,0.000592215948,0.00060803852129],"exact":[0.00361729073101427,0.00361729073101427,0.00361729073101427,0.00331831621704,0.00331831621704,0.00331831621704,0.00303807521788208,0.00303807521788208,0.00303807521788208,0.00277567414437842,0.00277567414437842,0.00277567414437842,0.00253025694434138,0.00253025694434138,0.00253025694434138,0.00230100354527334,0.00230100354527334,0.00230100354527334,0.00208712837229254,0.00208712837229254,0.00208712837229254,0.00188787893642293,0.00188787893642293,0.00188787893642293,0.00170253448879056,0.00170253448879056,0.00170253448879056,0.00153040473662444,0.00153040473662444,0.00153040473662444,0.00137082861728199,0.00137082861728199,0.00137082861728199,0.00122317312681499,0.00122317312681499,0.00122317312681499,0.00108683219985985,0.00108683219985985,0.00108683219985985,0.000961225637882071,0.000961225637882071,0.000961225637882071,0.000845798083028454,0.000845798083028454,0.000845798083028454,0.000740018035045245,0.000740018035045245,0.000740018035045245,0.000643376908907439,0.000643376908907439,0.000643376908907439,0.000555388130975254,0.000555388130975254,0.000555388130975254,0.000475586271649905,0.000475586271649905,0.000475586271649905,0.00040352621264372,0.00040352621264372,0.00040352621264372,0.000338782347110152,0.000338782347110152,0.000338782347110152,0.000280947810998826,0.000280947810998826,0.000280947810998826,0.000229633744110032,0.000229633744110032,0.000229633744110032,0.000184468579423162,0.000184468579423162,0.000184468579423162,0.000145097359365218,0.000145097359365218,0.000145097359365218,0.000111181077769403,0.000111181077769403,0.000111181077769403,8.23960463506766e-05,8.23960463506766e-05,8.23960463506766e-05,5.84332845956454e-05,5.84332845956454e-05,5.84332845956454e-05,3.89979320287296e-05,3.89979320287296e-05,3.89979320287296e-05,2.38086818760208e-05,2.38086818760208e-05,2.38086818760208e-05,1.2597235202668e-05,1.2597235202668e-05,1.2597235202668e-05,5.10777465003965e-06,5.10777465003965e-06,5.10777465003965e-06,1.09645694517072e-06,1.09645694517072e-06,1.09645694517072e-06,3.30923398001842e-07,3.30923398001842e-07,3.30923398001842e-07,2.58982764173169e-06,2.58982764173169e-06,2.58982764173169e-06,7.66237990877797e-06,7.66237990877797e-06,7.66237990877797e-06,1.53479071696395e-05,1.53479071696395e-05,1.53479071696395e-05,2.54554284947613e-05,2.54554284947613e-05,2.54554284947613e-05,3.78032450306317e-05,3.78032450306317e-05,3.78032450306317e-05,5.22185440110964e-05,5.22185440110964e-05,5.22185440110964e-05,6.85370162535862e-05,6.85370162535862e-05,6.85370162535862e-05,8.6602486617887e-05,8.6602486617887e-05,8.6602486617887e-05,0.000106266557033127,0.000106266557033127,0.000106266557033127,0.000127388261057494,0.000127388261057494,0.000127388261057494,0.000149833730868577,0.000149833730868577,0.000149833730868577,0.000173475874588093,0.000173475874588093,0.000173475874588093,0.000198194064752405,0.000198194064752405,0.000198194064752405,0.000223873837121762,0.000223873837121762,0.000223873837121762,0.000250406599577317,0.000250406599577317,0.000250406599577317,0.00027768935081584,0.00027768935081584,0.00027768935081584,0.000305624408586967,0.000305624408586967,0.000305624408586967,0.000334119147254994,0.000334119147254994,0.000334119147254994,0.000363085744507169,0.000363085744507169,0.000363085744507169,0.000392440937073518,0.000392440937073518,0.000392440937073518,0.000422105785369876,0.000422105785369876,0.000422105785369876,0.000452005447025985,0.000452005447025985,0.000452005447025985,0.000482068959314996,0.000482068959314996,0.000482068959314996,0.000512229030559307,0.000512229030559307,0.000512229030559307,0.000542421840650796,0.000542421840650796,0.000542421840650796,0.000572586850890407,0.000572586850890407,0.000572586850890407,0.000602666623423578,0.000602666623423578,0.000602666623423578]}}]}
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lesson/14-smm.html">Simulation Methods</a></li><li class="breadcrumb-item"><a href="../lesson/14-smm.html"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">Simulated Method of Moments</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Dynamic Discrete Choice: Econometrics and Computation</a> 
+        <div class="sidebar-tools-main">
+    <a href="../Dynamic-Discrete-Choice--Econometrics-and-Computation.pdf" title="ダウンロード PDF" class="quarto-navigation-tool px-1" aria-label="ダウンロード PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">数学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/02-matrix-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">行列とベクトル</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/08-linear-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">連立一次方程式</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/09-eigenvalues.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">固有値、二次形式と直交射影</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/22-numerical-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">数値線形代数 (Numerical Linear Algebra)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/10-limits-and-continuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">極限と連続性</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/03-calculus-and-comparative-statics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">一変数関数の微分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/12-multivariable-calculus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">多変数関数の微分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/13-implicit-comparative-statics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">陰関数定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/14-univariate-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">一変数関数の最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/04-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Taylor展開</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/15-multivariate-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">多変数関数の最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/05-constrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">等式制約付き最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/16-inequality-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">不等式制約付き最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/06-integral-calculus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">不定積分と定積分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/19-improper-multiple-integrals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">広義積分と多重積分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/21-markov-chains.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Markov連鎖</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率論・数理統計学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/01-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">確率の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/02-random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">確率変数と期待値</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/03-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">代表的な確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/04-joint-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">同時分布と条件付き期待値</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/05-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">標本と推定量</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/06-asymptotic-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">大数の法則と中心極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/07-estimation-and-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">モーメント推定と統計的推論</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">数値解析・計量経済学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/01-nfxp-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">数値解析の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/11-nonlinear-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">非線形方程式</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/12-unconstrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">非制約付き非線形最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/02-constrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">制約付き非線形最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/03-sparse-matrix-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">疎行列</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/09-spectral-quadrature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">固有値分解とGauss–Legendre求積</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/10-function-approximation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">関数近似と射影</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/08-monte-carlo-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Monte Carlo Integration and Simulation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/06-dynamic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">動的計画法</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/07-maximum-likelihood.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">最尤推定と二段階推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/04-gmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">一般化モーメント法 (Generalized Method of Moments)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/05-kernel-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">カーネル推定とノンパラメトリック回帰</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">基準モデルと完全求解法</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">自動車買い替えモデル</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/02-nfxp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Nested Fixed Point Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/03-mpec.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Mathematical Programming with Equilibrium Constraints</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/16-finite-horizon-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Finite-Horizon Maximum Likelihood</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/17-simulation-interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Simulation and Interpolation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/18-smoothing-sieve.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Smoothing and Sieve Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/15-index-invertibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Index Invertibility</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Conditional Choice Probability Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/04-ccp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Hotz–Miller Conditional Choice Probability Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/05-pml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">44</span>&nbsp; <span class="chapter-title">Two-Step Pseudo Maximum Likelihood Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/06-npl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">K-Stage Policy Iteration and Nested Pseudo Likelihood</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/07-modified-npl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">46</span>&nbsp; <span class="chapter-title">Modified Policy Iteration Estimators and Bootstrap Inference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/08-fixed-point-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">Sequential Estimation with a Fixed Point Constraint</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Conditional Choice Simulation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/10-conditional-choice-simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Conditional Choice Simulation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Finite Dependence</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/11-finite-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">Finite Dependence</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Euler Equation Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/12-euler-equation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">50</span>&nbsp; <span class="chapter-title">Euler Equation GMM</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/13-eccp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">Linear IV Regression and ECCP</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Simulation Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/14-smm.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">Simulated Method of Moments</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">推定法の比較</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/09-estimator-comparison.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">Comparison of Estimation Methods</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">参考文献</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#観測状態を条件とするシミュレーション推定" id="toc-観測状態を条件とするシミュレーション推定" class="nav-link active" data-scroll-target="#観測状態を条件とするシミュレーション推定"><span class="header-section-number">52.1</span> 観測状態を条件とするシミュレーション推定</a></li>
+  <li><a href="#一致性と漸近正規性" id="toc-一致性と漸近正規性" class="nav-link" data-scroll-target="#一致性と漸近正規性"><span class="header-section-number">52.2</span> 一致性と漸近正規性</a>
+  <ul class="collapse">
+  <li><a href="#シミュレーション誤差" id="toc-シミュレーション誤差" class="nav-link" data-scroll-target="#シミュレーション誤差"><span class="header-section-number">52.2.1</span> シミュレーション誤差</a></li>
+  <li><a href="#非滑らかな目的関数" id="toc-非滑らかな目的関数" class="nav-link" data-scroll-target="#非滑らかな目的関数"><span class="header-section-number">52.2.2</span> 非滑らかな目的関数</a></li>
+  </ul></li>
+  <li><a href="#状態系列をシミュレーションするsmm" id="toc-状態系列をシミュレーションするsmm" class="nav-link" data-scroll-target="#状態系列をシミュレーションするsmm"><span class="header-section-number">52.3</span> 状態系列をシミュレーションするSMM</a>
+  <ul class="collapse">
+  <li><a href="#系列相関と漸近分散" id="toc-系列相関と漸近分散" class="nav-link" data-scroll-target="#系列相関と漸近分散"><span class="header-section-number">52.3.1</span> 系列相関と漸近分散</a></li>
+  </ul></li>
+  <li><a href="#自動車買い替えモデルへの適用" id="toc-自動車買い替えモデルへの適用" class="nav-link" data-scroll-target="#自動車買い替えモデルへの適用"><span class="header-section-number">52.4</span> 自動車買い替えモデルへの適用</a>
+  <ul class="collapse">
+  <li><a href="#計算手順と推定値" id="toc-計算手順と推定値" class="nav-link" data-scroll-target="#計算手順と推定値"><span class="header-section-number">52.4.1</span> 計算手順と推定値</a></li>
+  <li><a href="#interactive-シミュレーション回数と目的関数" id="toc-interactive-シミュレーション回数と目的関数" class="nav-link" data-scroll-target="#interactive-シミュレーション回数と目的関数"><span class="header-section-number">52.4.2</span> Interactive: シミュレーション回数と目的関数</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lesson/14-smm.html">Simulation Methods</a></li><li class="breadcrumb-item"><a href="../lesson/14-smm.html"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">Simulated Method of Moments</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-smm" class="quarto-section-identifier"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">Simulated Method of Moments</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> コード</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">すべてのコードを表示</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">すべてのコードを非表示</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">ソースコードを表示</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="観測状態を条件とするシミュレーション推定" class="level2" data-number="52.1">
+<h2 data-number="52.1" class="anchored" data-anchor-id="観測状態を条件とするシミュレーション推定"><span class="header-section-number">52.1</span> 観測状態を条件とするシミュレーション推定</h2>
+<p>離散選択モデルの選択確率が解析的に計算できないとき、選択確率を数値積分によって求める代わりに、選択を繰り返し生成してモーメント条件を構成できます <span class="citation" data-cites="mcfadden1989">(<a href="../references.html#ref-mcfadden1989" role="doc-biblioref">McFadden 1989</a>)</span>。以下では、効用ショックは個人・時点・選択肢間で独立な標準Gumbel分布に従います。</p>
+<p>状態 <span class="math inline">\(x\)</span> における選択 <span class="math inline">\(a\)</span> の価値を <span class="math inline">\(v_a(x;\theta)\)</span> とすると、選択指標 <span class="math inline">\(d_a=1\{a\text{ が選択される}\}\)</span> の条件付き期待値は</p>
+<p><span class="math display">\[p_a(x;\theta)=\frac{\exp(v_a(x;\theta))}
+{\sum_b\exp(v_b(x;\theta))}.\]</span></p>
+<p>観測 <span class="math inline">\(i\)</span> ごとに選択確率をシミュレーションで近似します。<span class="math inline">\(S\)</span> 個の独立なショックベクトル <span class="math inline">\(\epsilon_{is}\)</span> を抽出し、</p>
+<p><span id="eq-smm-frequency"><span class="math display">\[\widehat p_{ia,S}(\theta)=\frac{1}{S}\sum_{s=1}^{S}
+1\left\{a=\arg\max_b[v_b(x_i;\theta)+\epsilon_{isb}]\right\} \tag{52.1}\]</span></span></p>
+<p>とします。乱数は観測間で独立とし、観測された選択とは独立に生成します。パラメータを変更しても同じ乱数を用います。したがって</p>
+<p><span class="math display">\[E[\widehat p_{ia,S}(\theta)\mid x_i]=p_a(x_i;\theta),
+\qquad
+\operatorname{Var}[\widehat p_{ia,S}(\theta)\mid x_i]
+=\frac{p_a(x_i;\theta)(1-p_a(x_i;\theta))}{S}.\]</span></p>
+<p>選択指標をベクトル <span class="math inline">\(d_i\)</span>、その確率を <span class="math inline">\(p_i\)</span> とします。操作変数行列 <span class="math inline">\(Z_i\)</span> は状態の既知の関数とし、正定値ウェイト行列 <span class="math inline">\(W_N\)</span> を用いて</p>
+<p><span id="eq-smm-criterion"><span class="math display">\[g_{N,S}(\theta)=\frac{1}{N}\sum_{i=1}^N
+Z_i[d_i-\widehat p_{i,S}(\theta)],
+\qquad
+\widehat\theta_{N,S}=\arg\min_{\theta\in\Theta}
+g_{N,S}(\theta)' W_N g_{N,S}(\theta) \tag{52.2}\]</span></span></p>
+<p>と定義します。これは選択確率が線形に入る通常のモーメント条件のシミュレーション版です。尤度に <span class="math inline">\(\log\widehat p_{ia,S}\)</span> を代入する推定とは異なり、不偏性によって固定した <span class="math inline">\(S\)</span> でも観測数に関する平均化が働きます。</p>
+</section>
+<section id="一致性と漸近正規性" class="level2" data-number="52.2">
+<h2 data-number="52.2" class="anchored" data-anchor-id="一致性と漸近正規性"><span class="header-section-number">52.2</span> 一致性と漸近正規性</h2>
+<section id="シミュレーション誤差" class="level3" data-number="52.2.1">
+<h3 data-number="52.2.1" class="anchored" data-anchor-id="シミュレーション誤差"><span class="header-section-number">52.2.1</span> シミュレーション誤差</h3>
+<p>まず独立な観測単位について考えます。真値 <span class="math inline">\(\theta_0\)</span> で、観測誤差とシミュレーション誤差は状態を条件として独立であり、いずれも条件付き平均がゼロです。<span class="math inline">\(C_i=\operatorname{diag}(p_i)-p_i p_i'\)</span> とおくと、</p>
+<p><span class="math display">\[\operatorname{Var}\{Z_i(d_i-\widehat p_{i,S})\mid x_i\}
+=(1+S^{-1})Z_i C_i Z_i'.\]</span></p>
+<p>したがって独立同分布の観測の場合には <span class="math inline">\(\sqrt N g_{N,S}(\theta_0)\)</span> の漸近分散は</p>
+<p><span class="math display">\[\Omega_S=(1+S^{-1})E[Z_i C_i Z_i'].\]</span></p>
+<p>この係数は、データと各シミュレーションが同じ条件付き分布を持つ独立観測の結果です。動学パネルの個人内依存を無視してこの式を適用することはできません。</p>
+</section>
+<section id="非滑らかな目的関数" class="level3" data-number="52.2.2">
+<h3 data-number="52.2.2" class="anchored" data-anchor-id="非滑らかな目的関数"><span class="header-section-number">52.2.2</span> 非滑らかな目的関数</h3>
+<p>頻度シミュレーションでは、同一乱数のもとで効用順位が入れ替わる点で標本モーメントが不連続になります。<span class="citation" data-cites="pakespollard1989">Pakes and Pollard (<a href="../references.html#ref-pakespollard1989" role="doc-biblioref">1989</a>)</span> の最小距離推定の理論は、標本関数の微分可能性を要求せずにこの問題を扱います。</p>
+<p><span class="math inline">\(g(\theta)=E[Z_i(d_i-p_i(\theta))]\)</span> とします。一致性には真値でのモーメントの消滅、真値から離れた領域における目的関数の分離、標本モーメントの一様収束、および十分な精度での最小化が必要です。実際、一様収束とコンパクトなパラメータ集合上の一意なゼロ点から、近似最小化点が真値から離れ続けることはできません。</p>
+<p>漸近正規性にはより強い局所的一様性が必要です。<span class="math inline">\(D=\partial g(\theta_0)/\partial\theta'\)</span> が列フルランク、<span class="math inline">\(\widehat\theta\)</span> が一致、<span class="math inline">\(W_N\to_p W\)</span> が正定値で、標本モーメントの確率的変動が真値近傍で十分小さいとします。さらにウェイト付きノルムの最小化誤差が <span class="math inline">\(o_p(N^{-1/2})\)</span> とします。局所展開は</p>
+<p><span class="math display">\[g_{N,S}(\theta_0+h/\sqrt N)
+=g_{N,S}(\theta_0)+Dh/\sqrt N+o_p(N^{-1/2})\]</span></p>
+<p>となります（有界な <span class="math inline">\(h\)</span> について一様）。この線形近似の二次形式を最小化すると、</p>
+<p><span class="math display">\[\sqrt N(\widehat\theta-\theta_0)
+=-(D'WD)^{-1}D'W\sqrt N g_{N,S}(\theta_0)+o_p(1).\]</span></p>
+<p>したがって <span class="math inline">\(\sqrt N g_{N,S}(\theta_0)\Rightarrow N(0,\Omega_S)\)</span> のもとで漸近分散は</p>
+<p><span id="eq-smm-asymptotic"><span class="math display">\[(D'WD)^{-1}D'W\Omega_SW D(D'WD)^{-1}. \tag{52.3}\]</span></span></p>
+<p>効率的なウェイト <span class="math inline">\(W=\Omega_S^{-1}\)</span> では <span class="math inline">\((D'\Omega_S^{-1}D)^{-1}\)</span> です。ここで <span class="math inline">\(D\)</span> は母集団モーメントの導関数です。階段状の標本目的関数を機械的に数値微分する必要はありません。</p>
+</section>
+</section>
+<section id="状態系列をシミュレーションするsmm" class="level2" data-number="52.3">
+<h2 data-number="52.3" class="anchored" data-anchor-id="状態系列をシミュレーションするsmm"><span class="header-section-number">52.3</span> 状態系列をシミュレーションするSMM</h2>
+<p><span class="citation" data-cites="duffiesingleton1993">Duffie and Singleton (<a href="../references.html#ref-duffiesingleton1993" role="doc-biblioref">1993</a>)</span> の方法は、候補パラメータの下で状態過程そのものを生成します。時間同質的なMarkov過程 <span class="math inline">\(Y_{t+1}=H(Y_t,\eta_{t+1};\theta)\)</span> と、有限の状態履歴から得る観測関数 <span class="math inline">\(f_t(\theta)\)</span> を考えます。実データのモーメントを <span class="math inline">\(\bar f_T\)</span>、長さ <span class="math inline">\(L\)</span> の独立したシミュレーション系列のモーメントを <span class="math inline">\(\bar f_L^s(\theta)\)</span> とすると、</p>
+<p><span id="eq-smm-markov"><span class="math display">\[\widehat\theta_{T,L}
+=\arg\min_{\theta\in\Theta}
+[\bar f_T-\bar f_L^s(\theta)]'W_T
+[\bar f_T-\bar f_L^s(\theta)]. \tag{52.4}\]</span></span></p>
+<p>シミュレーション開始時の状態は定常分布から抽出できるとは限りません。幾何エルゴード性は初期条件の影響が減衰することを保証するために用いられます。さらにパラメータは観測関数に直接作用するだけでなく、シミュレーションされた全状態履歴に作用します。各パラメータにおける大数の法則だけでは不十分であり、モーメントの一様収束と識別条件が必要です。</p>
+<section id="系列相関と漸近分散" class="level3" data-number="52.3.1">
+<h3 data-number="52.3.1" class="anchored" data-anchor-id="系列相関と漸近分散"><span class="header-section-number">52.3.1</span> 系列相関と漸近分散</h3>
+<p>独立な実系列とシミュレーション系列について、定常分布における長期分散を</p>
+<p><span class="math display">\[\Lambda=\sum_{j=-\infty}^{\infty}
+\operatorname{Cov}(f_t,f_{t-j})\]</span></p>
+<p>とします。<span class="math inline">\(T/L\to\tau\)</span>、両系列の適切な中心極限定理が成立すれば、</p>
+<p><span class="math display">\[\sqrt T(\bar f_T-\bar f_L^s(\theta_0))
+\Rightarrow N(0,(1+\tau)\Lambda).\]</span></p>
+<p>独立性から二つの分散が加算されます。Duffie–Singletonの第5節では、幾何エルゴード性、モーメントの微分可能性および導関数の一様性等の仮定の下で、<span class="math inline">\(D\)</span> を母集団モーメントの導関数としたとき、最適ウェイトによる漸近分散は <span class="math inline">\((1+\tau)(D'\Lambda^{-1}D)^{-1}\)</span> です。離散的な逆変換で生成した状態系列は標本経路が非滑らかなので、微分可能性に基づく同論文の定理をそのまま適用することはしません。</p>
+</section>
+</section>
+<section id="自動車買い替えモデルへの適用" class="level2" data-number="52.4">
+<h2 data-number="52.4" class="anchored" data-anchor-id="自動車買い替えモデルへの適用"><span class="header-section-number">52.4</span> 自動車買い替えモデルへの適用</h2>
+<p><a href="01-introduction.html" class="quarto-xref"><span>チャプター 36</span></a> のモデルと疑似パネルを用います。遷移パラメータは先に推定し、以下では固定します。候補 <span class="math inline">\(\theta\)</span> ごとにBellman方程式を解き、買い替え確率 <span class="math inline">\(p_\theta(x)\)</span> を計算します。独立Gumbelのもとでは、独立一様乱数 <span class="math inline">\(U_{it,s}\)</span> に対して <span class="math inline">\(1\{U_{it,s}&lt;p_\theta(x_{it})\}\)</span> は効用ショックを直接引いた場合と同じ選択分布を持ちます。</p>
+<p>モーメントの重みを <span class="math inline">\(z(x)=(1,m/0.1,(p-2)/0.5)'\)</span> とし、<span class="math inline">\(z(x)a\)</span> の平均を照合します。第1成分は買い替え率、第2・第3成分は走行距離・価格と買い替えの共変動を捉える非中心化積です。維持費と買い替え価格に対する選択の反応が異なることを利用します。ウェイトには単位行列を用います。</p>
+<ul>
+<li>Conditional MSM：観測した状態を固定し、各観測について独立に選択を <span class="math inline">\(S\)</span> 回生成する。</li>
+<li>Forward SMM：各個人の最初の観測状態を起点とし、観測期間と同じ長さの状態・選択履歴を <span class="math inline">\(S\)</span> 本生成する。価格・走行距離は既存の推定遷移に従う。</li>
+</ul>
+<p>後者は有限長の独立個人パネルを初期状態に条件付けて比較する例です。長い単一の定常系列を扱うDuffie–Singletonの漸近実験とは区別します。解析的な確率に加え、<span class="math inline">\(Q_\theta=(1-p_\theta)P_0+p_\theta P_1\)</span> により初期状態の分布 <span class="math inline">\(\mu_1\)</span> から <span class="math inline">\(\mu_{t+1}=\mu_tQ_\theta\)</span> を計算すると、同一の有限履歴の期待モーメントは</p>
+<p><span class="math display">\[\frac{1}{T}\sum_{t=1}^T\sum_x
+\mu_t(x)z(x)p_\theta(x)\]</span></p>
+<p>です。これはシミュレーション精度の基準であり、Forward SMMの目的関数には代入しません。</p>
+<section id="計算手順と推定値" class="level3" data-number="52.4.1">
+<h3 data-number="52.4.1" class="anchored" data-anchor-id="計算手順と推定値"><span class="header-section-number">52.4.1</span> 計算手順と推定値</h3>
+<p>固定したシミュレーション目的関数の近似精度と最小化解の精度の違いは <a href="foundations/08-monte-carlo-integration.html#sec-nf-mc-optimizer-error" class="quarto-xref"><span>セクション 31.4.1</span></a> を参照します。</p>
+<p>頻度に基づく目的関数を直接探索します。矩形のパラメータ範囲で粗い格子を評価し、最小点の周囲の格子を段階的に細かくします。前段階の最良点も候補に残します。これは二つのパラメータに対する実装上の探索方法であり、大域的最小化の保証ではありません。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>コードを表示</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">replacement_truth</span>()</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">simulate_replacement</span>(<span class="at">N =</span> <span class="dv">1000</span>, <span class="at">T =</span> <span class="dv">50</span>, <span class="at">observed =</span> <span class="dv">10</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>stage1 <span class="ot">&lt;-</span> <span class="fu">estimate_transition</span>(data)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>draws <span class="ot">&lt;-</span> <span class="fu">smm_draws</span>(data, <span class="at">S =</span> <span class="dv">50</span>L, <span class="at">seed =</span> <span class="dv">2026</span>L)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>methods <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Conditional MSM"</span>, <span class="st">"Forward SMM"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Exact conditional"</span>, <span class="st">"Exact forward"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">lapply</span>(methods, <span class="cf">function</span>(method)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit_smm</span>(stage1<span class="sc">$</span>P, draws, <span class="at">S =</span> <span class="dv">10</span>L, <span class="at">method =</span> method))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div id="tbl-smm-estimates" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-smm-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;52.1: シミュレーションと解析的モーメントによる推定
+</figcaption>
+<div aria-describedby="tbl-smm-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_2gjuhhi3utx49x6cu21r = TinyTable.createTableFunctions("tinytable_2gjuhhi3utx49x6cu21r");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '4', j: 1 }, { i: '4', j: 2 }, { i: '4', j: 3 }, { i: '4', j: 4 }, { i: '4', j: 5 } ], css_id: 'tinytable_css_aej3uyxps09yzldkz2jh',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 } ], css_id: 'tinytable_css_e3vd5qga2nb6d1bc9xgb',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_2gjuhhi3utx49x6cu21r.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_2gjuhhi3utx49x6cu21r td.tinytable_css_aej3uyxps09yzldkz2jh, #tinytable_2gjuhhi3utx49x6cu21r th.tinytable_css_aej3uyxps09yzldkz2jh {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_2gjuhhi3utx49x6cu21r td.tinytable_css_e3vd5qga2nb6d1bc9xgb, #tinytable_2gjuhhi3utx49x6cu21r th.tinytable_css_e3vd5qga2nb6d1bc9xgb {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_2gjuhhi3utx49x6cu21r" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">Method</th>
+                <th scope="col" data-row="0" data-col="2">Maintenance</th>
+                <th scope="col" data-row="0" data-col="3">Replacement</th>
+                <th scope="col" data-row="0" data-col="4">Objective</th>
+                <th scope="col" data-row="0" data-col="5">Boundary</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">Conditional MSM</td>
+                  <td data-row="1" data-col="2">8.477</td>
+                  <td data-row="1" data-col="3">3.926</td>
+                  <td data-row="1" data-col="4">1.042e-5</td>
+                  <td data-row="1" data-col="5">FALSE</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1">Forward SMM</td>
+                  <td data-row="2" data-col="2">21.152</td>
+                  <td data-row="2" data-col="3">8.346</td>
+                  <td data-row="2" data-col="4">1.794e-6</td>
+                  <td data-row="2" data-col="5">FALSE</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">Exact conditional</td>
+                  <td data-row="3" data-col="2">11.770</td>
+                  <td data-row="3" data-col="3">5.012</td>
+                  <td data-row="3" data-col="4">3.038e-6</td>
+                  <td data-row="3" data-col="5">FALSE</td>
+                </tr>
+                <tr>
+                  <td data-row="4" data-col="1">Exact forward</td>
+                  <td data-row="4" data-col="2">21.235</td>
+                  <td data-row="4" data-col="3">8.346</td>
+                  <td data-row="4" data-col="4">2.305e-6</td>
+                  <td data-row="4" data-col="5">FALSE</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>解析的モーメントによる最小距離推定も同じ探索法で計算します。有限のシミュレーション回数による推定値とモーメント残差の差を確認できます。遷移の推定誤差を含めた標準誤差には個人履歴単位で両段階を再推定する方法が必要です。</p>
+<div class="cell" data-layout-align="center">
+<div id="tbl-smm-moments" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-smm-moments-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;52.2: 各モーメントの観測値と推定モデルの値
+</figcaption>
+<div aria-describedby="tbl-smm-moments-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_dwwizwt31h38ec3st9p8 = TinyTable.createTableFunctions("tinytable_dwwizwt31h38ec3st9p8");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '12', j: 1 }, { i: '12', j: 2 }, { i: '12', j: 3 }, { i: '12', j: 4 }, { i: '12', j: 5 } ], css_id: 'tinytable_css_pk5mf4kc7vcw7w5p5k15',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 } ], css_id: 'tinytable_css_i1s274zkqzhl2c8zk3oe',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_dwwizwt31h38ec3st9p8.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_dwwizwt31h38ec3st9p8 td.tinytable_css_pk5mf4kc7vcw7w5p5k15, #tinytable_dwwizwt31h38ec3st9p8 th.tinytable_css_pk5mf4kc7vcw7w5p5k15 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_dwwizwt31h38ec3st9p8 td.tinytable_css_i1s274zkqzhl2c8zk3oe, #tinytable_dwwizwt31h38ec3st9p8 th.tinytable_css_i1s274zkqzhl2c8zk3oe {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_dwwizwt31h38ec3st9p8" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">Method</th>
+                <th scope="col" data-row="0" data-col="2">Moment</th>
+                <th scope="col" data-row="0" data-col="3">Observed</th>
+                <th scope="col" data-row="0" data-col="4">Model</th>
+                <th scope="col" data-row="0" data-col="5">Residual</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">Conditional MSM</td>
+                  <td data-row="1" data-col="2">Replacement</td>
+                  <td data-row="1" data-col="3">0.028</td>
+                  <td data-row="1" data-col="4">0.028</td>
+                  <td data-row="1" data-col="5">2.900e-4</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1">Conditional MSM</td>
+                  <td data-row="2" data-col="2">Mileage</td>
+                  <td data-row="2" data-col="3">0.023</td>
+                  <td data-row="2" data-col="4">0.021</td>
+                  <td data-row="2" data-col="5">0.002</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">Conditional MSM</td>
+                  <td data-row="3" data-col="2">Price</td>
+                  <td data-row="3" data-col="3">0.011</td>
+                  <td data-row="3" data-col="4">0.013</td>
+                  <td data-row="3" data-col="5">-0.002</td>
+                </tr>
+                <tr>
+                  <td data-row="4" data-col="1">Forward SMM</td>
+                  <td data-row="4" data-col="2">Replacement</td>
+                  <td data-row="4" data-col="3">0.028</td>
+                  <td data-row="4" data-col="4">0.028</td>
+                  <td data-row="4" data-col="5">-4.000e-5</td>
+                </tr>
+                <tr>
+                  <td data-row="5" data-col="1">Forward SMM</td>
+                  <td data-row="5" data-col="2">Mileage</td>
+                  <td data-row="5" data-col="3">0.023</td>
+                  <td data-row="5" data-col="4">0.023</td>
+                  <td data-row="5" data-col="5">-7.270e-4</td>
+                </tr>
+                <tr>
+                  <td data-row="6" data-col="1">Forward SMM</td>
+                  <td data-row="6" data-col="2">Price</td>
+                  <td data-row="6" data-col="3">0.011</td>
+                  <td data-row="6" data-col="4">0.010</td>
+                  <td data-row="6" data-col="5">0.001</td>
+                </tr>
+                <tr>
+                  <td data-row="7" data-col="1">Exact conditional</td>
+                  <td data-row="7" data-col="2">Replacement</td>
+                  <td data-row="7" data-col="3">0.028</td>
+                  <td data-row="7" data-col="4">0.028</td>
+                  <td data-row="7" data-col="5">2.733e-4</td>
+                </tr>
+                <tr>
+                  <td data-row="8" data-col="1">Exact conditional</td>
+                  <td data-row="8" data-col="2">Mileage</td>
+                  <td data-row="8" data-col="3">0.023</td>
+                  <td data-row="8" data-col="4">0.022</td>
+                  <td data-row="8" data-col="5">0.001</td>
+                </tr>
+                <tr>
+                  <td data-row="9" data-col="1">Exact conditional</td>
+                  <td data-row="9" data-col="2">Price</td>
+                  <td data-row="9" data-col="3">0.011</td>
+                  <td data-row="9" data-col="4">0.012</td>
+                  <td data-row="9" data-col="5">-0.001</td>
+                </tr>
+                <tr>
+                  <td data-row="10" data-col="1">Exact forward</td>
+                  <td data-row="10" data-col="2">Replacement</td>
+                  <td data-row="10" data-col="3">0.028</td>
+                  <td data-row="10" data-col="4">0.028</td>
+                  <td data-row="10" data-col="5">-8.335e-5</td>
+                </tr>
+                <tr>
+                  <td data-row="11" data-col="1">Exact forward</td>
+                  <td data-row="11" data-col="2">Mileage</td>
+                  <td data-row="11" data-col="3">0.023</td>
+                  <td data-row="11" data-col="4">0.023</td>
+                  <td data-row="11" data-col="5">-7.256e-4</td>
+                </tr>
+                <tr>
+                  <td data-row="12" data-col="1">Exact forward</td>
+                  <td data-row="12" data-col="2">Price</td>
+                  <td data-row="12" data-col="3">0.011</td>
+                  <td data-row="12" data-col="4">0.010</td>
+                  <td data-row="12" data-col="5">0.001</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-smm-slice" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-smm-slice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="14-smm_files/figure-html/fig-smm-slice-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="図&nbsp;52.1: 維持費係数を15に固定した目的関数とシミュレーション回数"><img src="14-smm_files/figure-html/fig-smm-slice-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-smm-slice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;52.1: 維持費係数を15に固定した目的関数とシミュレーション回数
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>破線は解析的選択確率を使った目的関数です。シミュレーション回数を変更すると有限標本の目的関数の形状が変わります。</p>
+</section>
+<section id="interactive-シミュレーション回数と目的関数" class="level3" data-number="52.4.2">
+<h3 data-number="52.4.2" class="anchored" data-anchor-id="interactive-シミュレーション回数と目的関数"><span class="header-section-number">52.4.2</span> Interactive: シミュレーション回数と目的関数</h3>
+<p>同じ乱数の先頭部分を用いて、回数を切り替えます。黒い破線は解析的基準、青い階段線はシミュレーション目的関数です。</p>
+<div class="cell">
+<details class="code-fold">
+<summary>コードを表示</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" data-startfrom="221" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 220;"><span id="cb2-221"><a href="#cb2-221" aria-hidden="true" tabindex="-1"></a>dcdpNumber <span class="op">=</span> x <span class="kw">=&gt;</span> {</span>
+<span id="cb2-222"><a href="#cb2-222" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="kw">typeof</span> x <span class="op">!==</span> <span class="st">"number"</span>) <span class="cf">return</span> x <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="bu">String</span>(x)<span class="op">;</span></span>
+<span id="cb2-223"><a href="#cb2-223" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span><span class="bu">Number</span><span class="op">.</span><span class="fu">isFinite</span>(x)) <span class="cf">return</span> <span class="bu">String</span>(x)<span class="op">;</span></span>
+<span id="cb2-224"><a href="#cb2-224" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (x <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="st">"0"</span><span class="op">;</span></span>
+<span id="cb2-225"><a href="#cb2-225" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&lt;</span> <span class="fl">0.001</span> <span class="op">||</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&gt;=</span> <span class="fl">1e12</span>) <span class="cf">return</span> x<span class="op">.</span><span class="fu">toExponential</span>(<span class="dv">3</span>)<span class="op">;</span></span>
+<span id="cb2-226"><a href="#cb2-226" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isInteger</span>(x) <span class="op">?</span> <span class="bu">String</span>(x) <span class="op">:</span> x<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="op">;</span></span>
+<span id="cb2-227"><a href="#cb2-227" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-228"><a href="#cb2-228" aria-hidden="true" tabindex="-1"></a>dcdpLogTicks <span class="op">=</span> (values<span class="op">,</span> limit) <span class="kw">=&gt;</span> {</span>
+<span id="cb2-229"><a href="#cb2-229" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> positive <span class="op">=</span> values<span class="op">.</span><span class="fu">filter</span>(v <span class="kw">=&gt;</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isFinite</span>(v) <span class="op">&amp;&amp;</span> v <span class="op">&gt;</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb2-230"><a href="#cb2-230" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>positive<span class="op">.</span><span class="at">length</span>) <span class="cf">return</span> []<span class="op">;</span></span>
+<span id="cb2-231"><a href="#cb2-231" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> lo <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="op">...</span>positive)<span class="op">,</span> hi <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="op">...</span>positive)<span class="op">;</span></span>
+<span id="cb2-232"><a href="#cb2-232" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (lo <span class="op">===</span> hi) <span class="cf">return</span> [lo]<span class="op">;</span></span>
+<span id="cb2-233"><a href="#cb2-233" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> a <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(lo)<span class="op">,</span> b <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(hi)<span class="op">;</span></span>
+<span id="cb2-234"><a href="#cb2-234" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> major <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-235"><a href="#cb2-235" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>(a<span class="op">-</span><span class="fl">1e-12</span>)<span class="op">;</span> k <span class="op">&lt;=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(b<span class="op">+</span><span class="fl">1e-12</span>)<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb2-236"><a href="#cb2-236" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> v <span class="op">=</span> <span class="dv">10</span><span class="op">**</span>k<span class="op">;</span></span>
+<span id="cb2-237"><a href="#cb2-237" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (v <span class="op">&gt;=</span> lo <span class="op">&amp;&amp;</span> v <span class="op">&lt;=</span> hi) major<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb2-238"><a href="#cb2-238" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-239"><a href="#cb2-239" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> ticks<span class="op">;</span></span>
+<span id="cb2-240"><a href="#cb2-240" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (major<span class="op">.</span><span class="at">length</span> <span class="op">&gt;=</span> <span class="dv">2</span>) {</span>
+<span id="cb2-241"><a href="#cb2-241" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> stride <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">1</span><span class="op">,</span><span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((major<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>))<span class="op">,</span></span>
+<span id="cb2-242"><a href="#cb2-242" aria-hidden="true" tabindex="-1"></a>      <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((b<span class="op">-</span>a)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>)<span class="op">-</span><span class="fl">1e-12</span>))<span class="op">;</span></span>
+<span id="cb2-243"><a href="#cb2-243" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> major<span class="op">.</span><span class="fu">filter</span>((v<span class="op">,</span>i) <span class="kw">=&gt;</span> i <span class="op">%</span> stride <span class="op">===</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb2-244"><a href="#cb2-244" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb2-245"><a href="#cb2-245" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> candidates <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-246"><a href="#cb2-246" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(a)<span class="op">;</span> k <span class="op">&lt;=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(b)<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb2-247"><a href="#cb2-247" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (<span class="kw">const</span> m <span class="kw">of</span> [<span class="dv">1</span><span class="op">,</span><span class="dv">2</span><span class="op">,</span><span class="dv">5</span>]) {</span>
+<span id="cb2-248"><a href="#cb2-248" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> v <span class="op">=</span> m<span class="op">*</span><span class="dv">10</span><span class="op">**</span>k<span class="op">;</span></span>
+<span id="cb2-249"><a href="#cb2-249" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (v <span class="op">&gt;=</span> lo <span class="op">&amp;&amp;</span> v <span class="op">&lt;=</span> hi) candidates<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb2-250"><a href="#cb2-250" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb2-251"><a href="#cb2-251" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-252"><a href="#cb2-252" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> gap <span class="op">=</span> (b<span class="op">-</span>a)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb2-253"><a href="#cb2-253" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> candidates<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb2-254"><a href="#cb2-254" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">const</span> v <span class="kw">of</span> candidates<span class="op">.</span><span class="fu">slice</span>(<span class="dv">1</span>)) {</span>
+<span id="cb2-255"><a href="#cb2-255" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(v)<span class="op">-</span><span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(ticks[ticks<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>]) <span class="op">&gt;=</span> gap<span class="op">-</span><span class="fl">1e-12</span>)</span>
+<span id="cb2-256"><a href="#cb2-256" aria-hidden="true" tabindex="-1"></a>        ticks<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb2-257"><a href="#cb2-257" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-258"><a href="#cb2-258" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ticks<span class="op">.</span><span class="at">length</span> <span class="op">&lt;</span> <span class="dv">2</span> <span class="op">&amp;&amp;</span> hi <span class="op">&gt;</span> lo) ticks <span class="op">=</span> [lo<span class="op">,</span>hi]<span class="op">;</span></span>
+<span id="cb2-259"><a href="#cb2-259" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-260"><a href="#cb2-260" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ticks<span class="op">.</span><span class="fu">filter</span>((v<span class="op">,</span>i) <span class="kw">=&gt;</span> i <span class="op">===</span> <span class="dv">0</span> <span class="op">||</span></span>
+<span id="cb2-261"><a href="#cb2-261" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dcdpNumber</span>(v) <span class="op">!==</span> <span class="fu">dcdpNumber</span>(ticks[i<span class="op">-</span><span class="dv">1</span>]))<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span>limit)<span class="op">;</span></span>
+<span id="cb2-262"><a href="#cb2-262" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-263"><a href="#cb2-263" aria-hidden="true" tabindex="-1"></a>dcdpAxis <span class="op">=</span> (axis<span class="op">,</span> pixels<span class="op">,</span> spacing) <span class="kw">=&gt;</span> {</span>
+<span id="cb2-264"><a href="#cb2-264" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> {logValues<span class="op">,</span> <span class="op">...</span>settings} <span class="op">=</span> axis <span class="op">??</span> {}<span class="op">;</span></span>
+<span id="cb2-265"><a href="#cb2-265" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> limit <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">2</span><span class="op">,</span><span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(pixels<span class="op">/</span>spacing)<span class="op">+</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb2-266"><a href="#cb2-266" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {</span>
+<span id="cb2-267"><a href="#cb2-267" aria-hidden="true" tabindex="-1"></a>    <span class="dt">line</span><span class="op">:</span><span class="kw">true</span><span class="op">,</span><span class="dt">grid</span><span class="op">:</span><span class="kw">false</span><span class="op">,</span><span class="dt">tickFormat</span><span class="op">:</span>dcdpNumber<span class="op">,</span><span class="dt">tickSpacing</span><span class="op">:</span>spacing<span class="op">,</span></span>
+<span id="cb2-268"><a href="#cb2-268" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>(settings<span class="op">.</span><span class="at">type</span> <span class="op">===</span> <span class="st">"log"</span> <span class="op">&amp;&amp;</span> settings<span class="op">.</span><span class="at">ticks</span> <span class="op">===</span> <span class="kw">undefined</span></span>
+<span id="cb2-269"><a href="#cb2-269" aria-hidden="true" tabindex="-1"></a>      <span class="op">?</span> {<span class="dt">ticks</span><span class="op">:</span><span class="fu">dcdpLogTicks</span>(settings<span class="op">.</span><span class="at">domain</span> <span class="op">??</span> logValues <span class="op">??</span> []<span class="op">,</span>limit)}</span>
+<span id="cb2-270"><a href="#cb2-270" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> {})<span class="op">,</span></span>
+<span id="cb2-271"><a href="#cb2-271" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>settings</span>
+<span id="cb2-272"><a href="#cb2-272" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb2-273"><a href="#cb2-273" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-274"><a href="#cb2-274" aria-hidden="true" tabindex="-1"></a>dcdpPlot <span class="op">=</span> options <span class="kw">=&gt;</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb2-275"><a href="#cb2-275" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginLeft</span><span class="op">:</span><span class="dv">76</span><span class="op">,</span> <span class="dt">marginRight</span><span class="op">:</span><span class="dv">22</span><span class="op">,</span> <span class="dt">marginTop</span><span class="op">:</span><span class="dv">34</span><span class="op">,</span> <span class="dt">marginBottom</span><span class="op">:</span><span class="dv">46</span><span class="op">,</span></span>
+<span id="cb2-276"><a href="#cb2-276" aria-hidden="true" tabindex="-1"></a>  <span class="op">...</span>options<span class="op">,</span></span>
+<span id="cb2-277"><a href="#cb2-277" aria-hidden="true" tabindex="-1"></a>  <span class="dt">style</span><span class="op">:</span>{<span class="dt">fontFamily</span><span class="op">:</span><span class="st">"sans-serif"</span><span class="op">,</span><span class="dt">fontSize</span><span class="op">:</span><span class="st">"12px"</span><span class="op">,...</span>options<span class="op">.</span><span class="at">style</span>}<span class="op">,</span></span>
+<span id="cb2-278"><a href="#cb2-278" aria-hidden="true" tabindex="-1"></a>  <span class="dt">color</span><span class="op">:</span>{<span class="dt">range</span><span class="op">:</span>[<span class="st">"#0072B2"</span><span class="op">,</span><span class="st">"#D55E00"</span><span class="op">,</span><span class="st">"#009E73"</span><span class="op">,</span><span class="st">"#CC79A7"</span><span class="op">,</span><span class="st">"#E69F00"</span><span class="op">,</span><span class="st">"#56B4E9"</span><span class="op">,</span><span class="st">"#000000"</span><span class="op">,</span><span class="st">"#F0E442"</span>]<span class="op">,...</span>options<span class="op">.</span><span class="at">color</span>}<span class="op">,</span></span>
+<span id="cb2-279"><a href="#cb2-279" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span><span class="fu">dcdpAxis</span>(options<span class="op">.</span><span class="at">x</span><span class="op">,</span>(options<span class="op">.</span><span class="at">width</span><span class="op">??</span><span class="dv">640</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginLeft</span><span class="op">??</span><span class="dv">76</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginRight</span><span class="op">??</span><span class="dv">22</span>)<span class="op">,</span><span class="dv">100</span>)<span class="op">,</span></span>
+<span id="cb2-280"><a href="#cb2-280" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span><span class="fu">dcdpAxis</span>(options<span class="op">.</span><span class="at">y</span><span class="op">,</span>(options<span class="op">.</span><span class="at">height</span><span class="op">??</span><span class="dv">320</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginTop</span><span class="op">??</span><span class="dv">34</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginBottom</span><span class="op">??</span><span class="dv">46</span>)<span class="op">,</span><span class="dv">42</span>)})</span>
+<span id="cb2-281"><a href="#cb2-281" aria-hidden="true" tabindex="-1"></a>smmRows <span class="op">=</span> <span class="fu">transpose</span>(smmSlice)</span>
+<span id="cb2-282"><a href="#cb2-282" aria-hidden="true" tabindex="-1"></a>viewof smmS <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">select</span>([<span class="dv">1</span><span class="op">,</span><span class="dv">10</span><span class="op">,</span><span class="dv">50</span>]<span class="op">,</span>{<span class="dt">value</span><span class="op">:</span><span class="dv">1</span><span class="op">,</span><span class="dt">label</span><span class="op">:</span><span class="st">"Simulation draws"</span>})</span>
+<span id="cb2-283"><a href="#cb2-283" aria-hidden="true" tabindex="-1"></a>viewof smmIndex <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span><span class="dv">61</span>]<span class="op">,</span>{<span class="dt">step</span><span class="op">:</span><span class="dv">1</span><span class="op">,</span><span class="dt">value</span><span class="op">:</span><span class="dv">1</span><span class="op">,</span><span class="dt">label</span><span class="op">:</span><span class="st">"Price coefficient index"</span>})</span>
+<span id="cb2-284"><a href="#cb2-284" aria-hidden="true" tabindex="-1"></a>smmSelected <span class="op">=</span> smmRows<span class="op">.</span><span class="fu">filter</span>(d<span class="kw">=&gt;</span>d<span class="op">.</span><span class="at">S</span><span class="op">===</span>smmS)</span>
+<span id="cb2-285"><a href="#cb2-285" aria-hidden="true" tabindex="-1"></a>smmPoint <span class="op">=</span> smmSelected[smmIndex<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb2-286"><a href="#cb2-286" aria-hidden="true" tabindex="-1"></a><span class="st">"Price coefficient = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(smmPoint<span class="op">.</span><span class="at">theta_p</span>)<span class="op">+</span><span class="st">"; simulated criterion = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(smmPoint<span class="op">.</span><span class="at">objective</span>)<span class="op">+</span><span class="st">"; exact criterion = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(smmPoint<span class="op">.</span><span class="at">exact</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-7" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-8" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-9" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-10" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>コードを表示</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" data-startfrom="289" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 288;"><span id="cb3-289"><a href="#cb3-289" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdpPlot</span>({</span>
+<span id="cb3-290"><a href="#cb3-290" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span><span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span><span class="dv">700</span>)<span class="op">,</span><span class="dt">height</span><span class="op">:</span><span class="dv">340</span><span class="op">,</span></span>
+<span id="cb3-291"><a href="#cb3-291" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span>{<span class="dt">label</span><span class="op">:</span><span class="st">"Replacement price coefficient"</span>}<span class="op">,</span></span>
+<span id="cb3-292"><a href="#cb3-292" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span>{<span class="dt">label</span><span class="op">:</span><span class="st">"Moment criterion"</span>}<span class="op">,</span></span>
+<span id="cb3-293"><a href="#cb3-293" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span>[</span>
+<span id="cb3-294"><a href="#cb3-294" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(smmSelected<span class="op">,</span>{<span class="dt">x</span><span class="op">:</span><span class="st">"theta_p"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"exact"</span><span class="op">,</span><span class="dt">stroke</span><span class="op">:</span><span class="st">"#000000"</span><span class="op">,</span><span class="dt">strokeDasharray</span><span class="op">:</span><span class="st">"5,3"</span>})<span class="op">,</span></span>
+<span id="cb3-295"><a href="#cb3-295" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(smmSelected<span class="op">,</span>{<span class="dt">x</span><span class="op">:</span><span class="st">"theta_p"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"objective"</span><span class="op">,</span><span class="dt">stroke</span><span class="op">:</span><span class="st">"#0072B2"</span><span class="op">,</span><span class="dt">curve</span><span class="op">:</span><span class="st">"step-after"</span>})<span class="op">,</span></span>
+<span id="cb3-296"><a href="#cb3-296" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>([smmPoint]<span class="op">,</span>{<span class="dt">x</span><span class="op">:</span><span class="st">"theta_p"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"objective"</span><span class="op">,</span><span class="dt">fill</span><span class="op">:</span><span class="st">"#D55E00"</span><span class="op">,</span><span class="dt">r</span><span class="op">:</span><span class="dv">5</span>})</span>
+<span id="cb3-297"><a href="#cb3-297" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb3-298"><a href="#cb3-298" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-duffiesingleton1993" class="csl-entry" role="listitem">
+Duffie, Darrell, and Kenneth J. Singleton. 1993. <span>“Simulated Moments Estimation of Markov Models of Asset Prices”</span>. <em>Econometrica</em> 61 (4): 929–52. <a href="https://doi.org/10.2307/2951768">https://doi.org/10.2307/2951768</a>.
+</div>
+<div id="ref-mcfadden1989" class="csl-entry" role="listitem">
+McFadden, Daniel. 1989. <span>“A Method of Simulated Moments for Estimation of Discrete Response Models Without Numerical Integration”</span>. <em>Econometrica</em> 57 (5): 995–1026. <a href="https://doi.org/10.2307/1913621">https://doi.org/10.2307/1913621</a>.
+</div>
+<div id="ref-pakespollard1989" class="csl-entry" role="listitem">
+Pakes, Ariel, and David Pollard. 1989. <span>“Simulation and the Asymptotics of Optimization Estimators”</span>. <em>Econometrica</em> 57 (5): 1027–57. <a href="https://doi.org/10.2307/1913622">https://doi.org/10.2307/1913622</a>.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImRjZHBOdW1iZXIgPSB4ID0+IHtcbiAgaWYgKHR5cGVvZiB4ICE9PSBcIm51bWJlclwiKSByZXR1cm4geCA9PSBudWxsID8gXCJcIiA6IFN0cmluZyh4KTtcbiAgaWYgKCFOdW1iZXIuaXNGaW5pdGUoeCkpIHJldHVybiBTdHJpbmcoeCk7XG4gIGlmICh4ID09PSAwKSByZXR1cm4gXCIwXCI7XG4gIGlmIChNYXRoLmFicyh4KSA8IDAuMDAxIHx8IE1hdGguYWJzKHgpID49IDFlMTIpIHJldHVybiB4LnRvRXhwb25lbnRpYWwoMyk7XG4gIHJldHVybiBOdW1iZXIuaXNJbnRlZ2VyKHgpID8gU3RyaW5nKHgpIDogeC50b0ZpeGVkKDMpO1xufVxuZGNkcExvZ1RpY2tzID0gKHZhbHVlcywgbGltaXQpID0+IHtcbiAgY29uc3QgcG9zaXRpdmUgPSB2YWx1ZXMuZmlsdGVyKHYgPT4gTnVtYmVyLmlzRmluaXRlKHYpICYmIHYgPiAwKTtcbiAgaWYgKCFwb3NpdGl2ZS5sZW5ndGgpIHJldHVybiBbXTtcbiAgY29uc3QgbG8gPSBNYXRoLm1pbiguLi5wb3NpdGl2ZSksIGhpID0gTWF0aC5tYXgoLi4ucG9zaXRpdmUpO1xuICBpZiAobG8gPT09IGhpKSByZXR1cm4gW2xvXTtcbiAgY29uc3QgYSA9IE1hdGgubG9nMTAobG8pLCBiID0gTWF0aC5sb2cxMChoaSk7XG4gIGNvbnN0IG1ham9yID0gW107XG4gIGZvciAobGV0IGsgPSBNYXRoLmNlaWwoYS0xZS0xMik7IGsgPD0gTWF0aC5mbG9vcihiKzFlLTEyKTsgaysrKSB7XG4gICAgY29uc3QgdiA9IDEwKiprO1xuICAgIGlmICh2ID49IGxvICYmIHYgPD0gaGkpIG1ham9yLnB1c2godik7XG4gIH1cbiAgbGV0IHRpY2tzO1xuICBpZiAobWFqb3IubGVuZ3RoID49IDIpIHtcbiAgICBjb25zdCBzdHJpZGUgPSBNYXRoLm1heCgxLE1hdGguY2VpbCgobWFqb3IubGVuZ3RoLTEpLyhsaW1pdC0xKSksXG4gICAgICBNYXRoLmNlaWwoKGItYSkvKGxpbWl0LTEpLTFlLTEyKSk7XG4gICAgdGlja3MgPSBtYWpvci5maWx0ZXIoKHYsaSkgPT4gaSAlIHN0cmlkZSA9PT0gMCk7XG4gIH0gZWxzZSB7XG4gICAgY29uc3QgY2FuZGlkYXRlcyA9IFtdO1xuICAgIGZvciAobGV0IGsgPSBNYXRoLmZsb29yKGEpOyBrIDw9IE1hdGguZmxvb3IoYik7IGsrKykge1xuICAgICAgZm9yIChjb25zdCBtIG9mIFsxLDIsNV0pIHtcbiAgICAgICAgY29uc3QgdiA9IG0qMTAqKms7XG4gICAgICAgIGlmICh2ID49IGxvICYmIHYgPD0gaGkpIGNhbmRpZGF0ZXMucHVzaCh2KTtcbiAgICAgIH1cbiAgICB9XG4gICAgY29uc3QgZ2FwID0gKGItYSkvKGxpbWl0LTEpO1xuICAgIHRpY2tzID0gY2FuZGlkYXRlcy5zbGljZSgwLDEpO1xuICAgIGZvciAoY29uc3QgdiBvZiBjYW5kaWRhdGVzLnNsaWNlKDEpKSB7XG4gICAgICBpZiAoTWF0aC5sb2cxMCh2KS1NYXRoLmxvZzEwKHRpY2tzW3RpY2tzLmxlbmd0aC0xXSkgPj0gZ2FwLTFlLTEyKVxuICAgICAgICB0aWNrcy5wdXNoKHYpO1xuICAgIH1cbiAgICBpZiAodGlja3MubGVuZ3RoIDwgMiAmJiBoaSA+IGxvKSB0aWNrcyA9IFtsbyxoaV07XG4gIH1cbiAgcmV0dXJuIHRpY2tzLmZpbHRlcigodixpKSA9PiBpID09PSAwIHx8XG4gICAgZGNkcE51bWJlcih2KSAhPT0gZGNkcE51bWJlcih0aWNrc1tpLTFdKSkuc2xpY2UoMCxsaW1pdCk7XG59XG5kY2RwQXhpcyA9IChheGlzLCBwaXhlbHMsIHNwYWNpbmcpID0+IHtcbiAgY29uc3Qge2xvZ1ZhbHVlcywgLi4uc2V0dGluZ3N9ID0gYXhpcyA/PyB7fTtcbiAgY29uc3QgbGltaXQgPSBNYXRoLm1heCgyLE1hdGguZmxvb3IocGl4ZWxzL3NwYWNpbmcpKzEpO1xuICByZXR1cm4ge1xuICAgIGxpbmU6dHJ1ZSxncmlkOmZhbHNlLHRpY2tGb3JtYXQ6ZGNkcE51bWJlcix0aWNrU3BhY2luZzpzcGFjaW5nLFxuICAgIC4uLihzZXR0aW5ncy50eXBlID09PSBcImxvZ1wiICYmIHNldHRpbmdzLnRpY2tzID09PSB1bmRlZmluZWRcbiAgICAgID8ge3RpY2tzOmRjZHBMb2dUaWNrcyhzZXR0aW5ncy5kb21haW4gPz8gbG9nVmFsdWVzID8/IFtdLGxpbWl0KX1cbiAgICAgIDoge30pLFxuICAgIC4uLnNldHRpbmdzXG4gIH07XG59XG5kY2RwUGxvdCA9IG9wdGlvbnMgPT4gUGxvdC5wbG90KHtcbiAgbWFyZ2luTGVmdDo3NiwgbWFyZ2luUmlnaHQ6MjIsIG1hcmdpblRvcDozNCwgbWFyZ2luQm90dG9tOjQ2LFxuICAuLi5vcHRpb25zLFxuICBzdHlsZTp7Zm9udEZhbWlseTpcInNhbnMtc2VyaWZcIixmb250U2l6ZTpcIjEycHhcIiwuLi5vcHRpb25zLnN0eWxlfSxcbiAgY29sb3I6e3JhbmdlOltcIiMwMDcyQjJcIixcIiNENTVFMDBcIixcIiMwMDlFNzNcIixcIiNDQzc5QTdcIixcIiNFNjlGMDBcIixcIiM1NkI0RTlcIixcIiMwMDAwMDBcIixcIiNGMEU0NDJcIl0sLi4ub3B0aW9ucy5jb2xvcn0sXG4gIHg6ZGNkcEF4aXMob3B0aW9ucy54LChvcHRpb25zLndpZHRoPz82NDApLShvcHRpb25zLm1hcmdpbkxlZnQ/Pzc2KS0ob3B0aW9ucy5tYXJnaW5SaWdodD8/MjIpLDEwMCksXG4gIHk6ZGNkcEF4aXMob3B0aW9ucy55LChvcHRpb25zLmhlaWdodD8/MzIwKS0ob3B0aW9ucy5tYXJnaW5Ub3A/PzM0KS0ob3B0aW9ucy5tYXJnaW5Cb3R0b20/PzQ2KSw0Mil9KVxuc21tUm93cyA9IHRyYW5zcG9zZShzbW1TbGljZSlcbnZpZXdvZiBzbW1TID0gSW5wdXRzLnNlbGVjdChbMSwxMCw1MF0se3ZhbHVlOjEsbGFiZWw6XCJTaW11bGF0aW9uIGRyYXdzXCJ9KVxudmlld29mIHNtbUluZGV4ID0gSW5wdXRzLnJhbmdlKFsxLDYxXSx7c3RlcDoxLHZhbHVlOjEsbGFiZWw6XCJQcmljZSBjb2VmZmljaWVudCBpbmRleFwifSlcbnNtbVNlbGVjdGVkID0gc21tUm93cy5maWx0ZXIoZD0+ZC5TPT09c21tUylcbnNtbVBvaW50ID0gc21tU2VsZWN0ZWRbc21tSW5kZXgtMV1cblwiUHJpY2UgY29lZmZpY2llbnQgPSBcIitkY2RwTnVtYmVyKHNtbVBvaW50LnRoZXRhX3ApK1wiOyBzaW11bGF0ZWQgY3JpdGVyaW9uID0gXCIrZGNkcE51bWJlcihzbW1Qb2ludC5vYmplY3RpdmUpK1wiOyBleGFjdCBjcml0ZXJpb24gPSBcIitkY2RwTnVtYmVyKHNtbVBvaW50LmV4YWN0KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiZGNkcFBsb3Qoe1xuICB3aWR0aDpNYXRoLm1pbih3aWR0aCw3MDApLGhlaWdodDozNDAsXG4gIHg6e2xhYmVsOlwiUmVwbGFjZW1lbnQgcHJpY2UgY29lZmZpY2llbnRcIn0sXG4gIHk6e2xhYmVsOlwiTW9tZW50IGNyaXRlcmlvblwifSxcbiAgbWFya3M6W1xuICAgIFBsb3QubGluZShzbW1TZWxlY3RlZCx7eDpcInRoZXRhX3BcIix5OlwiZXhhY3RcIixzdHJva2U6XCIjMDAwMDAwXCIsc3Ryb2tlRGFzaGFycmF5OlwiNSwzXCJ9KSxcbiAgICBQbG90LmxpbmUoc21tU2VsZWN0ZWQse3g6XCJ0aGV0YV9wXCIseTpcIm9iamVjdGl2ZVwiLHN0cm9rZTpcIiMwMDcyQjJcIixjdXJ2ZTpcInN0ZXAtYWZ0ZXJcIn0pLFxuICAgIFBsb3QuZG90KFtzbW1Qb2ludF0se3g6XCJ0aGV0YV9wXCIseTpcIm9iamVjdGl2ZVwiLGZpbGw6XCIjRDU1RTAwXCIscjo1fSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnc21tUycpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdzbW1JbmRleCcpIn1dfQ==
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../lesson";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "（新しいタブで開きます）";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var opensNewContext = (link) => {
+        var target = (link.getAttribute("target") || "").toLowerCase();
+        return target !== "" && !["_self", "_parent", "_top"].includes(target);
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+        if (opensNewContext(link)) {
+          describeNewWindow(link);
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="../lesson/13-eccp.html" class="pagination-link" aria-label="Linear IV Regression and ECCP">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">Linear IV Regression and ECCP</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../lesson/09-estimator-comparison.html" class="pagination-link" aria-label="Comparison of Estimation Methods">
+        <span class="nav-page-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">Comparison of Estimation Methods</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">ソースコード</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Simulated Method of Moments {#sec-smm}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## 観測状態を条件とするシミュレーション推定</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>離散選択モデルの選択確率が解析的に計算できないとき、選択確率を数値積分によって求める代わりに、選択を繰り返し生成してモーメント条件を構成できます <span class="co">[</span><span class="ot">@mcfadden1989</span><span class="co">]</span>。以下では、効用ショックは個人・時点・選択肢間で独立な標準Gumbel分布に従います。</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>状態 $x$ における選択 $a$ の価値を $v_a(x;\theta)$ とすると、選択指標 $d_a=1<span class="sc">\{</span>a\text{ が選択される}<span class="sc">\}</span>$ の条件付き期待値は</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>p_a(x;\theta)=\frac{\exp(v_a(x;\theta))}</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>{\sum_b\exp(v_b(x;\theta))}.</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>観測 $i$ ごとに選択確率をシミュレーションで近似します。$S$ 個の独立なショックベクトル $\epsilon_{is}$ を抽出し、</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>\widehat p_{ia,S}(\theta)=\frac{1}{S}\sum_{s=1}^{S}</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>1\left<span class="sc">\{</span>a=\arg\max_b<span class="co">[</span><span class="ot">v_b(x_i;\theta)+\epsilon_{isb}</span><span class="co">]</span>\right<span class="sc">\}</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>$$ {#eq-smm-frequency}</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>とします。乱数は観測間で独立とし、観測された選択とは独立に生成します。パラメータを変更しても同じ乱数を用います。したがって</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">\widehat p_{ia,S}(\theta)\mid x_i</span><span class="co">]</span>=p_a(x_i;\theta),</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>\qquad</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}<span class="co">[</span><span class="ot">\widehat p_{ia,S}(\theta)\mid x_i</span><span class="co">]</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>=\frac{p_a(x_i;\theta)(1-p_a(x_i;\theta))}{S}.</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>選択指標をベクトル $d_i$、その確率を $p_i$ とします。操作変数行列 $Z_i$ は状態の既知の関数とし、正定値ウェイト行列 $W_N$ を用いて</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>g_{N,S}(\theta)=\frac{1}{N}\sum_{i=1}^N</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>Z_i<span class="co">[</span><span class="ot">d_i-\widehat p_{i,S}(\theta)</span><span class="co">]</span>,</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>\qquad</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>\widehat\theta_{N,S}=\arg\min_{\theta\in\Theta}</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>g_{N,S}(\theta)' W_N g_{N,S}(\theta)</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>$$ {#eq-smm-criterion}</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>と定義します。これは選択確率が線形に入る通常のモーメント条件のシミュレーション版です。尤度に $\log\widehat p_{ia,S}$ を代入する推定とは異なり、不偏性によって固定した $S$ でも観測数に関する平均化が働きます。</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## 一致性と漸近正規性</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="fu">### シミュレーション誤差</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>まず独立な観測単位について考えます。真値 $\theta_0$ で、観測誤差とシミュレーション誤差は状態を条件として独立であり、いずれも条件付き平均がゼロです。$C_i=\operatorname{diag}(p_i)-p_i p_i'$ とおくと、</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}<span class="sc">\{</span>Z_i(d_i-\widehat p_{i,S})\mid x_i<span class="sc">\}</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>=(1+S^{-1})Z_i C_i Z_i'.</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>したがって独立同分布の観測の場合には $\sqrt N g_{N,S}(\theta_0)$ の漸近分散は</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>\Omega_S=(1+S^{-1})E<span class="co">[</span><span class="ot">Z_i C_i Z_i'</span><span class="co">]</span>.</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>この係数は、データと各シミュレーションが同じ条件付き分布を持つ独立観測の結果です。動学パネルの個人内依存を無視してこの式を適用することはできません。</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a><span class="fu">### 非滑らかな目的関数</span></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>頻度シミュレーションでは、同一乱数のもとで効用順位が入れ替わる点で標本モーメントが不連続になります。@pakespollard1989 の最小距離推定の理論は、標本関数の微分可能性を要求せずにこの問題を扱います。</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>$g(\theta)=E<span class="co">[</span><span class="ot">Z_i(d_i-p_i(\theta))</span><span class="co">]</span>$ とします。一致性には真値でのモーメントの消滅、真値から離れた領域における目的関数の分離、標本モーメントの一様収束、および十分な精度での最小化が必要です。実際、一様収束とコンパクトなパラメータ集合上の一意なゼロ点から、近似最小化点が真値から離れ続けることはできません。</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>漸近正規性にはより強い局所的一様性が必要です。$D=\partial g(\theta_0)/\partial\theta'$ が列フルランク、$\widehat\theta$ が一致、$W_N\to_p W$ が正定値で、標本モーメントの確率的変動が真値近傍で十分小さいとします。さらにウェイト付きノルムの最小化誤差が $o_p(N^{-1/2})$ とします。局所展開は</span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>g_{N,S}(\theta_0+h/\sqrt N)</span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>=g_{N,S}(\theta_0)+Dh/\sqrt N+o_p(N^{-1/2})</span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a>となります（有界な $h$ について一様）。この線形近似の二次形式を最小化すると、</span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>\sqrt N(\widehat\theta-\theta_0)</span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a>=-(D'WD)^{-1}D'W\sqrt N g_{N,S}(\theta_0)+o_p(1).</span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>したがって $\sqrt N g_{N,S}(\theta_0)\Rightarrow N(0,\Omega_S)$ のもとで漸近分散は</span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a>(D'WD)^{-1}D'W\Omega_SW D(D'WD)^{-1}.</span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a>$$ {#eq-smm-asymptotic}</span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a>効率的なウェイト $W=\Omega_S^{-1}$ では $(D'\Omega_S^{-1}D)^{-1}$ です。ここで $D$ は母集団モーメントの導関数です。階段状の標本目的関数を機械的に数値微分する必要はありません。</span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a><span class="fu">## 状態系列をシミュレーションするSMM</span></span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a>@duffiesingleton1993 の方法は、候補パラメータの下で状態過程そのものを生成します。時間同質的なMarkov過程 $Y_{t+1}=H(Y_t,\eta_{t+1};\theta)$ と、有限の状態履歴から得る観測関数 $f_t(\theta)$ を考えます。実データのモーメントを $\bar f_T$、長さ $L$ の独立したシミュレーション系列のモーメントを $\bar f_L^s(\theta)$ とすると、</span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>\widehat\theta_{T,L}</span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>=\arg\min_{\theta\in\Theta}</span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">\bar f_T-\bar f_L^s(\theta)</span><span class="co">]</span>'W_T</span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">\bar f_T-\bar f_L^s(\theta)</span><span class="co">]</span>.</span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>$$ {#eq-smm-markov}</span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a>シミュレーション開始時の状態は定常分布から抽出できるとは限りません。幾何エルゴード性は初期条件の影響が減衰することを保証するために用いられます。さらにパラメータは観測関数に直接作用するだけでなく、シミュレーションされた全状態履歴に作用します。各パラメータにおける大数の法則だけでは不十分であり、モーメントの一様収束と識別条件が必要です。</span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a><span class="fu">### 系列相関と漸近分散</span></span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a>独立な実系列とシミュレーション系列について、定常分布における長期分散を</span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a>\Lambda=\sum_{j=-\infty}^{\infty}</span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a>\operatorname{Cov}(f_t,f_{t-j})</span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>とします。$T/L\to\tau$、両系列の適切な中心極限定理が成立すれば、</span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a>\sqrt T(\bar f_T-\bar f_L^s(\theta_0))</span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a>\Rightarrow N(0,(1+\tau)\Lambda).</span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a>独立性から二つの分散が加算されます。Duffie–Singletonの第5節では、幾何エルゴード性、モーメントの微分可能性および導関数の一様性等の仮定の下で、$D$ を母集団モーメントの導関数としたとき、最適ウェイトによる漸近分散は $(1+\tau)(D'\Lambda^{-1}D)^{-1}$ です。離散的な逆変換で生成した状態系列は標本経路が非滑らかなので、微分可能性に基づく同論文の定理をそのまま適用することはしません。</span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a><span class="fu">## 自動車買い替えモデルへの適用</span></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>@sec-model のモデルと疑似パネルを用います。遷移パラメータは先に推定し、以下では固定します。候補 $\theta$ ごとにBellman方程式を解き、買い替え確率 $p_\theta(x)$ を計算します。独立Gumbelのもとでは、独立一様乱数 $U_{it,s}$ に対して $1<span class="sc">\{</span>U_{it,s}&lt;p_\theta(x_{it})<span class="sc">\}</span>$ は効用ショックを直接引いた場合と同じ選択分布を持ちます。</span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a>モーメントの重みを $z(x)=(1,m/0.1,(p-2)/0.5)'$ とし、$z(x)a$ の平均を照合します。第1成分は買い替え率、第2・第3成分は走行距離・価格と買い替えの共変動を捉える非中心化積です。維持費と買い替え価格に対する選択の反応が異なることを利用します。ウェイトには単位行列を用います。</span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Conditional MSM：観測した状態を固定し、各観測について独立に選択を $S$ 回生成する。</span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Forward SMM：各個人の最初の観測状態を起点とし、観測期間と同じ長さの状態・選択履歴を $S$ 本生成する。価格・走行距離は既存の推定遷移に従う。</span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a>後者は有限長の独立個人パネルを初期状態に条件付けて比較する例です。長い単一の定常系列を扱うDuffie–Singletonの漸近実験とは区別します。解析的な確率に加え、$Q_\theta=(1-p_\theta)P_0+p_\theta P_1$ により初期状態の分布 $\mu_1$ から $\mu_{t+1}=\mu_tQ_\theta$ を計算すると、同一の有限履歴の期待モーメントは</span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a>\frac{1}{T}\sum_{t=1}^T\sum_x</span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a>\mu_t(x)z(x)p_\theta(x)</span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a>です。これはシミュレーション精度の基準であり、Forward SMMの目的関数には代入しません。</span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a><span class="fu">### 計算手順と推定値</span></span>
+<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a>固定したシミュレーション目的関数の近似精度と最小化解の精度の違いは @sec-nf-mc-optimizer-error を参照します。</span>
+<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a>頻度に基づく目的関数を直接探索します。矩形のパラメータ範囲で粗い格子を評価し、最小点の周囲の格子を段階的に細かくします。前段階の最良点も候補に残します。これは二つのパラメータに対する実装上の探索方法であり、大域的最小化の保証ではありません。</span>
+<span id="cb4-143"><a href="#cb4-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-146"><a href="#cb4-146" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-147"><a href="#cb4-147" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup-smm</span></span>
+<span id="cb4-148"><a href="#cb4-148" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb4-149"><a href="#cb4-149" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/replacement.R"</span>)</span>
+<span id="cb4-150"><a href="#cb4-150" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/smm.R"</span>)</span>
+<span id="cb4-151"><a href="#cb4-151" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/visualization.R"</span>)</span>
+<span id="cb4-152"><a href="#cb4-152" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb4-153"><a href="#cb4-153" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">cache.extra =</span> tools<span class="sc">::</span><span class="fu">md5sum</span>(<span class="fu">c</span>(</span>
+<span id="cb4-154"><a href="#cb4-154" aria-hidden="true" tabindex="-1"></a>  <span class="st">"R/replacement.R"</span>, <span class="st">"R/smm.R"</span>, <span class="st">"R/visualization.R"</span>)))</span>
+<span id="cb4-155"><a href="#cb4-155" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-156"><a href="#cb4-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-159"><a href="#cb4-159" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-160"><a href="#cb4-160" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: estimate-smm</span></span>
+<span id="cb4-161"><a href="#cb4-161" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb4-162"><a href="#cb4-162" aria-hidden="true" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">replacement_truth</span>()</span>
+<span id="cb4-163"><a href="#cb4-163" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">simulate_replacement</span>(<span class="at">N =</span> <span class="dv">1000</span>, <span class="at">T =</span> <span class="dv">50</span>, <span class="at">observed =</span> <span class="dv">10</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb4-164"><a href="#cb4-164" aria-hidden="true" tabindex="-1"></a>stage1 <span class="ot">&lt;-</span> <span class="fu">estimate_transition</span>(data)</span>
+<span id="cb4-165"><a href="#cb4-165" aria-hidden="true" tabindex="-1"></a>draws <span class="ot">&lt;-</span> <span class="fu">smm_draws</span>(data, <span class="at">S =</span> <span class="dv">50</span>L, <span class="at">seed =</span> <span class="dv">2026</span>L)</span>
+<span id="cb4-166"><a href="#cb4-166" aria-hidden="true" tabindex="-1"></a>methods <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Conditional MSM"</span>, <span class="st">"Forward SMM"</span>,</span>
+<span id="cb4-167"><a href="#cb4-167" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Exact conditional"</span>, <span class="st">"Exact forward"</span>)</span>
+<span id="cb4-168"><a href="#cb4-168" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">lapply</span>(methods, <span class="cf">function</span>(method)</span>
+<span id="cb4-169"><a href="#cb4-169" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit_smm</span>(stage1<span class="sc">$</span>P, draws, <span class="at">S =</span> <span class="dv">10</span>L, <span class="at">method =</span> method))</span>
+<span id="cb4-170"><a href="#cb4-170" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-171"><a href="#cb4-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-174"><a href="#cb4-174" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-175"><a href="#cb4-175" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-smm-estimates</span></span>
+<span id="cb4-176"><a href="#cb4-176" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "シミュレーションと解析的モーメントによる推定"</span></span>
+<span id="cb4-177"><a href="#cb4-177" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdp_table</span>(<span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(fits, <span class="cf">function</span>(f)</span>
+<span id="cb4-178"><a href="#cb4-178" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Method =</span> f<span class="sc">$</span>method, <span class="at">Maintenance =</span> f<span class="sc">$</span>theta[<span class="dv">1</span>],</span>
+<span id="cb4-179"><a href="#cb4-179" aria-hidden="true" tabindex="-1"></a>             <span class="at">Replacement =</span> f<span class="sc">$</span>theta[<span class="dv">2</span>], <span class="at">Objective =</span> f<span class="sc">$</span>value,</span>
+<span id="cb4-180"><a href="#cb4-180" aria-hidden="true" tabindex="-1"></a>             <span class="at">Boundary =</span> f<span class="sc">$</span>boundary))))</span>
+<span id="cb4-181"><a href="#cb4-181" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-182"><a href="#cb4-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-183"><a href="#cb4-183" aria-hidden="true" tabindex="-1"></a>解析的モーメントによる最小距離推定も同じ探索法で計算します。有限のシミュレーション回数による推定値とモーメント残差の差を確認できます。遷移の推定誤差を含めた標準誤差には個人履歴単位で両段階を再推定する方法が必要です。</span>
+<span id="cb4-184"><a href="#cb4-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-187"><a href="#cb4-187" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-188"><a href="#cb4-188" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-smm-moments</span></span>
+<span id="cb4-189"><a href="#cb4-189" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "各モーメントの観測値と推定モデルの値"</span></span>
+<span id="cb4-190"><a href="#cb4-190" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdp_table</span>(<span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(fits, <span class="cf">function</span>(f)</span>
+<span id="cb4-191"><a href="#cb4-191" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Method =</span> f<span class="sc">$</span>method, <span class="at">Moment =</span> <span class="fu">names</span>(f<span class="sc">$</span>observed),</span>
+<span id="cb4-192"><a href="#cb4-192" aria-hidden="true" tabindex="-1"></a>             <span class="at">Observed =</span> <span class="fu">unname</span>(f<span class="sc">$</span>observed), <span class="at">Model =</span> <span class="fu">unname</span>(f<span class="sc">$</span>simulated),</span>
+<span id="cb4-193"><a href="#cb4-193" aria-hidden="true" tabindex="-1"></a>             <span class="at">Residual =</span> <span class="fu">unname</span>(f<span class="sc">$</span>g)))))</span>
+<span id="cb4-194"><a href="#cb4-194" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-195"><a href="#cb4-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-198"><a href="#cb4-198" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-199"><a href="#cb4-199" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-smm-slice</span></span>
+<span id="cb4-200"><a href="#cb4-200" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "維持費係数を15に固定した目的関数とシミュレーション回数"</span></span>
+<span id="cb4-201"><a href="#cb4-201" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb4-202"><a href="#cb4-202" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb4-203"><a href="#cb4-203" aria-hidden="true" tabindex="-1"></a>slice <span class="ot">&lt;-</span> <span class="fu">smm_slice</span>(stage1<span class="sc">$</span>P, draws)</span>
+<span id="cb4-204"><a href="#cb4-204" aria-hidden="true" tabindex="-1"></a>exact <span class="ot">&lt;-</span> <span class="fu">subset</span>(slice, S <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb4-205"><a href="#cb4-205" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(slice, <span class="fu">aes</span>(theta_p, objective, <span class="at">color =</span> <span class="fu">factor</span>(S))) <span class="sc">+</span></span>
+<span id="cb4-206"><a href="#cb4-206" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_step</span>(<span class="at">linewidth =</span> <span class="fl">.65</span>) <span class="sc">+</span></span>
+<span id="cb4-207"><a href="#cb4-207" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> exact, <span class="fu">aes</span>(theta_p, exact),</span>
+<span id="cb4-208"><a href="#cb4-208" aria-hidden="true" tabindex="-1"></a>            <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">.8</span>) <span class="sc">+</span></span>
+<span id="cb4-209"><a href="#cb4-209" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_okabe_ito</span>(<span class="at">name =</span> <span class="st">"Simulation draws"</span>) <span class="sc">+</span></span>
+<span id="cb4-210"><a href="#cb4-210" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> dcdp_number) <span class="sc">+</span></span>
+<span id="cb4-211"><a href="#cb4-211" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> dcdp_number) <span class="sc">+</span></span>
+<span id="cb4-212"><a href="#cb4-212" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Replacement price coefficient"</span>, <span class="at">y =</span> <span class="st">"Moment criterion"</span>) <span class="sc">+</span></span>
+<span id="cb4-213"><a href="#cb4-213" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_dcdp</span>()</span>
+<span id="cb4-214"><a href="#cb4-214" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-215"><a href="#cb4-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-216"><a href="#cb4-216" aria-hidden="true" tabindex="-1"></a>破線は解析的選択確率を使った目的関数です。シミュレーション回数を変更すると有限標本の目的関数の形状が変わります。</span>
+<span id="cb4-217"><a href="#cb4-217" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-220"><a href="#cb4-220" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-221"><a href="#cb4-221" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: export-smm-interactive</span></span>
+<span id="cb4-222"><a href="#cb4-222" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb4-223"><a href="#cb4-223" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (knitr<span class="sc">::</span><span class="fu">is_html_output</span>()) <span class="fu">ojs_define</span>(<span class="at">smmSlice =</span> slice)</span>
+<span id="cb4-224"><a href="#cb4-224" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-225"><a href="#cb4-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-226"><a href="#cb4-226" aria-hidden="true" tabindex="-1"></a>::: {.content-visible when-format="html"}</span>
+<span id="cb4-227"><a href="#cb4-227" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-228"><a href="#cb4-228" aria-hidden="true" tabindex="-1"></a><span class="fu">### Interactive: シミュレーション回数と目的関数</span></span>
+<span id="cb4-229"><a href="#cb4-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-230"><a href="#cb4-230" aria-hidden="true" tabindex="-1"></a>同じ乱数の先頭部分を用いて、回数を切り替えます。黒い破線は解析的基準、青い階段線はシミュレーション目的関数です。</span>
+<span id="cb4-231"><a href="#cb4-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-234"><a href="#cb4-234" aria-hidden="true" tabindex="-1"></a><span class="in">```{ojs}</span></span>
+<span id="cb4-235"><a href="#cb4-235" aria-hidden="true" tabindex="-1"></a>dcdpNumber <span class="op">=</span> x <span class="kw">=&gt;</span> {</span>
+<span id="cb4-236"><a href="#cb4-236" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="kw">typeof</span> x <span class="op">!==</span> <span class="st">"number"</span>) <span class="cf">return</span> x <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="bu">String</span>(x)<span class="op">;</span></span>
+<span id="cb4-237"><a href="#cb4-237" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span><span class="bu">Number</span><span class="op">.</span><span class="fu">isFinite</span>(x)) <span class="cf">return</span> <span class="bu">String</span>(x)<span class="op">;</span></span>
+<span id="cb4-238"><a href="#cb4-238" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (x <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="st">"0"</span><span class="op">;</span></span>
+<span id="cb4-239"><a href="#cb4-239" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&lt;</span> <span class="fl">0.001</span> <span class="op">||</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&gt;=</span> <span class="fl">1e12</span>) <span class="cf">return</span> x<span class="op">.</span><span class="fu">toExponential</span>(<span class="dv">3</span>)<span class="op">;</span></span>
+<span id="cb4-240"><a href="#cb4-240" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isInteger</span>(x) <span class="op">?</span> <span class="bu">String</span>(x) <span class="op">:</span> x<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="op">;</span></span>
+<span id="cb4-241"><a href="#cb4-241" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-242"><a href="#cb4-242" aria-hidden="true" tabindex="-1"></a>dcdpLogTicks <span class="op">=</span> (values<span class="op">,</span> limit) <span class="kw">=&gt;</span> {</span>
+<span id="cb4-243"><a href="#cb4-243" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> positive <span class="op">=</span> values<span class="op">.</span><span class="fu">filter</span>(v <span class="kw">=&gt;</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isFinite</span>(v) <span class="op">&amp;&amp;</span> v <span class="op">&gt;</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb4-244"><a href="#cb4-244" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>positive<span class="op">.</span><span class="at">length</span>) <span class="cf">return</span> []<span class="op">;</span></span>
+<span id="cb4-245"><a href="#cb4-245" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> lo <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="op">...</span>positive)<span class="op">,</span> hi <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="op">...</span>positive)<span class="op">;</span></span>
+<span id="cb4-246"><a href="#cb4-246" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (lo <span class="op">===</span> hi) <span class="cf">return</span> [lo]<span class="op">;</span></span>
+<span id="cb4-247"><a href="#cb4-247" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> a <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(lo)<span class="op">,</span> b <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(hi)<span class="op">;</span></span>
+<span id="cb4-248"><a href="#cb4-248" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> major <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb4-249"><a href="#cb4-249" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>(a<span class="op">-</span><span class="fl">1e-12</span>)<span class="op">;</span> k <span class="op">&lt;=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(b<span class="op">+</span><span class="fl">1e-12</span>)<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb4-250"><a href="#cb4-250" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> v <span class="op">=</span> <span class="dv">10</span><span class="op">**</span>k<span class="op">;</span></span>
+<span id="cb4-251"><a href="#cb4-251" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (v <span class="op">&gt;=</span> lo <span class="op">&amp;&amp;</span> v <span class="op">&lt;=</span> hi) major<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb4-252"><a href="#cb4-252" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-253"><a href="#cb4-253" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> ticks<span class="op">;</span></span>
+<span id="cb4-254"><a href="#cb4-254" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (major<span class="op">.</span><span class="at">length</span> <span class="op">&gt;=</span> <span class="dv">2</span>) {</span>
+<span id="cb4-255"><a href="#cb4-255" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> stride <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">1</span><span class="op">,</span><span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((major<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>))<span class="op">,</span></span>
+<span id="cb4-256"><a href="#cb4-256" aria-hidden="true" tabindex="-1"></a>      <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((b<span class="op">-</span>a)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>)<span class="op">-</span><span class="fl">1e-12</span>))<span class="op">;</span></span>
+<span id="cb4-257"><a href="#cb4-257" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> major<span class="op">.</span><span class="fu">filter</span>((v<span class="op">,</span>i) <span class="kw">=&gt;</span> i <span class="op">%</span> stride <span class="op">===</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb4-258"><a href="#cb4-258" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb4-259"><a href="#cb4-259" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> candidates <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb4-260"><a href="#cb4-260" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(a)<span class="op">;</span> k <span class="op">&lt;=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(b)<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb4-261"><a href="#cb4-261" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (<span class="kw">const</span> m <span class="kw">of</span> [<span class="dv">1</span><span class="op">,</span><span class="dv">2</span><span class="op">,</span><span class="dv">5</span>]) {</span>
+<span id="cb4-262"><a href="#cb4-262" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> v <span class="op">=</span> m<span class="op">*</span><span class="dv">10</span><span class="op">**</span>k<span class="op">;</span></span>
+<span id="cb4-263"><a href="#cb4-263" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (v <span class="op">&gt;=</span> lo <span class="op">&amp;&amp;</span> v <span class="op">&lt;=</span> hi) candidates<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb4-264"><a href="#cb4-264" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-265"><a href="#cb4-265" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-266"><a href="#cb4-266" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> gap <span class="op">=</span> (b<span class="op">-</span>a)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb4-267"><a href="#cb4-267" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> candidates<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb4-268"><a href="#cb4-268" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">const</span> v <span class="kw">of</span> candidates<span class="op">.</span><span class="fu">slice</span>(<span class="dv">1</span>)) {</span>
+<span id="cb4-269"><a href="#cb4-269" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(v)<span class="op">-</span><span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(ticks[ticks<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>]) <span class="op">&gt;=</span> gap<span class="op">-</span><span class="fl">1e-12</span>)</span>
+<span id="cb4-270"><a href="#cb4-270" aria-hidden="true" tabindex="-1"></a>        ticks<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb4-271"><a href="#cb4-271" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-272"><a href="#cb4-272" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ticks<span class="op">.</span><span class="at">length</span> <span class="op">&lt;</span> <span class="dv">2</span> <span class="op">&amp;&amp;</span> hi <span class="op">&gt;</span> lo) ticks <span class="op">=</span> [lo<span class="op">,</span>hi]<span class="op">;</span></span>
+<span id="cb4-273"><a href="#cb4-273" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-274"><a href="#cb4-274" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ticks<span class="op">.</span><span class="fu">filter</span>((v<span class="op">,</span>i) <span class="kw">=&gt;</span> i <span class="op">===</span> <span class="dv">0</span> <span class="op">||</span></span>
+<span id="cb4-275"><a href="#cb4-275" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dcdpNumber</span>(v) <span class="op">!==</span> <span class="fu">dcdpNumber</span>(ticks[i<span class="op">-</span><span class="dv">1</span>]))<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span>limit)<span class="op">;</span></span>
+<span id="cb4-276"><a href="#cb4-276" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-277"><a href="#cb4-277" aria-hidden="true" tabindex="-1"></a>dcdpAxis <span class="op">=</span> (axis<span class="op">,</span> pixels<span class="op">,</span> spacing) <span class="kw">=&gt;</span> {</span>
+<span id="cb4-278"><a href="#cb4-278" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> {logValues<span class="op">,</span> <span class="op">...</span>settings} <span class="op">=</span> axis <span class="op">??</span> {}<span class="op">;</span></span>
+<span id="cb4-279"><a href="#cb4-279" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> limit <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">2</span><span class="op">,</span><span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(pixels<span class="op">/</span>spacing)<span class="op">+</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb4-280"><a href="#cb4-280" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {</span>
+<span id="cb4-281"><a href="#cb4-281" aria-hidden="true" tabindex="-1"></a>    <span class="dt">line</span><span class="op">:</span><span class="kw">true</span><span class="op">,</span><span class="dt">grid</span><span class="op">:</span><span class="kw">false</span><span class="op">,</span><span class="dt">tickFormat</span><span class="op">:</span>dcdpNumber<span class="op">,</span><span class="dt">tickSpacing</span><span class="op">:</span>spacing<span class="op">,</span></span>
+<span id="cb4-282"><a href="#cb4-282" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>(settings<span class="op">.</span><span class="at">type</span> <span class="op">===</span> <span class="st">"log"</span> <span class="op">&amp;&amp;</span> settings<span class="op">.</span><span class="at">ticks</span> <span class="op">===</span> <span class="kw">undefined</span></span>
+<span id="cb4-283"><a href="#cb4-283" aria-hidden="true" tabindex="-1"></a>      <span class="op">?</span> {<span class="dt">ticks</span><span class="op">:</span><span class="fu">dcdpLogTicks</span>(settings<span class="op">.</span><span class="at">domain</span> <span class="op">??</span> logValues <span class="op">??</span> []<span class="op">,</span>limit)}</span>
+<span id="cb4-284"><a href="#cb4-284" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> {})<span class="op">,</span></span>
+<span id="cb4-285"><a href="#cb4-285" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>settings</span>
+<span id="cb4-286"><a href="#cb4-286" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb4-287"><a href="#cb4-287" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-288"><a href="#cb4-288" aria-hidden="true" tabindex="-1"></a>dcdpPlot <span class="op">=</span> options <span class="kw">=&gt;</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb4-289"><a href="#cb4-289" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginLeft</span><span class="op">:</span><span class="dv">76</span><span class="op">,</span> <span class="dt">marginRight</span><span class="op">:</span><span class="dv">22</span><span class="op">,</span> <span class="dt">marginTop</span><span class="op">:</span><span class="dv">34</span><span class="op">,</span> <span class="dt">marginBottom</span><span class="op">:</span><span class="dv">46</span><span class="op">,</span></span>
+<span id="cb4-290"><a href="#cb4-290" aria-hidden="true" tabindex="-1"></a>  <span class="op">...</span>options<span class="op">,</span></span>
+<span id="cb4-291"><a href="#cb4-291" aria-hidden="true" tabindex="-1"></a>  <span class="dt">style</span><span class="op">:</span>{<span class="dt">fontFamily</span><span class="op">:</span><span class="st">"sans-serif"</span><span class="op">,</span><span class="dt">fontSize</span><span class="op">:</span><span class="st">"12px"</span><span class="op">,...</span>options<span class="op">.</span><span class="at">style</span>}<span class="op">,</span></span>
+<span id="cb4-292"><a href="#cb4-292" aria-hidden="true" tabindex="-1"></a>  <span class="dt">color</span><span class="op">:</span>{<span class="dt">range</span><span class="op">:</span>[<span class="st">"#0072B2"</span><span class="op">,</span><span class="st">"#D55E00"</span><span class="op">,</span><span class="st">"#009E73"</span><span class="op">,</span><span class="st">"#CC79A7"</span><span class="op">,</span><span class="st">"#E69F00"</span><span class="op">,</span><span class="st">"#56B4E9"</span><span class="op">,</span><span class="st">"#000000"</span><span class="op">,</span><span class="st">"#F0E442"</span>]<span class="op">,...</span>options<span class="op">.</span><span class="at">color</span>}<span class="op">,</span></span>
+<span id="cb4-293"><a href="#cb4-293" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span><span class="fu">dcdpAxis</span>(options<span class="op">.</span><span class="at">x</span><span class="op">,</span>(options<span class="op">.</span><span class="at">width</span><span class="op">??</span><span class="dv">640</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginLeft</span><span class="op">??</span><span class="dv">76</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginRight</span><span class="op">??</span><span class="dv">22</span>)<span class="op">,</span><span class="dv">100</span>)<span class="op">,</span></span>
+<span id="cb4-294"><a href="#cb4-294" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span><span class="fu">dcdpAxis</span>(options<span class="op">.</span><span class="at">y</span><span class="op">,</span>(options<span class="op">.</span><span class="at">height</span><span class="op">??</span><span class="dv">320</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginTop</span><span class="op">??</span><span class="dv">34</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginBottom</span><span class="op">??</span><span class="dv">46</span>)<span class="op">,</span><span class="dv">42</span>)})</span>
+<span id="cb4-295"><a href="#cb4-295" aria-hidden="true" tabindex="-1"></a>smmRows <span class="op">=</span> <span class="fu">transpose</span>(smmSlice)</span>
+<span id="cb4-296"><a href="#cb4-296" aria-hidden="true" tabindex="-1"></a>viewof smmS <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">select</span>([<span class="dv">1</span><span class="op">,</span><span class="dv">10</span><span class="op">,</span><span class="dv">50</span>]<span class="op">,</span>{<span class="dt">value</span><span class="op">:</span><span class="dv">1</span><span class="op">,</span><span class="dt">label</span><span class="op">:</span><span class="st">"Simulation draws"</span>})</span>
+<span id="cb4-297"><a href="#cb4-297" aria-hidden="true" tabindex="-1"></a>viewof smmIndex <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span><span class="dv">61</span>]<span class="op">,</span>{<span class="dt">step</span><span class="op">:</span><span class="dv">1</span><span class="op">,</span><span class="dt">value</span><span class="op">:</span><span class="dv">1</span><span class="op">,</span><span class="dt">label</span><span class="op">:</span><span class="st">"Price coefficient index"</span>})</span>
+<span id="cb4-298"><a href="#cb4-298" aria-hidden="true" tabindex="-1"></a>smmSelected <span class="op">=</span> smmRows<span class="op">.</span><span class="fu">filter</span>(d<span class="kw">=&gt;</span>d<span class="op">.</span><span class="at">S</span><span class="op">===</span>smmS)</span>
+<span id="cb4-299"><a href="#cb4-299" aria-hidden="true" tabindex="-1"></a>smmPoint <span class="op">=</span> smmSelected[smmIndex<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb4-300"><a href="#cb4-300" aria-hidden="true" tabindex="-1"></a><span class="st">"Price coefficient = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(smmPoint<span class="op">.</span><span class="at">theta_p</span>)<span class="op">+</span><span class="st">"; simulated criterion = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(smmPoint<span class="op">.</span><span class="at">objective</span>)<span class="op">+</span><span class="st">"; exact criterion = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(smmPoint<span class="op">.</span><span class="at">exact</span>)</span>
+<span id="cb4-301"><a href="#cb4-301" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-302"><a href="#cb4-302" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-305"><a href="#cb4-305" aria-hidden="true" tabindex="-1"></a><span class="in">```{ojs}</span></span>
+<span id="cb4-306"><a href="#cb4-306" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdpPlot</span>({</span>
+<span id="cb4-307"><a href="#cb4-307" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span><span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span><span class="dv">700</span>)<span class="op">,</span><span class="dt">height</span><span class="op">:</span><span class="dv">340</span><span class="op">,</span></span>
+<span id="cb4-308"><a href="#cb4-308" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span>{<span class="dt">label</span><span class="op">:</span><span class="st">"Replacement price coefficient"</span>}<span class="op">,</span></span>
+<span id="cb4-309"><a href="#cb4-309" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span>{<span class="dt">label</span><span class="op">:</span><span class="st">"Moment criterion"</span>}<span class="op">,</span></span>
+<span id="cb4-310"><a href="#cb4-310" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span>[</span>
+<span id="cb4-311"><a href="#cb4-311" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(smmSelected<span class="op">,</span>{<span class="dt">x</span><span class="op">:</span><span class="st">"theta_p"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"exact"</span><span class="op">,</span><span class="dt">stroke</span><span class="op">:</span><span class="st">"#000000"</span><span class="op">,</span><span class="dt">strokeDasharray</span><span class="op">:</span><span class="st">"5,3"</span>})<span class="op">,</span></span>
+<span id="cb4-312"><a href="#cb4-312" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(smmSelected<span class="op">,</span>{<span class="dt">x</span><span class="op">:</span><span class="st">"theta_p"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"objective"</span><span class="op">,</span><span class="dt">stroke</span><span class="op">:</span><span class="st">"#0072B2"</span><span class="op">,</span><span class="dt">curve</span><span class="op">:</span><span class="st">"step-after"</span>})<span class="op">,</span></span>
+<span id="cb4-313"><a href="#cb4-313" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>([smmPoint]<span class="op">,</span>{<span class="dt">x</span><span class="op">:</span><span class="st">"theta_p"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"objective"</span><span class="op">,</span><span class="dt">fill</span><span class="op">:</span><span class="st">"#D55E00"</span><span class="op">,</span><span class="dt">r</span><span class="op">:</span><span class="dv">5</span>})</span>
+<span id="cb4-314"><a href="#cb4-314" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb4-315"><a href="#cb4-315" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb4-316"><a href="#cb4-316" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-317"><a href="#cb4-317" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-318"><a href="#cb4-318" aria-hidden="true" tabindex="-1"></a>:::</span>
+</code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

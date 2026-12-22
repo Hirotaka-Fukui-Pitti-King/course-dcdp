@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.12.3">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>31&nbsp; Monte Carlo Integration and Simulation – Dynamic Discrete Choice: Econometrics and Computation</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}@media print {
+  html {
+    color-scheme: light only;
+  }
+  html, body, pre, code {
+    background-color: transparent;
+  }
+  body, a, a:visited, blockquote {
+    color: black;
+  }
+  pre, code {
+    padding: 0;
+  }
+  p, h2, h3 {
+    orphans: 3;
+    widows: 3;
+  }
+  h2, h3, h4 {
+    page-break-after: avoid;
+  }
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../lesson/foundations/06-dynamic-programming.html" rel="next">
+<link href="../../lesson/foundations/10-function-approximation.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c65da67e2ccd7271deb104e05bb4b4d6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-7749293871c339a7c6910f03739b02b3.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c65da67e2ccd7271deb104e05bb4b4d6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-7690f895448d724757b186f362d634b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-54ed285af9645e7e897ee3a25c51181c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-7690f895448d724757b186f362d634b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../lesson/foundations/01-nfxp-foundations.html">数値解析・計量経済学の基礎</a></li><li class="breadcrumb-item"><a href="../../lesson/foundations/08-monte-carlo-integration.html"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Monte Carlo Integration and Simulation</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Dynamic Discrete Choice: Econometrics and Computation</a> 
+        <div class="sidebar-tools-main">
+    <a href="../../Dynamic-Discrete-Choice--Econometrics-and-Computation.pdf" title="ダウンロード PDF" class="quarto-navigation-tool px-1" aria-label="ダウンロード PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">数学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/02-matrix-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">行列とベクトル</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/08-linear-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">連立一次方程式</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/09-eigenvalues.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">固有値、二次形式と直交射影</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/22-numerical-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">数値線形代数 (Numerical Linear Algebra)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/10-limits-and-continuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">極限と連続性</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/03-calculus-and-comparative-statics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">一変数関数の微分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/12-multivariable-calculus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">多変数関数の微分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/13-implicit-comparative-statics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">陰関数定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/14-univariate-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">一変数関数の最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/04-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Taylor展開</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/15-multivariate-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">多変数関数の最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/05-constrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">等式制約付き最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/16-inequality-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">不等式制約付き最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/06-integral-calculus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">不定積分と定積分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/19-improper-multiple-integrals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">広義積分と多重積分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/21-markov-chains.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Markov連鎖</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率論・数理統計学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/01-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">確率の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/02-random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">確率変数と期待値</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/03-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">代表的な確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/04-joint-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">同時分布と条件付き期待値</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/05-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">標本と推定量</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/06-asymptotic-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">大数の法則と中心極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/07-estimation-and-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">モーメント推定と統計的推論</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">数値解析・計量経済学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/01-nfxp-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">数値解析の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/11-nonlinear-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">非線形方程式</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/12-unconstrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">非制約付き非線形最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/02-constrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">制約付き非線形最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/03-sparse-matrix-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">疎行列</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/09-spectral-quadrature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">固有値分解とGauss–Legendre求積</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/10-function-approximation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">関数近似と射影</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/08-monte-carlo-integration.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Monte Carlo Integration and Simulation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/06-dynamic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">動的計画法</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/07-maximum-likelihood.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">最尤推定と二段階推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/04-gmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">一般化モーメント法 (Generalized Method of Moments)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/05-kernel-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">カーネル推定とノンパラメトリック回帰</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">基準モデルと完全求解法</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">自動車買い替えモデル</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/02-nfxp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Nested Fixed Point Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/03-mpec.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Mathematical Programming with Equilibrium Constraints</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/16-finite-horizon-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Finite-Horizon Maximum Likelihood</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/17-simulation-interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Simulation and Interpolation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/18-smoothing-sieve.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Smoothing and Sieve Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/15-index-invertibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Index Invertibility</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Conditional Choice Probability Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/04-ccp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Hotz–Miller Conditional Choice Probability Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/05-pml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">44</span>&nbsp; <span class="chapter-title">Two-Step Pseudo Maximum Likelihood Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/06-npl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">K-Stage Policy Iteration and Nested Pseudo Likelihood</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/07-modified-npl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">46</span>&nbsp; <span class="chapter-title">Modified Policy Iteration Estimators and Bootstrap Inference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/08-fixed-point-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">Sequential Estimation with a Fixed Point Constraint</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Conditional Choice Simulation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/10-conditional-choice-simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Conditional Choice Simulation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Finite Dependence</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/11-finite-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">Finite Dependence</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Euler Equation Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/12-euler-equation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">50</span>&nbsp; <span class="chapter-title">Euler Equation GMM</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/13-eccp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">Linear IV Regression and ECCP</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Simulation Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/14-smm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">Simulated Method of Moments</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">推定法の比較</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/09-estimator-comparison.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">Comparison of Estimation Methods</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">参考文献</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#sec-nf-mc-integration" id="toc-sec-nf-mc-integration" class="nav-link active" data-scroll-target="#sec-nf-mc-integration"><span class="header-section-number">31.1</span> Monte Carlo積分</a>
+  <ul class="collapse">
+  <li><a href="#一致性と収束速度" id="toc-一致性と収束速度" class="nav-link" data-scroll-target="#一致性と収束速度"><span class="header-section-number">31.1.1</span> 一致性と収束速度</a></li>
+  <li><a href="#monte-carlo標準誤差" id="toc-monte-carlo標準誤差" class="nav-link" data-scroll-target="#monte-carlo標準誤差"><span class="header-section-number">31.1.2</span> Monte Carlo標準誤差</a></li>
+  <li><a href="#数値例" id="toc-数値例" class="nav-link" data-scroll-target="#数値例"><span class="header-section-number">31.1.3</span> 数値例</a></li>
+  </ul></li>
+  <li><a href="#sec-nf-mc-categorical" id="toc-sec-nf-mc-categorical" class="nav-link" data-scroll-target="#sec-nf-mc-categorical"><span class="header-section-number">31.2</span> 離散確率変数の生成</a></li>
+  <li><a href="#sec-nf-mc-variance-reduction" id="toc-sec-nf-mc-variance-reduction" class="nav-link" data-scroll-target="#sec-nf-mc-variance-reduction"><span class="header-section-number">31.3</span> 分散削減法</a>
+  <ul class="collapse">
+  <li><a href="#反対変量法antithetic-variates" id="toc-反対変量法antithetic-variates" class="nav-link" data-scroll-target="#反対変量法antithetic-variates"><span class="header-section-number">31.3.1</span> 反対変量法（Antithetic Variates）</a></li>
+  <li><a href="#制御変量法control-variates" id="toc-制御変量法control-variates" class="nav-link" data-scroll-target="#制御変量法control-variates"><span class="header-section-number">31.3.2</span> 制御変量法（Control Variates）</a></li>
+  <li><a href="#重点サンプリングimportance-sampling" id="toc-重点サンプリングimportance-sampling" class="nav-link" data-scroll-target="#重点サンプリングimportance-sampling"><span class="header-section-number">31.3.3</span> 重点サンプリング（Importance Sampling）</a></li>
+  <li><a href="#自己正規化重点サンプリング" id="toc-自己正規化重点サンプリング" class="nav-link" data-scroll-target="#自己正規化重点サンプリング"><span class="header-section-number">31.3.4</span> 自己正規化重点サンプリング</a></li>
+  <li><a href="#sec-nf-mc-conditional" id="toc-sec-nf-mc-conditional" class="nav-link" data-scroll-target="#sec-nf-mc-conditional"><span class="header-section-number">31.3.5</span> 条件付きMonte Carlo法</a></li>
+  <li><a href="#sec-nf-mc-crn" id="toc-sec-nf-mc-crn" class="nav-link" data-scroll-target="#sec-nf-mc-crn"><span class="header-section-number">31.3.6</span> 共通乱数法（Common Random Numbers）</a></li>
+  </ul></li>
+  <li><a href="#sec-nf-mc-fixed-draws" id="toc-sec-nf-mc-fixed-draws" class="nav-link" data-scroll-target="#sec-nf-mc-fixed-draws"><span class="header-section-number">31.4</span> 固定したシミュレーションによる最適化</a>
+  <ul class="collapse">
+  <li><a href="#sec-nf-mc-optimizer-error" id="toc-sec-nf-mc-optimizer-error" class="nav-link" data-scroll-target="#sec-nf-mc-optimizer-error"><span class="header-section-number">31.4.1</span> 目的関数の近似誤差と最適化解の誤差</a></li>
+  </ul></li>
+  <li><a href="#sec-nf-mc-regeneration" id="toc-sec-nf-mc-regeneration" class="nav-link" data-scroll-target="#sec-nf-mc-regeneration"><span class="header-section-number">31.5</span> Markov過程の報酬と復帰時間</a>
+  <ul class="collapse">
+  <li><a href="#初回到達時間" id="toc-初回到達時間" class="nav-link" data-scroll-target="#初回到達時間"><span class="header-section-number">31.5.1</span> 初回到達時間</a></li>
+  <li><a href="#復帰周期のシミュレーション" id="toc-復帰周期のシミュレーション" class="nav-link" data-scroll-target="#復帰周期のシミュレーション"><span class="header-section-number">31.5.2</span> 復帰周期のシミュレーション</a></li>
+  <li><a href="#二状態の例" id="toc-二状態の例" class="nav-link" data-scroll-target="#二状態の例"><span class="header-section-number">31.5.3</span> 二状態の例</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../lesson/foundations/01-nfxp-foundations.html">数値解析・計量経済学の基礎</a></li><li class="breadcrumb-item"><a href="../../lesson/foundations/08-monte-carlo-integration.html"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Monte Carlo Integration and Simulation</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-nf-mc" class="quarto-section-identifier"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Monte Carlo Integration and Simulation</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> コード</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">すべてのコードを表示</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">すべてのコードを非表示</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">ソースコードを表示</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>標本平均の分散と大数の法則・中心極限定理（<a href="../statistics/05-sampling.html" class="quarto-xref"><span>チャプター 21</span></a>、<a href="../statistics/06-asymptotic-theory.html" class="quarto-xref"><span>チャプター 22</span></a>）を数値積分に適用します。</p>
+<p><a href="../statistics/02-random-variables.html" class="quarto-xref"><span>チャプター 18</span></a> で定義した期待値を、積分または確率加重和として計算します。本章では乱数を用いる標本平均によってその期待値を近似します。</p>
+<p>数値積分では、被積分関数をいくつかの点で評価して積分を近似します。Monte Carlo法では評価点を確率分布から抽出し、その標本平均で期待値を近似します <span class="citation" data-cites="judd1998">(<a href="../../references.html#ref-judd1998" role="doc-biblioref">Judd 1998, sec. 8.2</a>, pp.&nbsp;292–294)</span>。本章では積分誤差の評価、乱数による離散状態の生成、分散削減およびMarkov過程のシミュレーションを扱います。</p>
+<section id="sec-nf-mc-integration" class="level2" data-number="31.1">
+<h2 data-number="31.1" class="anchored" data-anchor-id="sec-nf-mc-integration"><span class="header-section-number">31.1</span> Monte Carlo積分</h2>
+<p>確率変数 <span class="math inline">\(X\)</span> の分布を <span class="math inline">\(F\)</span> とし、可積分な関数 <span class="math inline">\(g\)</span> の期待値を</p>
+<p><span class="math display">\[I=\int g(x)dF(x)=E[g(X)]\]</span></p>
+<p>とします。例えば <span class="math inline">\(X\sim U(0,1)\)</span> であれば <span class="math inline">\(I=\int_0^1g(x)dx\)</span> です。<span class="math inline">\(X_1,\ldots,X_S\)</span> を <span class="math inline">\(F\)</span> から独立同分布に抽出し、<span class="math inline">\(Y_i=g(X_i)\)</span> とおきます。Monte Carlo積分量は</p>
+<p><span id="eq-nf-mc-estimator"><span class="math display">\[\widehat I_S=\frac1S\sum_{i=1}^S Y_i \tag{31.1}\]</span></span></p>
+<p>です。</p>
+<section id="一致性と収束速度" class="level3" data-number="31.1.1">
+<h3 data-number="31.1.1" class="anchored" data-anchor-id="一致性と収束速度"><span class="header-section-number">31.1.1</span> 一致性と収束速度</h3>
+<p><span class="math inline">\(E|Y_i|&lt;\infty\)</span> なら、大数の強法則により <span class="math inline">\(\widehat I_S\to I\)</span> がほとんど確実に成立します。さらに <span class="math inline">\(\sigma^2=\operatorname{Var}(Y_i)&lt;\infty\)</span> なら、</p>
+<p><span class="math display">\[E[\widehat I_S]=I,\qquad
+\operatorname{Var}(\widehat I_S)
+=\frac{1}{S^2}\sum_{i=1}^S\operatorname{Var}(Y_i)
+=\frac{\sigma^2}{S}.\]</span></p>
+<p>ここで独立性により異なる抽出間の共分散が零になることを用いました。従って平均二乗誤差は <span class="math inline">\(\sigma^2/S\)</span>、その平方根は <span class="math inline">\(\sigma/\sqrt S\)</span> です。<span class="math inline">\(\sigma^2&gt;0\)</span> のとき中心極限定理から</p>
+<p><span class="math display">\[\sqrt S(\widehat I_S-I)\xrightarrow{d}N(0,\sigma^2).\]</span></p>
+<p>Monte Carlo積分の誤差は確率的であり、<span class="math inline">\(O_p(S^{-1/2})\)</span> です。標準誤差を半分にするには独立抽出数を4倍にします。</p>
+<p>例えば <span class="math inline">\(g(x)=x^2\)</span>、<span class="math inline">\(X\sim U(0,1)\)</span> なら</p>
+<p><span class="math display">\[I=\int_0^1x^2\,dx=1/3,\qquad
+\sigma^2=E[X^4]-E[X^2]^2=1/5-1/9=4/45.\]</span></p>
+<p>独立な <span class="math inline">\(S\)</span> 個の抽出による平均の標準偏差は <span class="math inline">\(\sqrt{4/(45S)}\)</span> です。抽出数100なら約0.030、400なら約0.015です。この量は一回の計算で実現した誤差ではなく、同じ抽出数で計算を繰り返した場合の誤差のばらつきを表します。</p>
+</section>
+<section id="monte-carlo標準誤差" class="level3" data-number="31.1.2">
+<h3 data-number="31.1.2" class="anchored" data-anchor-id="monte-carlo標準誤差"><span class="header-section-number">31.1.2</span> Monte Carlo標準誤差</h3>
+<p>未知の <span class="math inline">\(\sigma^2\)</span> を不偏標本分散で推定します。</p>
+<p><span id="eq-nf-mc-se"><span class="math display">\[s_Y^2=\frac1{S-1}\sum_{i=1}^S(Y_i-\widehat I_S)^2,\qquad
+\widehat{\operatorname{MCSE}}(\widehat I_S)=\frac{s_Y}{\sqrt S}. \tag{31.2}\]</span></span></p>
+<p>大標本では、積分値に対する近似95%区間は <span class="math inline">\(\widehat I_S\pm1.96s_Y/\sqrt S\)</span> です。ここでの標本数は数値積分に使用する独立抽出の数であり、実証分析で観測された標本数とは異なります。</p>
+</section>
+<section id="数値例" class="level3" data-number="31.1.3">
+<h3 data-number="31.1.3" class="anchored" data-anchor-id="数値例"><span class="header-section-number">31.1.3</span> 数値例</h3>
+<p><span class="math inline">\(g(x)=x^2\)</span>、<span class="math inline">\(X\sim U(0,1)\)</span> とすると、</p>
+<p><span class="math display">\[I=\frac13,\qquad
+\sigma^2=E[X^4]-(E[X^2])^2=\frac15-\frac19=\frac4{45}.\]</span></p>
+<p><span class="math inline">\(S\)</span> 本の独立抽出による積分量を200回作り、その経験的RMSEと理論値 <span class="math inline">\(\sqrt{4/(45S)}\)</span> を比較します。</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-nf-mc-rate" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nf-mc-rate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08-monte-carlo-integration_files/figure-html/fig-nf-mc-rate-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="図&nbsp;31.1: Monte Carlo積分のRMSEと理論上の標準誤差"><img src="08-monte-carlo-integration_files/figure-html/fig-nf-mc-rate-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nf-mc-rate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;31.1: Monte Carlo積分のRMSEと理論上の標準誤差
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>コードを表示</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">experiment_rng</span>({</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">970003</span>L)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dcdp_table</span>(<span class="fu">as.data.frame</span>(<span class="fu">as.list</span>(<span class="fu">mc_stats</span>(<span class="fu">runif</span>(<span class="dv">1000</span>)<span class="sc">^</span><span class="dv">2</span>,<span class="at">truth=</span><span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>))))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_84rn66xhao979hg2lkte = TinyTable.createTableFunctions("tinytable_84rn66xhao979hg2lkte");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '1', j: 1 }, { i: '1', j: 2 }, { i: '1', j: 3 } ], css_id: 'tinytable_css_rv9opsfk2mds90k6hvpm',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 } ], css_id: 'tinytable_css_s8su04ywtfgt8ziewv1z',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_84rn66xhao979hg2lkte.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_84rn66xhao979hg2lkte td.tinytable_css_rv9opsfk2mds90k6hvpm, #tinytable_84rn66xhao979hg2lkte th.tinytable_css_rv9opsfk2mds90k6hvpm {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_84rn66xhao979hg2lkte td.tinytable_css_s8su04ywtfgt8ziewv1z, #tinytable_84rn66xhao979hg2lkte th.tinytable_css_s8su04ywtfgt8ziewv1z {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_84rn66xhao979hg2lkte" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">estimate</th>
+                <th scope="col" data-row="0" data-col="2">mcse</th>
+                <th scope="col" data-row="0" data-col="3">error</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">0.330</td>
+                  <td data-row="1" data-col="2">0.009</td>
+                  <td data-row="1" data-col="3">-0.003</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</section>
+</section>
+<section id="sec-nf-mc-categorical" class="level2" data-number="31.2">
+<h2 data-number="31.2" class="anchored" data-anchor-id="sec-nf-mc-categorical"><span class="header-section-number">31.2</span> 離散確率変数の生成</h2>
+<p><a href="01-nfxp-foundations.html#sec-nf-simulation" class="quarto-xref"><span>セクション 24.10</span></a> の逆分布関数法 <span class="citation" data-cites="judd1998">(<a href="../../references.html#ref-judd1998" role="doc-biblioref">Judd 1998, sec. 8.1</a>, p.&nbsp;289)</span> を有限状態の確率変数に適用します。確率 <span class="math inline">\(\Pr(X=j)=p_j\)</span>、<span class="math inline">\(j=1,\ldots,K\)</span> に対して <span class="math inline">\(C_j=\sum_{k=1}^jp_k\)</span>、<span class="math inline">\(C_0=0\)</span> とします。一様乱数 <span class="math inline">\(U\in[0,1)\)</span> から</p>
+<p><span class="math display">\[X=\min\{j:C_j&gt;U\}\]</span></p>
+<p>を生成すると、<span class="math inline">\(\Pr(X=j)=\Pr(C_{j-1}\le U&lt;C_j)=p_j\)</span> となります。区間の右端を含まない規約により、確率が零の状態は生成されません。Bernoulli変数は <span class="math inline">\(X=\mathbf 1\{U&lt;p\}\)</span> で生成できます。遷移行列 <span class="math inline">\(Q\)</span> に従うMarkov連鎖では現在状態 <span class="math inline">\(i\)</span> を与え、<span class="math inline">\(Q_{i,:}\)</span> にこの手順を適用します。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>コードを表示</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">experiment_rng</span>({</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">970004</span>L)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">.1</span>,<span class="fl">.3</span>,<span class="fl">.6</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  draws <span class="ot">&lt;-</span> <span class="fu">mc_categorical</span>(p,<span class="fu">runif</span>(<span class="dv">10000</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dcdp_table</span>(<span class="fu">data.frame</span>(<span class="at">State=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="at">Probability=</span>p,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Frequency=</span><span class="fu">tabulate</span>(draws,<span class="at">nbins=</span><span class="dv">3</span>)<span class="sc">/</span><span class="fu">length</span>(draws)))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-nf-mc-categorical" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-nf-mc-categorical-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;31.1: 三状態の離散分布からの抽出
+</figcaption>
+<div aria-describedby="tbl-nf-mc-categorical-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_lbi598dcfy88rp1vft1e = TinyTable.createTableFunctions("tinytable_lbi598dcfy88rp1vft1e");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '3', j: 1 }, { i: '3', j: 2 }, { i: '3', j: 3 } ], css_id: 'tinytable_css_drfnf04wdlznl85euaz5',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 } ], css_id: 'tinytable_css_gqcko4nyvljv4dyqv3np',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_lbi598dcfy88rp1vft1e.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_lbi598dcfy88rp1vft1e td.tinytable_css_drfnf04wdlznl85euaz5, #tinytable_lbi598dcfy88rp1vft1e th.tinytable_css_drfnf04wdlznl85euaz5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_lbi598dcfy88rp1vft1e td.tinytable_css_gqcko4nyvljv4dyqv3np, #tinytable_lbi598dcfy88rp1vft1e th.tinytable_css_gqcko4nyvljv4dyqv3np {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_lbi598dcfy88rp1vft1e" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">State</th>
+                <th scope="col" data-row="0" data-col="2">Probability</th>
+                <th scope="col" data-row="0" data-col="3">Frequency</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">1</td>
+                  <td data-row="1" data-col="2">0.100</td>
+                  <td data-row="1" data-col="3">0.100</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1">2</td>
+                  <td data-row="2" data-col="2">0.300</td>
+                  <td data-row="2" data-col="3">0.304</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">3</td>
+                  <td data-row="3" data-col="2">0.600</td>
+                  <td data-row="3" data-col="3">0.597</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="sec-nf-mc-variance-reduction" class="level2" data-number="31.3">
+<h2 data-number="31.3" class="anchored" data-anchor-id="sec-nf-mc-variance-reduction"><span class="header-section-number">31.3</span> 分散削減法</h2>
+<p>同じ積分を異なる確率変数の期待値で表すことができる場合、分散の小さい表現を用いると、少ない抽出数でより高い精度が得られます <span class="citation" data-cites="judd1998">(<a href="../../references.html#ref-judd1998" role="doc-biblioref">Judd 1998, sec. 8.2</a>, pp.&nbsp;292–294)</span>。</p>
+<section id="反対変量法antithetic-variates" class="level3" data-number="31.3.1">
+<h3 data-number="31.3.1" class="anchored" data-anchor-id="反対変量法antithetic-variates"><span class="header-section-number">31.3.1</span> 反対変量法（Antithetic Variates）</h3>
+<p><span class="math inline">\(U_i\sim U(0,1)\)</span> に対して <span class="math inline">\(1-U_i\)</span> も一様分布に従います。独立な <span class="math inline">\(S\)</span> 個の <span class="math inline">\(U_i\)</span> を使い、</p>
+<p><span class="math display">\[A_i=\frac{g(U_i)+g(1-U_i)}{2},\qquad
+\widehat I_{\mathrm{A}}=\frac1S\sum_{i=1}^S A_i\]</span></p>
+<p>とします。<span class="math inline">\(E[A_i]=I\)</span> であり、<span class="math inline">\(\sigma^2=\operatorname{Var}(g(U))\)</span> とすると、</p>
+<p><span class="math display">\[\operatorname{Var}(\widehat I_{\mathrm{A}})
+=\frac{\sigma^2+\operatorname{Cov}(g(U),g(1-U))}{2S}.\]</span></p>
+<p>独立な <span class="math inline">\(2S\)</span> 個の抽出を用いる積分量の分散は <span class="math inline">\(\sigma^2/(2S)\)</span> です。共分散が負であれば、同じ関数評価回数で反対変量法の分散が小さくなります。<span class="math inline">\(g\)</span> が単調なら、一方の関数値が大きくなると他方が小さくなるため、共分散は非正です。独立な <span class="math inline">\(U'\)</span> を用い、共分散を</p>
+<p><span class="math display">\[\frac12E[(g(U)-g(U'))(g(1-U)-g(1-U'))]\]</span></p>
+<p>と書けばこの符号が分かります。</p>
+<p><span class="math inline">\(g(u)=u^2\)</span> の場合、ペア平均は <span class="math inline">\(u^2-u+1/2\)</span> です。直接積分すると <span class="math inline">\(\operatorname{Var}(A_i)=1/180\)</span>、独立ペア平均の分散は <span class="math inline">\(2/45\)</span> なので、等しい関数評価回数で分散は <span class="math inline">\(1/8\)</span> 倍になります。標準誤差は <span class="math inline">\(2S\)</span> 個の関数値を独立とみなさず、<span class="math inline">\(S\)</span> 個のペア平均から計算します。</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-nf-mc-antithetic" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nf-mc-antithetic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08-monte-carlo-integration_files/figure-html/fig-nf-mc-antithetic-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="図&nbsp;31.2: 同じ関数評価回数での独立抽出と反対変量法の比較"><img src="08-monte-carlo-integration_files/figure-html/fig-nf-mc-antithetic-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nf-mc-antithetic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;31.2: 同じ関数評価回数での独立抽出と反対変量法の比較
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="制御変量法control-variates" class="level3" data-number="31.3.2">
+<h3 data-number="31.3.2" class="anchored" data-anchor-id="制御変量法control-variates"><span class="header-section-number">31.3.2</span> 制御変量法（Control Variates）</h3>
+<p><span class="math inline">\(Y=g(X)\)</span> と、期待値 <span class="math inline">\(\mu_C=E[C]\)</span> が既知の制御変量 <span class="math inline">\(C\)</span> を用います。定数 <span class="math inline">\(b\)</span> に対して <span class="math inline">\(Y-b(C-\mu_C)\)</span> は <span class="math inline">\(Y\)</span> と同じ期待値を持ちます。その分散は</p>
+<p><span class="math display">\[\operatorname{Var}(Y-b(C-\mu_C))
+=\sigma_Y^2-2b\operatorname{Cov}(Y,C)+b^2\sigma_C^2.\]</span></p>
+<p><span class="math inline">\(\sigma_C^2&gt;0\)</span> の場合、<span class="math inline">\(b\)</span> に関して微分すると</p>
+<p><span class="math display">\[b^*=\frac{\operatorname{Cov}(Y,C)}{\sigma_C^2},\qquad
+\operatorname{Var}(Y-b^*(C-\mu_C))
+=\sigma_Y^2(1-\rho_{YC}^2).\]</span></p>
+<p><span class="math inline">\(b=1\)</span> は、積分が既知の近似関数を被積分関数から差し引く方法に対応します。<span class="math inline">\(Y=U^2\)</span>、<span class="math inline">\(C=U\)</span> の例では <span class="math inline">\(\mu_C=1/2\)</span>、<span class="math inline">\(b^*=1\)</span> です。残差の分散は <span class="math inline">\(1/180\)</span> になります。</p>
+<p>制御変量の係数を導くため分散を <span class="math inline">\(V(b)\)</span> と書きます。</p>
+<p><span class="math display">\[V'(b)=-2\operatorname{Cov}(Y,C)+2b\sigma_C^2,\qquad
+V''(b)=2\sigma_C^2&gt;0.\]</span></p>
+<p>一階条件から最適な <span class="math inline">\(b\)</span> が得られます。<span class="math inline">\(Y=U^2,C=U\)</span> の例では共分散は <span class="math inline">\(E[U^3]-E[U^2]E[U]=1/4-1/6=1/12\)</span>、<span class="math inline">\(\operatorname{Var}(C)=1/12\)</span> です。従って <span class="math inline">\(b^*=1\)</span> で、補正後の変数 <span class="math inline">\(U^2-U+1/2\)</span> の期待値は <span class="math inline">\(1/3\)</span> のまま、分散は <span class="math inline">\(4/45-1/12=1/180\)</span> となります。</p>
+</section>
+<section id="重点サンプリングimportance-sampling" class="level3" data-number="31.3.3">
+<h3 data-number="31.3.3" class="anchored" data-anchor-id="重点サンプリングimportance-sampling"><span class="header-section-number">31.3.3</span> 重点サンプリング（Importance Sampling）</h3>
+<p><span class="math inline">\(I=\int_0^1g(x)dx\)</span> とし、<span class="math inline">\(g\)</span> が零でない領域で正の密度 <span class="math inline">\(q\)</span> を用います。</p>
+<p><span class="math display">\[I=\int_0^1\frac{g(x)}{q(x)}q(x)dx
+=E_q\left[\frac{g(X)}{q(X)}\right].\]</span></p>
+<p><span class="math inline">\(q\)</span> から独立に抽出して <span class="math inline">\(g(X_i)/q(X_i)\)</span> を平均する方法では、二次モーメントが有限なら分散は</p>
+<p><span class="math display">\[\frac1S\left(\int_0^1\frac{g(x)^2}{q(x)}dx-I^2\right)\]</span></p>
+<p>です。<span class="math inline">\(g\)</span> が非負で <span class="math inline">\(I&gt;0\)</span> なら <span class="math inline">\(q(x)=g(x)/I\)</span> で分散は零となりますが、この密度は未知の積分値に依存するため、実際には近い密度を選びます。<span class="math inline">\(g(x)=x^2\)</span>、<span class="math inline">\(q(x)=2x\)</span> の場合、<span class="math inline">\(X=\sqrt U\)</span> により生成し、<span class="math inline">\(g(X)/q(X)=X/2\)</span> を平均します。分散は <span class="math inline">\(1/(72S)\)</span> となります。</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-nf-mc-control-importance" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nf-mc-control-importance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08-monte-carlo-integration_files/figure-html/fig-nf-mc-control-importance-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="図&nbsp;31.3: 制御変量法と重点サンプリングによる積分量の標準誤差"><img src="08-monte-carlo-integration_files/figure-html/fig-nf-mc-control-importance-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nf-mc-control-importance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;31.3: 制御変量法と重点サンプリングによる積分量の標準誤差
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>重点サンプリングの例で <span class="math inline">\(q(x)=2x\)</span> の累積分布は <span class="math inline">\(Q(x)=x^2\)</span> なので、逆分布関数法から <span class="math inline">\(X=\sqrt U\)</span> です。補正後の値 <span class="math inline">\(X/2\)</span> の期待値と二次モーメントは</p>
+<p><span class="math display">\[E_q[X/2]=\int_0^1(x/2)2x\,dx=1/3,\qquad
+E_q[(X/2)^2]=\int_0^1(x^2/4)2x\,dx=1/8.\]</span></p>
+<p>よって一回の抽出の分散は <span class="math inline">\(1/8-1/9=1/72\)</span> です。独立な <span class="math inline">\(S\)</span> 回の平均ではさらに <span class="math inline">\(S\)</span> で割ります。分布を変えても補正により積分の対象は同じです。</p>
+</section>
+<section id="自己正規化重点サンプリング" class="level3" data-number="31.3.4">
+<h3 data-number="31.3.4" class="anchored" data-anchor-id="自己正規化重点サンプリング"><span class="header-section-number">31.3.4</span> 自己正規化重点サンプリング</h3>
+<p>目標分布の密度を <span class="math inline">\(p(x)\)</span>、抽出に使う密度を <span class="math inline">\(q(x)\)</span>、求めたい期待値を <span class="math inline">\(I=E_p[h(X)]\)</span> とします。<span class="math inline">\(p(x)&gt;0\)</span> となる領域ではほとんど至るところ <span class="math inline">\(q(x)&gt;0\)</span> と仮定し、<span class="math inline">\(w(x)=p(x)/q(x)\)</span> と置きます。<span class="math inline">\(X_i\)</span> を <span class="math inline">\(q\)</span> から独立に抽出すると <span class="math inline">\(E_q[w(X)]=1\)</span>、<span class="math inline">\(E_q[w(X)h(X)]=I\)</span> です。通常の重点サンプリングは後者の標本平均 <span class="math inline">\(\bar A_N=N^{-1}\sum_i w_i h(X_i)\)</span> です。有限標本で <span class="math inline">\(\bar B_N=N^{-1}\sum_i w_i\)</span> は必ずしも1になりません。</p>
+<p>自己正規化重点サンプリングでは</p>
+<p><span class="math display">\[\widetilde I_N=\frac{\bar A_N}{\bar B_N}
+=\sum_{i=1}^N\widetilde w_i h(X_i),
+\qquad \widetilde w_i=\frac{w_i}{\sum_jw_j}\]</span></p>
+<p>とします。分母が正である限り <span class="math inline">\(\widetilde w_i\ge0\)</span>、<span class="math inline">\(\sum_i\widetilde w_i=1\)</span> です。そのため定数関数 <span class="math inline">\(h(x)=c\)</span> の期待値は抽出数に関係なく厳密に <span class="math inline">\(c\)</span> になります。<span class="math inline">\(p\)</span> が未知の正規化定数を含む密度に比例する形で与えられる場合も、同じ定数が分子と分母に掛かって相殺されます。</p>
+<section id="一致性と有限標本でのバイアス" class="level4">
+<h4 class="anchored" data-anchor-id="一致性と有限標本でのバイアス">一致性と有限標本でのバイアス</h4>
+<p><span class="math inline">\(E_q[|wh|]&lt;\infty\)</span> とします。大数の法則で <span class="math inline">\(\bar A_N\to_p I\)</span>、<span class="math inline">\(\bar B_N\to_p1\)</span> です。正の分母で比を計算する関数は連続なので <span class="math inline">\(\widetilde I_N\to_p I\)</span> となります。有限標本では一般に <span class="math inline">\(E[\bar A_N/\bar B_N]\ne E[\bar A_N]/E[\bar B_N]\)</span> であり、不偏性は保証されません。</p>
+<p>例えば目標分布が二点 <span class="math inline">\(\{0,1\}\)</span> に確率 <span class="math inline">\((1/4,3/4)\)</span> を割り当て、抽出分布が <span class="math inline">\((1/2,1/2)\)</span>、<span class="math inline">\(h(x)=x\)</span> とします。重みは <span class="math inline">\(w(0)=1/2,w(1)=3/2\)</span>、目標期待値は <span class="math inline">\(I=3/4\)</span> です。抽出数1では <span class="math inline">\(\widetilde I_1=X_1\)</span> なので期待値は <span class="math inline">\(1/2\)</span> です。通常の推定量 <span class="math inline">\(w(X_1)X_1\)</span> の期待値は <span class="math inline">\((1/2)(3/2)=3/4\)</span> です。この例では自己正規化によって不偏性を失いますが、抽出数が増えれば真値へ収束します。<span class="math inline">\(q\)</span> が <span class="math inline">\(p\)</span> の零である領域にも質量を持つ場合は、すべての抽出で重みが零となることがあります。この場合に比は定義できないため、抽出分布と分母の正値性を確認します。</p>
+</section>
+<section id="漸近分布" class="level4">
+<h4 class="anchored" data-anchor-id="漸近分布">漸近分布</h4>
+<p><span class="math inline">\(A_i=w_i h(X_i),B_i=w_i\)</span> とし有限二次モーメントを仮定します。二変量の中心極限定理とDelta法を使うと、比 <span class="math inline">\(g(a,b)=a/b\)</span> の真値 <span class="math inline">\((I,1)\)</span> での微分は <span class="math inline">\((1,-I)\)</span> です。より直接的には</p>
+<p><span class="math display">\[\begin{aligned}
+\sqrt N(\widetilde I_N-I)
+&amp;=\frac{\sqrt N(\bar A_N-I\bar B_N)}{\bar B_N}\\
+&amp;=\frac{N^{-1/2}\sum_i w_i[h(X_i)-I]}{\bar B_N}.
+\end{aligned}\]</span></p>
+<p>分子の各項の期待値は <span class="math inline">\(I-I=0\)</span>、分母は1へ確率収束するので</p>
+<p><span class="math display">\[\sqrt N(\widetilde I_N-I)\xrightarrow{d}
+N(0,E_q[w(X)^2(h(X)-I)^2]).\]</span></p>
+<p>この分散は通常の重点サンプリングの <span class="math inline">\(\operatorname{Var}_q(wh)\)</span> と一般には異なり、常に小さくなるわけではありません。重みがごく一部の抽出に集中すると実質的な情報が少なくなります。</p>
+</section>
+<section id="遷移期待値と縮小性" class="level4">
+<h4 class="anchored" data-anchor-id="遷移期待値と縮小性">遷移期待値と縮小性</h4>
+<p>DCDPでは現在の状態と選択 <span class="math inline">\((x,a)\)</span> ごとの条件付き分布 <span class="math inline">\(p(y\mid x,a)\)</span> について <span class="math inline">\(E[v(Y)\mid x,a]\)</span> を計算します。異なる <span class="math inline">\((x,a)\)</span> に共通の抽出 <span class="math inline">\(Y_i\)</span> を使うなら、重み <span class="math inline">\(p(Y_i\mid x,a)/q(Y_i)\)</span> は現在状態と選択に応じて変わります。正規化した重みで近似期待値を <span class="math inline">\(M_Nv(x,a)=\sum_i\widetilde w_i(x,a)v(Y_i)\)</span> と定めると</p>
+<p><span class="math display">\[|M_Nv(x,a)-M_Nu(x,a)|
+\le\sum_i\widetilde w_i(x,a)|v(Y_i)-u(Y_i)|
+\le\|v-u\|_\infty.\]</span></p>
+<p>各重みの非負性と和が1である性質が最後の不等式に必要です。割引因子 <span class="math inline">\(\beta&lt;1\)</span> を掛けた期待価値の近似はこのノルムで縮小率 <span class="math inline">\(\beta\)</span> を維持します。この正規化の役割は、動的計画法のシミュレーションによる近似で重要になります <span class="citation" data-cites="kristensen2021smoothing">(<a href="../../references.html#ref-kristensen2021smoothing" role="doc-biblioref">Kristensen et al. 2021, sec. 3.1</a>, eqs. (3.2)–(3.4), p.&nbsp;332)</span>。</p>
+</section>
+</section>
+<section id="sec-nf-mc-conditional" class="level3" data-number="31.3.5">
+<h3 data-number="31.3.5" class="anchored" data-anchor-id="sec-nf-mc-conditional"><span class="header-section-number">31.3.5</span> 条件付きMonte Carlo法</h3>
+<p><span class="math inline">\(Y=g(X,Z)\)</span> の代わりに <span class="math inline">\(h(X)=E[Y\mid X]\)</span> を計算できるとします。反復期待値の法則から <span class="math inline">\(E[h(X)]=E[Y]\)</span> であり、全分散の公式から</p>
+<p><span class="math display">\[\operatorname{Var}(Y)
+=E[\operatorname{Var}(Y\mid X)]
++\operatorname{Var}(h(X)).\]</span></p>
+<p>従って <span class="math inline">\(h(X)\)</span> の標本平均は元の積分と同じ期待値を持ち、分散は増加しません <span class="citation" data-cites="asmussen2018conditional">(<a href="../../references.html#ref-asmussen2018conditional" role="doc-biblioref">Asmussen 2018, sec. 1</a>)</span>。例えば独立な <span class="math inline">\(U,V\sim U(0,1)\)</span> について <span class="math inline">\(Y=\mathbf1\{V&lt;U\}\)</span> とすると、<span class="math inline">\(h(U)=U\)</span> です。期待値はともに <span class="math inline">\(1/2\)</span> ですが、分散はそれぞれ <span class="math inline">\(1/4\)</span> と <span class="math inline">\(1/12\)</span> です。複数期の報酬が相互に依存する場合、各期の報酬だけを条件付き平均に置き換えることと、経路全体の報酬を同一の情報集合で条件付けることは異なります。全分散の公式による比較は条件付き期待値を取った対象に適用します。</p>
+</section>
+<section id="sec-nf-mc-crn" class="level3" data-number="31.3.6">
+<h3 data-number="31.3.6" class="anchored" data-anchor-id="sec-nf-mc-crn"><span class="header-section-number">31.3.6</span> 共通乱数法（Common Random Numbers）</h3>
+<p>二つの期待値の差 <span class="math inline">\(E[f(X)]-E[g(Y)]\)</span> を計算するとします。各反復内で共通の一様乱数から <span class="math inline">\(X\)</span> と <span class="math inline">\(Y\)</span> を生成し、差 <span class="math inline">\(D_i=f(X_i)-g(Y_i)\)</span> を計算します。独立な反復について</p>
+<p><span class="math display">\[\operatorname{Var}(\overline D)
+=\frac{\operatorname{Var}(f(X))+\operatorname{Var}(g(Y))
+-2\operatorname{Cov}(f(X),g(Y))}{S}.\]</span></p>
+<p>共分散が正なら独立抽出より分散が小さくなります <span class="citation" data-cites="glassermanyao1992">(<a href="../../references.html#ref-glassermanyao1992" role="doc-biblioref">Glasserman and Yao 1992, sec. 1</a>)</span>。例えば確率が0.6と0.3のBernoulli変数を比較すると、独立抽出では差の分散が <span class="math inline">\(0.6(0.4)+0.3(0.7)=0.45\)</span> です。共通の <span class="math inline">\(U\)</span> を用いれば差は <span class="math inline">\(\mathbf1\{0.3\le U&lt;0.6\}\)</span> となり、分散は <span class="math inline">\(0.3(0.7)=0.21\)</span> になります。</p>
+<div class="cell" data-layout-align="center">
+<div id="tbl-nf-mc-conditional-crn" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-nf-mc-conditional-crn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;31.2: 条件付きMonte Carlo法と共通乱数法（1,000抽出・200反復）
+</figcaption>
+<div aria-describedby="tbl-nf-mc-conditional-crn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_7mqirzamlm2vctpqug3u = TinyTable.createTableFunctions("tinytable_7mqirzamlm2vctpqug3u");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '4', j: 1 }, { i: '4', j: 2 }, { i: '4', j: 3 }, { i: '4', j: 4 }, { i: '4', j: 5 } ], css_id: 'tinytable_css_w8d0fxdbh7tanrbt5ffq',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 } ], css_id: 'tinytable_css_7jl7ac8pgq58k6o3koxp',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_7mqirzamlm2vctpqug3u.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_7mqirzamlm2vctpqug3u td.tinytable_css_w8d0fxdbh7tanrbt5ffq, #tinytable_7mqirzamlm2vctpqug3u th.tinytable_css_w8d0fxdbh7tanrbt5ffq {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_7mqirzamlm2vctpqug3u td.tinytable_css_7jl7ac8pgq58k6o3koxp, #tinytable_7mqirzamlm2vctpqug3u th.tinytable_css_7jl7ac8pgq58k6o3koxp {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_7mqirzamlm2vctpqug3u" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">Experiment</th>
+                <th scope="col" data-row="0" data-col="2">Method</th>
+                <th scope="col" data-row="0" data-col="3">Mean</th>
+                <th scope="col" data-row="0" data-col="4">Empirical SE</th>
+                <th scope="col" data-row="0" data-col="5">Theoretical SE</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">Common random numbers</td>
+                  <td data-row="1" data-col="2">Independent</td>
+                  <td data-row="1" data-col="3">0.302</td>
+                  <td data-row="1" data-col="4">0.023</td>
+                  <td data-row="1" data-col="5">0.021</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1">Common random numbers</td>
+                  <td data-row="2" data-col="2">Common draws</td>
+                  <td data-row="2" data-col="3">0.301</td>
+                  <td data-row="2" data-col="4">0.013</td>
+                  <td data-row="2" data-col="5">0.014</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">Conditional Monte Carlo</td>
+                  <td data-row="3" data-col="2">Indicator</td>
+                  <td data-row="3" data-col="3">0.498</td>
+                  <td data-row="3" data-col="4">0.015</td>
+                  <td data-row="3" data-col="5">0.016</td>
+                </tr>
+                <tr>
+                  <td data-row="4" data-col="1">Conditional Monte Carlo</td>
+                  <td data-row="4" data-col="2">Conditional mean</td>
+                  <td data-row="4" data-col="3">0.500</td>
+                  <td data-row="4" data-col="4">0.010</td>
+                  <td data-row="4" data-col="5">0.009</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-nf-mc-fixed-draws" class="level2" data-number="31.4">
+<h2 data-number="31.4" class="anchored" data-anchor-id="sec-nf-mc-fixed-draws"><span class="header-section-number">31.4</span> 固定したシミュレーションによる最適化</h2>
+<p>期待値で定義された目的関数 <span class="math inline">\(f(\theta)=E[g(\theta,Z)]\)</span> を最小化するとき、独立な <span class="math inline">\(Z_i\)</span> を一度生成し、同じ標本をすべての候補値で使用することで</p>
+<p><span class="math display">\[\widehat f_S(\theta)=\frac1S\sum_{i=1}^Sg(\theta,Z_i)\]</span></p>
+<p>という決定的な標本目的関数が得られます <span class="citation" data-cites="judd1998">(<a href="../../references.html#ref-judd1998" role="doc-biblioref">Judd 1998, sec. 8.5</a>, p.&nbsp;304)</span>。各関数評価で乱数を生成し直すと、目的関数の値の違いにシミュレーション誤差の違いも含まれます。固定した乱数を使用すれば、<a href="12-unconstrained-optimization.html#sec-nf-optimization" class="quarto-xref"><span>セクション 26.1</span></a> で解説した最適化法を標本目的関数に適用できます。ただし、離散的な状態や行動を生成する確率自体が <span class="math inline">\(\theta\)</span> に依存するときには、固定乱数でもシミュレータが不連続になり得ます。推定量の一様収束などについては <a href="07-maximum-likelihood.html#sec-nf-ml-consistency" class="quarto-xref"><span>セクション 33.3</span></a> を参照してください。</p>
+<section id="sec-nf-mc-optimizer-error" class="level3" data-number="31.4.1">
+<h3 data-number="31.4.1" class="anchored" data-anchor-id="sec-nf-mc-optimizer-error"><span class="header-section-number">31.4.1</span> 目的関数の近似誤差と最適化解の誤差</h3>
+<p>目的関数の期待値を正確に近似することと、その最小化点を正確に求めることは異なります。<span class="citation" data-cites="judd1998">Judd (<a href="../../references.html#ref-judd1998" role="doc-biblioref">1998, sec. 8.5</a>, pp.&nbsp;303–305, eqs. (8.5.1)–(8.5.5))</span> は、固定した乱数による目的関数の最適化を二つの例で説明しています。</p>
+<p>まず <span class="math inline">\(Z\sim U[0,1]\)</span> として <span class="math inline">\(E[(Z-x)^2]\)</span> を <span class="math inline">\(0\leq x\leq1\)</span> で最小化します。期待値を直接計算すると</p>
+<p><span class="math display">\[f(x)=\frac{1}{12}+\left(x-\frac12\right)^2,
+\qquad x^*=\frac12.\]</span></p>
+<p>一方、独立な乱数 <span class="math inline">\(Z_1,\ldots,Z_S\)</span> による標本目的関数は</p>
+<p><span class="math display">\[\widehat f_S(x)
+=\frac1S\sum_{s=1}^S(Z_s-\overline Z_S)^2
++(x-\overline Z_S)^2,
+\qquad
+\widehat x_S=\overline Z_S.\]</span></p>
+<p>したがって標本目的関数を厳密に最小化しても、解にはシミュレーション誤差が残ります。その平均二乗誤差は</p>
+<p><span class="math display">\[E[(\widehat x_S-x^*)^2]
+=\operatorname{Var}(\overline Z_S)=\frac{1}{12S}.\]</span></p>
+<p>また、真の目的関数で評価した損失は <span class="math inline">\(f(\widehat x_S)-f(x^*)=(\widehat x_S-x^*)^2\)</span> です。</p>
+<p>Juddのもう一つの例は、効用 <span class="math inline">\(u(c)=-\exp(-c)\)</span>、安全資産の収益 <span class="math inline">\(R\)</span>、危険資産の収益 <span class="math inline">\(Z\sim N(\mu,\sigma^2)\)</span> を用いるポートフォリオ選択です。危険資産の保有比率を <span class="math inline">\(\omega\)</span> とすると、正規分布の積率母関数から</p>
+<p><span class="math display">\[E[u((1-\omega)R+\omega Z)]
+=-\exp\left(-R-\omega(\mu-R)+\frac12\omega^2\sigma^2\right).\]</span></p>
+<p>これを <span class="math inline">\(\omega\in\mathbb R\)</span> で最大化した厳密解は <span class="math inline">\(\omega^*=(\mu-R)/\sigma^2\)</span> です。シミュレーションでは、期待効用を標本平均で置き換えて <span class="math inline">\(\widehat\omega_S\)</span> を求めます。Table 8.2 では、<span class="math inline">\(S=10{,}000\)</span> のとき、真の最適点における期待効用の推定値の相対標準偏差は約 <span class="math inline">\(0.25\%\)</span> ですが、最適保有比率の相対標準偏差は約 <span class="math inline">\(4.3\%\)</span> です。</p>
+<p>この例では、期待値の近似精度だけでは解の精度を判断できません。乱数の標本サイズを変えて得られる目的関数値と最適化解の変動を別々に評価します。さらに、固定した標本目的関数をどの程度正確に最適化できたかは、シミュレーションによる解の誤差とは区別します（<a href="01-nfxp-foundations.html#sec-nf-errors" class="quarto-xref"><span>セクション 24.3</span></a>）。</p>
+</section>
+</section>
+<section id="sec-nf-mc-regeneration" class="level2" data-number="31.5">
+<h2 data-number="31.5" class="anchored" data-anchor-id="sec-nf-mc-regeneration"><span class="header-section-number">31.5</span> Markov過程の報酬と復帰時間</h2>
+<section id="初回到達時間" class="level3" data-number="31.5.1">
+<h3 data-number="31.5.1" class="anchored" data-anchor-id="初回到達時間"><span class="header-section-number">31.5.1</span> 初回到達時間</h3>
+<p>有限状態Markov連鎖の遷移行列を <span class="math inline">\(Q\)</span>、各状態での有界報酬を <span class="math inline">\(r(x)\)</span>、割引因子を <span class="math inline">\(0&lt;\beta&lt;1\)</span> とします。初期状態 <span class="math inline">\(i\)</span> から状態 <span class="math inline">\(j\)</span> へ初めて到達する時点を</p>
+<p><span class="math display">\[\tau_j=\inf\{t\ge1:X_t=j\}\]</span></p>
+<p>と定義します。<span class="math inline">\(i=j\)</span> の場合は最初の復帰時間です <span class="citation" data-cites="gallager2011markov">(<a href="../../references.html#ref-gallager2011markov" role="doc-biblioref">Gallager 2011, sec. 5.1.1</a>)</span>。初回到達確率を <span class="math inline">\(f_{ij}(n)=\Pr_i(\tau_j=n)\)</span> とすると、最初の遷移について条件付けることにより、</p>
+<p><span class="math display">\[f_{ij}(1)=Q_{ij},\qquad
+f_{ij}(n)=\sum_{k\ne j}Q_{ik}f_{kj}(n-1),\quad n\ge2.\]</span></p>
+<p>和から状態 <span class="math inline">\(j\)</span> を除くのは、第1期に <span class="math inline">\(j\)</span> へ到達した経路を第2期以降の初回到達として数えないためです。時点 <span class="math inline">\(n\)</span> までに到達する確率は <span class="math inline">\(\sum_{s=1}^n f_{ij}(s)\)</span> であり、その極限が1であることがほとんど確実な到達の条件です。<span class="math inline">\(i=j\)</span> のときはこの条件によって状態の再帰性が定義されます。</p>
+<p>初回到達前の割引報酬 <span class="math inline">\(R_j\)</span> と割引係数 <span class="math inline">\(D_j\)</span> を</p>
+<p><span class="math display">\[R_j=\sum_{t=0}^{\tau_j-1}\beta^t r(X_t),\qquad
+D_j=\beta^{\tau_j}\]</span></p>
+<p>とします。到達がほとんど確実に生じる場合、到達後の状態は <span class="math inline">\(j\)</span> であり、Markov性により将来の条件付き分布はそれ以前の経路に依存しません。価値 <span class="math inline">\(V(i)=E_i[\sum_{t=0}^\infty\beta^t r(X_t)]\)</span> は</p>
+<p><span class="math display">\[V(i)=E_i[R_j]+E_i[D_j]V(j)\]</span></p>
+<p>と表現できます。</p>
+</section>
+<section id="復帰周期のシミュレーション" class="level3" data-number="31.5.2">
+<h3 data-number="31.5.2" class="anchored" data-anchor-id="復帰周期のシミュレーション"><span class="header-section-number">31.5.2</span> 復帰周期のシミュレーション</h3>
+<p>再帰的な状態 <span class="math inline">\(j\)</span> から開始すると、連続する復帰間の経路は同一の分布を持ち、相互に独立になります。この復帰時点による再生の性質を利用し、<span class="math inline">\(i=j\)</span> の上式を解くと、</p>
+<p><span id="eq-nf-mc-renewal-ratio"><span class="math display">\[V(j)=\frac{E_j[R_j]}{1-E_j[D_j]}. \tag{31.3}\]</span></span></p>
+<p>計算では初期状態を <span class="math inline">\(j\)</span> に固定し、現在状態の報酬にその時点の割引係数を掛けて加算した後、次の状態を抽出します。状態 <span class="math inline">\(j\)</span> に戻った時点で周期を終了し、その時点の報酬は次の周期に含めます。独立に生成した <span class="math inline">\(S\)</span> 個の周期の報酬と割引係数を <span class="math inline">\((R_s,D_s)\)</span> とすれば、</p>
+<p><span class="math display">\[\widehat V_S=\frac{\overline R_S}{1-\overline D_S}.\]</span></p>
+<p><span class="math inline">\(\tau_j\ge1\)</span> なので <span class="math inline">\(D_j\le\beta&lt;1\)</span> であり、有界報酬なら大数の法則によってこの推定量は <span class="math inline">\(V(j)\)</span> に収束します。周期ごとの比 <span class="math inline">\(R_s/(1-D_s)\)</span> の平均とは一般に一致しません。<span class="math inline">\(\widehat V_S\)</span> の標準誤差はデルタ法により求められます。写像 <span class="math inline">\(h(a,d)=a/(1-d)\)</span> の勾配は <span class="math inline">\((1,V(j))/(1-E_j[D_j])\)</span> なので、</p>
+<p><span class="math display">\[\sqrt S(\widehat V_S-V(j))
+\xrightarrow{d}
+N\left(0,\frac{\operatorname{Var}(R_j+V(j)D_j)}{(1-E_j[D_j])^2}\right).\]</span></p>
+<p>標本標準偏差を <span class="math inline">\(\operatorname{sd}(R_s+\widehat V_SD_s)\)</span> とすると、MCSEの近似はこれを <span class="math inline">\((1-\overline D_S)\sqrt S\)</span> で除した値です。</p>
+</section>
+<section id="二状態の例" class="level3" data-number="31.5.3">
+<h3 data-number="31.5.3" class="anchored" data-anchor-id="二状態の例"><span class="header-section-number">31.5.3</span> 二状態の例</h3>
+<p>次の遷移行列と報酬を考えます。</p>
+<p><span class="math display">\[Q=\begin{pmatrix}1/2&amp;1/2\\1&amp;0\end{pmatrix},\qquad
+r=\begin{pmatrix}0\\1\end{pmatrix}.\]</span></p>
+<p>状態1からは確率 <span class="math inline">\(1/2\)</span> で1期後に復帰し、残りの確率で状態2を経て2期後に復帰します。従って <span class="math inline">\((R,D)\)</span> は <span class="math inline">\((0,\beta)\)</span> または <span class="math inline">\((\beta,\beta^2)\)</span> を等確率で取ります。式 <a href="#eq-nf-mc-renewal-ratio" class="quarto-xref">式&nbsp;<span>31.3</span></a> は</p>
+<p><span class="math display">\[V(1)=\frac{\beta/2}{1-(\beta+\beta^2)/2}\]</span></p>
+<p>を与えます。これは <a href="01-nfxp-foundations.html#sec-nf-neumann" class="quarto-xref"><span>セクション 24.7</span></a> の線形方程式 <span class="math inline">\((I-\beta Q)V=r\)</span> の解と一致します。一方、周期ごとの比の期待値は <span class="math inline">\(\beta/[2(1-\beta^2)]\)</span> です。<span class="math inline">\(\beta=0.95\)</span> として両者を比較します。</p>
+<div class="cell" data-layout-align="center">
+<div id="tbl-nf-mc-regeneration" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-nf-mc-regeneration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;31.3: 線形方程式と復帰周期による価値の計算
+</figcaption>
+<div aria-describedby="tbl-nf-mc-regeneration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_ky5obl7ytpobb9p9hylq = TinyTable.createTableFunctions("tinytable_ky5obl7ytpobb9p9hylq");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '3', j: 1 }, { i: '3', j: 2 }, { i: '3', j: 3 } ], css_id: 'tinytable_css_80jt4yhr8b0ihs7agiaw',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 } ], css_id: 'tinytable_css_n3ho2h8ee5td1fl5g6xg',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_ky5obl7ytpobb9p9hylq.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_ky5obl7ytpobb9p9hylq td.tinytable_css_80jt4yhr8b0ihs7agiaw, #tinytable_ky5obl7ytpobb9p9hylq th.tinytable_css_80jt4yhr8b0ihs7agiaw {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_ky5obl7ytpobb9p9hylq td.tinytable_css_n3ho2h8ee5td1fl5g6xg, #tinytable_ky5obl7ytpobb9p9hylq th.tinytable_css_n3ho2h8ee5td1fl5g6xg {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_ky5obl7ytpobb9p9hylq" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">Method</th>
+                <th scope="col" data-row="0" data-col="2">Value</th>
+                <th scope="col" data-row="0" data-col="3">MCSE</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">Exact linear system</td>
+                  <td data-row="1" data-col="2">6.441</td>
+                  <td data-row="1" data-col="3">NA</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1">Ratio of means</td>
+                  <td data-row="2" data-col="2">6.388</td>
+                  <td data-row="2" data-col="3">0.139</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">Mean of ratios</td>
+                  <td data-row="3" data-col="2">4.813</td>
+                  <td data-row="3" data-col="3">NA</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-nf-mc-regeneration" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nf-mc-regeneration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="08-monte-carlo-integration_files/figure-html/fig-nf-mc-regeneration-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="図&nbsp;31.4: 復帰周期数と真の割引価値からのRMSE"><img src="08-monte-carlo-integration_files/figure-html/fig-nf-mc-regeneration-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nf-mc-regeneration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;31.4: 復帰周期数と真の割引価値からのRMSE
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>復帰周期の比を個別に計算して平均する方法では、周期数を増やしても異なる期待値に収束します。再生時点を利用した評価と固定期間の打切りは異なる近似です。</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-asmussen2018conditional" class="csl-entry" role="listitem">
+Asmussen, Søren. 2018. <span>“Conditional Monte Carlo for Sums, with Applications to Insurance and Finance”</span>. <em>Annals of Actuarial Science</em> 12 (2): 455–78. <a href="https://doi.org/10.1017/S1748499517000252">https://doi.org/10.1017/S1748499517000252</a>.
+</div>
+<div id="ref-gallager2011markov" class="csl-entry" role="listitem">
+Gallager, Robert G. 2011. <em>Discrete Stochastic Processes: Countable-State Markov Chains</em>. <a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/01d0892549619cb25d928f15ec7230ed_MIT6_262S11_chap05.pdf">https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/01d0892549619cb25d928f15ec7230ed_MIT6_262S11_chap05.pdf</a>.
+</div>
+<div id="ref-glassermanyao1992" class="csl-entry" role="listitem">
+Glasserman, Paul, and David D. Yao. 1992. <span>“Some Guidelines and Guarantees for Common Random Numbers”</span>. <em>Management Science</em> 38 (6): 884–908. <a href="https://doi.org/10.1287/mnsc.38.6.884">https://doi.org/10.1287/mnsc.38.6.884</a>.
+</div>
+<div id="ref-judd1998" class="csl-entry" role="listitem">
+Judd, Kenneth L. 1998. <em>Numerical Methods in Economics</em>. MIT Press.
+</div>
+<div id="ref-kristensen2021smoothing" class="csl-entry" role="listitem">
+Kristensen, Dennis, Patrick K. Mogensen, Jong Myun Moon, and Bertel Schjerning. 2021. <span>“Solving Dynamic Discrete Choice Models Using Smoothing and Sieve Methods”</span>. <em>Journal of Econometrics</em> 223 (2): 328–60. <a href="https://doi.org/10.1016/j.jeconom.2020.02.007">https://doi.org/10.1016/j.jeconom.2020.02.007</a>.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "（新しいタブで開きます）";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var opensNewContext = (link) => {
+        var target = (link.getAttribute("target") || "").toLowerCase();
+        return target !== "" && !["_self", "_parent", "_top"].includes(target);
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+        if (opensNewContext(link)) {
+          describeNewWindow(link);
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="../../lesson/foundations/10-function-approximation.html" class="pagination-link" aria-label="関数近似と射影">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">関数近似と射影</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../lesson/foundations/06-dynamic-programming.html" class="pagination-link" aria-label="動的計画法">
+        <span class="nav-page-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">動的計画法</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">ソースコード</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Monte Carlo Integration and Simulation {#sec-nf-mc}</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>標本平均の分散と大数の法則・中心極限定理（@sec-stat-sampling、@sec-stat-asymptotic）を数値積分に適用します。</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>@sec-stat-random で定義した期待値を、積分または確率加重和として計算します。本章では乱数を用いる標本平均によってその期待値を近似します。</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>数値積分では、被積分関数をいくつかの点で評価して積分を近似します。Monte Carlo法では評価点を確率分布から抽出し、その標本平均で期待値を近似します <span class="co">[</span><span class="ot">@judd1998, §8.2, pp. 292–294</span><span class="co">]</span>。本章では積分誤差の評価、乱数による離散状態の生成、分散削減およびMarkov過程のシミュレーションを扱います。</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup-mc-foundations</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tinytable)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(file <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"experiment_pipeline"</span>,<span class="st">"monte_carlo_foundations"</span>,<span class="st">"parquet_io"</span>,<span class="st">"visualization"</span>))</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">source</span>(<span class="fu">file.path</span>(<span class="st">"R"</span>,<span class="fu">paste0</span>(file,<span class="st">".R"</span>)))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_dcdp</span>())</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>input <span class="ot">&lt;-</span> <span class="st">"static/data/teaching/monte_carlo_foundations.parquet"</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">cache.extra=</span>tools<span class="sc">::</span><span class="fu">md5sum</span>(<span class="fu">c</span>(input,<span class="st">"R/experiment_pipeline.R"</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="st">"R/monte_carlo_foundations.R"</span>,<span class="st">"R/parquet_io.R"</span>,<span class="st">"R/visualization.R"</span>)))</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>evidence <span class="ot">&lt;-</span> <span class="fu">read_table_parquet</span>(input,<span class="fu">c</span>(<span class="st">"experiment"</span>,<span class="st">"method"</span>,<span class="st">"S"</span>))</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="fu">mc_foundation_validate</span>(evidence)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="fu">## Monte Carlo積分 {#sec-nf-mc-integration}</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>確率変数 $X$ の分布を $F$ とし、可積分な関数 $g$ の期待値を</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>I=\int g(x)dF(x)=E<span class="co">[</span><span class="ot">g(X)</span><span class="co">]</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>とします。例えば $X\sim U(0,1)$ であれば $I=\int_0^1g(x)dx$ です。$X_1,\ldots,X_S$ を $F$ から独立同分布に抽出し、$Y_i=g(X_i)$ とおきます。Monte Carlo積分量は</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>\widehat I_S=\frac1S\sum_{i=1}^S Y_i</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>$$ {#eq-nf-mc-estimator}</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>です。</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="fu">### 一致性と収束速度</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>$E|Y_i|&lt;\infty$ なら、大数の強法則により $\widehat I_S\to I$ がほとんど確実に成立します。さらに $\sigma^2=\operatorname{Var}(Y_i)&lt;\infty$ なら、</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">\widehat I_S</span><span class="co">]</span>=I,\qquad</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}(\widehat I_S)</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>=\frac{1}{S^2}\sum_{i=1}^S\operatorname{Var}(Y_i)</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>=\frac{\sigma^2}{S}.</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>ここで独立性により異なる抽出間の共分散が零になることを用いました。従って平均二乗誤差は $\sigma^2/S$、その平方根は $\sigma/\sqrt S$ です。$\sigma^2&gt;0$ のとき中心極限定理から</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>\sqrt S(\widehat I_S-I)\xrightarrow{d}N(0,\sigma^2).</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>Monte Carlo積分の誤差は確率的であり、$O_p(S^{-1/2})$ です。標準誤差を半分にするには独立抽出数を4倍にします。</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>例えば $g(x)=x^2$、$X\sim U(0,1)$ なら</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>I=\int_0^1x^2\,dx=1/3,\qquad</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>\sigma^2=E<span class="co">[</span><span class="ot">X^4</span><span class="co">]</span>-E<span class="co">[</span><span class="ot">X^2</span><span class="co">]</span>^2=1/5-1/9=4/45.</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>独立な $S$ 個の抽出による平均の標準偏差は $\sqrt{4/(45S)}$ です。抽出数100なら約0.030、400なら約0.015です。この量は一回の計算で実現した誤差ではなく、同じ抽出数で計算を繰り返した場合の誤差のばらつきを表します。</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a><span class="fu">### Monte Carlo標準誤差</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>未知の $\sigma^2$ を不偏標本分散で推定します。</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>s_Y^2=\frac1{S-1}\sum_{i=1}^S(Y_i-\widehat I_S)^2,\qquad</span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>\widehat{\operatorname{MCSE}}(\widehat I_S)=\frac{s_Y}{\sqrt S}.</span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>$$ {#eq-nf-mc-se}</span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>大標本では、積分値に対する近似95%区間は $\widehat I_S\pm1.96s_Y/\sqrt S$ です。ここでの標本数は数値積分に使用する独立抽出の数であり、実証分析で観測された標本数とは異なります。</span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a><span class="fu">### 数値例</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>$g(x)=x^2$、$X\sim U(0,1)$ とすると、</span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>I=\frac13,\qquad</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>\sigma^2=E<span class="co">[</span><span class="ot">X^4</span><span class="co">]</span>-(E<span class="co">[</span><span class="ot">X^2</span><span class="co">]</span>)^2=\frac15-\frac19=\frac4{45}.</span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a>$S$ 本の独立抽出による積分量を200回作り、その経験的RMSEと理論値 $\sqrt{4/(45S)}$ を比較します。</span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-nf-mc-rate</span></span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: Monte Carlo積分のRMSEと理論上の標準誤差</span></span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.2</span></span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">subset</span>(evidence,experiment<span class="sc">==</span><span class="st">"Integration"</span>)</span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(z,<span class="fu">aes</span>(S))<span class="sc">+</span></span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y=</span>rmse,<span class="at">color=</span><span class="st">"Empirical RMSE"</span>,<span class="at">linetype=</span><span class="st">"Empirical RMSE"</span>))<span class="sc">+</span></span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y=</span>rmse,<span class="at">color=</span><span class="st">"Empirical RMSE"</span>))<span class="sc">+</span></span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y=</span>theoretical_se,<span class="at">color=</span><span class="st">"Theoretical SE"</span>,<span class="at">linetype=</span><span class="st">"Theoretical SE"</span>))<span class="sc">+</span></span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values=</span><span class="fu">c</span>(<span class="st">"Empirical RMSE"</span><span class="ot">=</span>okabe_ito[<span class="dv">5</span>],<span class="st">"Theoretical SE"</span><span class="ot">=</span>okabe_ito[<span class="dv">8</span>]),<span class="at">name=</span><span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values=</span><span class="fu">c</span>(<span class="st">"Empirical RMSE"</span><span class="ot">=</span><span class="st">"solid"</span>,<span class="st">"Theoretical SE"</span><span class="ot">=</span><span class="st">"dashed"</span>),<span class="at">name=</span><span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks=</span><span class="fu">c</span>(<span class="dv">10</span>,<span class="dv">100</span>,<span class="dv">1000</span>),<span class="at">labels=</span>dcdp_count)<span class="sc">+</span></span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">labels=</span>dcdp_number)<span class="sc">+</span><span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Number of draws"</span>,<span class="at">y=</span><span class="st">"RMSE or standard error"</span>)</span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a><span class="fu">experiment_rng</span>({</span>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">970003</span>L)</span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dcdp_table</span>(<span class="fu">as.data.frame</span>(<span class="fu">as.list</span>(<span class="fu">mc_stats</span>(<span class="fu">runif</span>(<span class="dv">1000</span>)<span class="sc">^</span><span class="dv">2</span>,<span class="at">truth=</span><span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>))))</span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a><span class="fu">## 離散確率変数の生成 {#sec-nf-mc-categorical}</span></span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>@sec-nf-simulation の逆分布関数法 <span class="co">[</span><span class="ot">@judd1998, §8.1, p. 289</span><span class="co">]</span> を有限状態の確率変数に適用します。確率 $\Pr(X=j)=p_j$、$j=1,\ldots,K$ に対して $C_j=\sum_{k=1}^jp_k$、$C_0=0$ とします。一様乱数 $U\in[0,1)$ から</span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>X=\min<span class="sc">\{</span>j:C_j&gt;U<span class="sc">\}</span></span>
+<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>を生成すると、$\Pr(X=j)=\Pr(C_{j-1}\le U&lt;C_j)=p_j$ となります。区間の右端を含まない規約により、確率が零の状態は生成されません。Bernoulli変数は $X=\mathbf 1<span class="sc">\{</span>U&lt;p<span class="sc">\}</span>$ で生成できます。遷移行列 $Q$ に従うMarkov連鎖では現在状態 $i$ を与え、$Q_{i,:}$ にこの手順を適用します。</span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-nf-mc-categorical</span></span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: 三状態の離散分布からの抽出</span></span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a><span class="fu">experiment_rng</span>({</span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">970004</span>L)</span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">.1</span>,<span class="fl">.3</span>,<span class="fl">.6</span>)</span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>  draws <span class="ot">&lt;-</span> <span class="fu">mc_categorical</span>(p,<span class="fu">runif</span>(<span class="dv">10000</span>))</span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dcdp_table</span>(<span class="fu">data.frame</span>(<span class="at">State=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="at">Probability=</span>p,</span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a>    <span class="at">Frequency=</span><span class="fu">tabulate</span>(draws,<span class="at">nbins=</span><span class="dv">3</span>)<span class="sc">/</span><span class="fu">length</span>(draws)))</span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a><span class="fu">## 分散削減法 {#sec-nf-mc-variance-reduction}</span></span>
+<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>同じ積分を異なる確率変数の期待値で表すことができる場合、分散の小さい表現を用いると、少ない抽出数でより高い精度が得られます <span class="co">[</span><span class="ot">@judd1998, §8.2, pp. 292–294</span><span class="co">]</span>。</span>
+<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1"></a><span class="fu">### 反対変量法（Antithetic Variates）</span></span>
+<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1"></a>$U_i\sim U(0,1)$ に対して $1-U_i$ も一様分布に従います。独立な $S$ 個の $U_i$ を使い、</span>
+<span id="cb3-155"><a href="#cb3-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-156"><a href="#cb3-156" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-157"><a href="#cb3-157" aria-hidden="true" tabindex="-1"></a>A_i=\frac{g(U_i)+g(1-U_i)}{2},\qquad</span>
+<span id="cb3-158"><a href="#cb3-158" aria-hidden="true" tabindex="-1"></a>\widehat I_{\mathrm{A}}=\frac1S\sum_{i=1}^S A_i</span>
+<span id="cb3-159"><a href="#cb3-159" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-160"><a href="#cb3-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-161"><a href="#cb3-161" aria-hidden="true" tabindex="-1"></a>とします。$E<span class="co">[</span><span class="ot">A_i</span><span class="co">]</span>=I$ であり、$\sigma^2=\operatorname{Var}(g(U))$ とすると、</span>
+<span id="cb3-162"><a href="#cb3-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-163"><a href="#cb3-163" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-164"><a href="#cb3-164" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}(\widehat I_{\mathrm{A}})</span>
+<span id="cb3-165"><a href="#cb3-165" aria-hidden="true" tabindex="-1"></a>=\frac{\sigma^2+\operatorname{Cov}(g(U),g(1-U))}{2S}.</span>
+<span id="cb3-166"><a href="#cb3-166" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-167"><a href="#cb3-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-168"><a href="#cb3-168" aria-hidden="true" tabindex="-1"></a>独立な $2S$ 個の抽出を用いる積分量の分散は $\sigma^2/(2S)$ です。共分散が負であれば、同じ関数評価回数で反対変量法の分散が小さくなります。$g$ が単調なら、一方の関数値が大きくなると他方が小さくなるため、共分散は非正です。独立な $U'$ を用い、共分散を</span>
+<span id="cb3-169"><a href="#cb3-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-170"><a href="#cb3-170" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-171"><a href="#cb3-171" aria-hidden="true" tabindex="-1"></a>\frac12E<span class="co">[</span><span class="ot">(g(U)-g(U'))(g(1-U)-g(1-U'))</span><span class="co">]</span></span>
+<span id="cb3-172"><a href="#cb3-172" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-173"><a href="#cb3-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-174"><a href="#cb3-174" aria-hidden="true" tabindex="-1"></a>と書けばこの符号が分かります。</span>
+<span id="cb3-175"><a href="#cb3-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-176"><a href="#cb3-176" aria-hidden="true" tabindex="-1"></a>$g(u)=u^2$ の場合、ペア平均は $u^2-u+1/2$ です。直接積分すると $\operatorname{Var}(A_i)=1/180$、独立ペア平均の分散は $2/45$ なので、等しい関数評価回数で分散は $1/8$ 倍になります。標準誤差は $2S$ 個の関数値を独立とみなさず、$S$ 個のペア平均から計算します。</span>
+<span id="cb3-177"><a href="#cb3-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-180"><a href="#cb3-180" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-181"><a href="#cb3-181" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-nf-mc-antithetic</span></span>
+<span id="cb3-182"><a href="#cb3-182" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: 同じ関数評価回数での独立抽出と反対変量法の比較</span></span>
+<span id="cb3-183"><a href="#cb3-183" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb3-184"><a href="#cb3-184" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.2</span></span>
+<span id="cb3-185"><a href="#cb3-185" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">subset</span>(evidence,experiment<span class="sc">==</span><span class="st">"Antithetic"</span>)</span>
+<span id="cb3-186"><a href="#cb3-186" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(z,<span class="fu">aes</span>(<span class="dv">2</span><span class="sc">*</span>S,sd,<span class="at">color=</span>method,<span class="at">linetype=</span>method))<span class="sc">+</span></span>
+<span id="cb3-187"><a href="#cb3-187" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>()<span class="sc">+</span><span class="fu">geom_point</span>()<span class="sc">+</span></span>
+<span id="cb3-188"><a href="#cb3-188" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values=</span><span class="fu">c</span>(<span class="st">"Independent pairs"</span><span class="ot">=</span>okabe_ito[<span class="dv">5</span>],<span class="st">"Antithetic pairs"</span><span class="ot">=</span>okabe_ito[<span class="dv">6</span>]),<span class="at">name=</span><span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb3-189"><a href="#cb3-189" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values=</span><span class="fu">c</span>(<span class="st">"Independent pairs"</span><span class="ot">=</span><span class="st">"solid"</span>,<span class="st">"Antithetic pairs"</span><span class="ot">=</span><span class="st">"dashed"</span>),<span class="at">name=</span><span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb3-190"><a href="#cb3-190" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks=</span><span class="fu">c</span>(<span class="dv">20</span>,<span class="dv">200</span>,<span class="dv">2000</span>),<span class="at">labels=</span>dcdp_count)<span class="sc">+</span><span class="fu">scale_y_log10</span>(<span class="at">labels=</span>dcdp_number)<span class="sc">+</span></span>
+<span id="cb3-191"><a href="#cb3-191" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Number of function evaluations"</span>,<span class="at">y=</span><span class="st">"Empirical standard error"</span>)</span>
+<span id="cb3-192"><a href="#cb3-192" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-193"><a href="#cb3-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-194"><a href="#cb3-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-195"><a href="#cb3-195" aria-hidden="true" tabindex="-1"></a><span class="fu">### 制御変量法（Control Variates）</span></span>
+<span id="cb3-196"><a href="#cb3-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-197"><a href="#cb3-197" aria-hidden="true" tabindex="-1"></a>$Y=g(X)$ と、期待値 $\mu_C=E<span class="co">[</span><span class="ot">C</span><span class="co">]</span>$ が既知の制御変量 $C$ を用います。定数 $b$ に対して $Y-b(C-\mu_C)$ は $Y$ と同じ期待値を持ちます。その分散は</span>
+<span id="cb3-198"><a href="#cb3-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-199"><a href="#cb3-199" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-200"><a href="#cb3-200" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}(Y-b(C-\mu_C))</span>
+<span id="cb3-201"><a href="#cb3-201" aria-hidden="true" tabindex="-1"></a>=\sigma_Y^2-2b\operatorname{Cov}(Y,C)+b^2\sigma_C^2.</span>
+<span id="cb3-202"><a href="#cb3-202" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-203"><a href="#cb3-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-204"><a href="#cb3-204" aria-hidden="true" tabindex="-1"></a>$\sigma_C^2&gt;0$ の場合、$b$ に関して微分すると</span>
+<span id="cb3-205"><a href="#cb3-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-206"><a href="#cb3-206" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-207"><a href="#cb3-207" aria-hidden="true" tabindex="-1"></a>b^*=\frac{\operatorname{Cov}(Y,C)}{\sigma_C^2},\qquad</span>
+<span id="cb3-208"><a href="#cb3-208" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}(Y-b^*(C-\mu_C))</span>
+<span id="cb3-209"><a href="#cb3-209" aria-hidden="true" tabindex="-1"></a>=\sigma_Y^2(1-\rho_{YC}^2).</span>
+<span id="cb3-210"><a href="#cb3-210" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-211"><a href="#cb3-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-212"><a href="#cb3-212" aria-hidden="true" tabindex="-1"></a>$b=1$ は、積分が既知の近似関数を被積分関数から差し引く方法に対応します。$Y=U^2$、$C=U$ の例では $\mu_C=1/2$、$b^*=1$ です。残差の分散は $1/180$ になります。</span>
+<span id="cb3-213"><a href="#cb3-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-214"><a href="#cb3-214" aria-hidden="true" tabindex="-1"></a>制御変量の係数を導くため分散を $V(b)$ と書きます。</span>
+<span id="cb3-215"><a href="#cb3-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-216"><a href="#cb3-216" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-217"><a href="#cb3-217" aria-hidden="true" tabindex="-1"></a>V'(b)=-2\operatorname{Cov}(Y,C)+2b\sigma_C^2,\qquad</span>
+<span id="cb3-218"><a href="#cb3-218" aria-hidden="true" tabindex="-1"></a>V''(b)=2\sigma_C^2&gt;0.</span>
+<span id="cb3-219"><a href="#cb3-219" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-220"><a href="#cb3-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-221"><a href="#cb3-221" aria-hidden="true" tabindex="-1"></a>一階条件から最適な $b$ が得られます。$Y=U^2,C=U$ の例では共分散は $E<span class="co">[</span><span class="ot">U^3</span><span class="co">]</span>-E<span class="co">[</span><span class="ot">U^2</span><span class="co">]</span>E<span class="co">[</span><span class="ot">U</span><span class="co">]</span>=1/4-1/6=1/12$、$\operatorname{Var}(C)=1/12$ です。従って $b^*=1$ で、補正後の変数 $U^2-U+1/2$ の期待値は $1/3$ のまま、分散は $4/45-1/12=1/180$ となります。</span>
+<span id="cb3-222"><a href="#cb3-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-223"><a href="#cb3-223" aria-hidden="true" tabindex="-1"></a><span class="fu">### 重点サンプリング（Importance Sampling）</span></span>
+<span id="cb3-224"><a href="#cb3-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-225"><a href="#cb3-225" aria-hidden="true" tabindex="-1"></a>$I=\int_0^1g(x)dx$ とし、$g$ が零でない領域で正の密度 $q$ を用います。</span>
+<span id="cb3-226"><a href="#cb3-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-227"><a href="#cb3-227" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-228"><a href="#cb3-228" aria-hidden="true" tabindex="-1"></a>I=\int_0^1\frac{g(x)}{q(x)}q(x)dx</span>
+<span id="cb3-229"><a href="#cb3-229" aria-hidden="true" tabindex="-1"></a>=E_q\left<span class="co">[</span><span class="ot">\frac{g(X)}{q(X)}\right</span><span class="co">]</span>.</span>
+<span id="cb3-230"><a href="#cb3-230" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-231"><a href="#cb3-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-232"><a href="#cb3-232" aria-hidden="true" tabindex="-1"></a>$q$ から独立に抽出して $g(X_i)/q(X_i)$ を平均する方法では、二次モーメントが有限なら分散は</span>
+<span id="cb3-233"><a href="#cb3-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-234"><a href="#cb3-234" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-235"><a href="#cb3-235" aria-hidden="true" tabindex="-1"></a>\frac1S\left(\int_0^1\frac{g(x)^2}{q(x)}dx-I^2\right)</span>
+<span id="cb3-236"><a href="#cb3-236" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-237"><a href="#cb3-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-238"><a href="#cb3-238" aria-hidden="true" tabindex="-1"></a>です。$g$ が非負で $I&gt;0$ なら $q(x)=g(x)/I$ で分散は零となりますが、この密度は未知の積分値に依存するため、実際には近い密度を選びます。$g(x)=x^2$、$q(x)=2x$ の場合、$X=\sqrt U$ により生成し、$g(X)/q(X)=X/2$ を平均します。分散は $1/(72S)$ となります。</span>
+<span id="cb3-239"><a href="#cb3-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-242"><a href="#cb3-242" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-243"><a href="#cb3-243" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-nf-mc-control-importance</span></span>
+<span id="cb3-244"><a href="#cb3-244" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: 制御変量法と重点サンプリングによる積分量の標準誤差</span></span>
+<span id="cb3-245"><a href="#cb3-245" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb3-246"><a href="#cb3-246" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.2</span></span>
+<span id="cb3-247"><a href="#cb3-247" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">subset</span>(evidence,experiment<span class="sc">==</span><span class="st">"Control and importance"</span>)</span>
+<span id="cb3-248"><a href="#cb3-248" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(z,<span class="fu">aes</span>(S,sd,<span class="at">color=</span>method,<span class="at">linetype=</span>method))<span class="sc">+</span></span>
+<span id="cb3-249"><a href="#cb3-249" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>()<span class="sc">+</span><span class="fu">geom_point</span>()<span class="sc">+</span></span>
+<span id="cb3-250"><a href="#cb3-250" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values=</span><span class="fu">c</span>(<span class="st">"Crude"</span><span class="ot">=</span>okabe_ito[<span class="dv">5</span>],<span class="st">"Control variate"</span><span class="ot">=</span>okabe_ito[<span class="dv">6</span>],</span>
+<span id="cb3-251"><a href="#cb3-251" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Importance sampling"</span><span class="ot">=</span>okabe_ito[<span class="dv">3</span>]),<span class="at">name=</span><span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb3-252"><a href="#cb3-252" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values=</span><span class="fu">c</span>(<span class="st">"Crude"</span><span class="ot">=</span><span class="st">"solid"</span>,<span class="st">"Control variate"</span><span class="ot">=</span><span class="st">"dashed"</span>,</span>
+<span id="cb3-253"><a href="#cb3-253" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Importance sampling"</span><span class="ot">=</span><span class="st">"dotdash"</span>),<span class="at">name=</span><span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb3-254"><a href="#cb3-254" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks=</span><span class="fu">c</span>(<span class="dv">10</span>,<span class="dv">100</span>,<span class="dv">1000</span>),<span class="at">labels=</span>dcdp_count)<span class="sc">+</span><span class="fu">scale_y_log10</span>(<span class="at">labels=</span>dcdp_number)<span class="sc">+</span></span>
+<span id="cb3-255"><a href="#cb3-255" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Number of draws"</span>,<span class="at">y=</span><span class="st">"Empirical standard error"</span>)<span class="sc">+</span></span>
+<span id="cb3-256"><a href="#cb3-256" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">color=</span><span class="fu">guide_legend</span>(<span class="at">ncol=</span><span class="dv">2</span>, <span class="at">direction=</span><span class="st">"horizontal"</span>),</span>
+<span id="cb3-257"><a href="#cb3-257" aria-hidden="true" tabindex="-1"></a>         <span class="at">linetype=</span><span class="fu">guide_legend</span>(<span class="at">ncol=</span><span class="dv">2</span>, <span class="at">direction=</span><span class="st">"horizontal"</span>))</span>
+<span id="cb3-258"><a href="#cb3-258" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-259"><a href="#cb3-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-260"><a href="#cb3-260" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-261"><a href="#cb3-261" aria-hidden="true" tabindex="-1"></a>重点サンプリングの例で $q(x)=2x$ の累積分布は $Q(x)=x^2$ なので、逆分布関数法から $X=\sqrt U$ です。補正後の値 $X/2$ の期待値と二次モーメントは</span>
+<span id="cb3-262"><a href="#cb3-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-263"><a href="#cb3-263" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-264"><a href="#cb3-264" aria-hidden="true" tabindex="-1"></a>E_q<span class="co">[</span><span class="ot">X/2</span><span class="co">]</span>=\int_0^1(x/2)2x\,dx=1/3,\qquad</span>
+<span id="cb3-265"><a href="#cb3-265" aria-hidden="true" tabindex="-1"></a>E_q<span class="co">[</span><span class="ot">(X/2)^2</span><span class="co">]</span>=\int_0^1(x^2/4)2x\,dx=1/8.</span>
+<span id="cb3-266"><a href="#cb3-266" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-267"><a href="#cb3-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-268"><a href="#cb3-268" aria-hidden="true" tabindex="-1"></a>よって一回の抽出の分散は $1/8-1/9=1/72$ です。独立な $S$ 回の平均ではさらに $S$ で割ります。分布を変えても補正により積分の対象は同じです。</span>
+<span id="cb3-269"><a href="#cb3-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-270"><a href="#cb3-270" aria-hidden="true" tabindex="-1"></a><span class="fu">### 自己正規化重点サンプリング</span></span>
+<span id="cb3-271"><a href="#cb3-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-272"><a href="#cb3-272" aria-hidden="true" tabindex="-1"></a>目標分布の密度を $p(x)$、抽出に使う密度を $q(x)$、求めたい期待値を $I=E_p<span class="co">[</span><span class="ot">h(X)</span><span class="co">]</span>$ とします。$p(x)&gt;0$ となる領域ではほとんど至るところ $q(x)&gt;0$ と仮定し、$w(x)=p(x)/q(x)$ と置きます。$X_i$ を $q$ から独立に抽出すると $E_q<span class="co">[</span><span class="ot">w(X)</span><span class="co">]</span>=1$、$E_q<span class="co">[</span><span class="ot">w(X)h(X)</span><span class="co">]</span>=I$ です。通常の重点サンプリングは後者の標本平均 $\bar A_N=N^{-1}\sum_i w_i h(X_i)$ です。有限標本で $\bar B_N=N^{-1}\sum_i w_i$ は必ずしも1になりません。</span>
+<span id="cb3-273"><a href="#cb3-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-274"><a href="#cb3-274" aria-hidden="true" tabindex="-1"></a>自己正規化重点サンプリングでは</span>
+<span id="cb3-275"><a href="#cb3-275" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-276"><a href="#cb3-276" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-277"><a href="#cb3-277" aria-hidden="true" tabindex="-1"></a>\widetilde I_N=\frac{\bar A_N}{\bar B_N}</span>
+<span id="cb3-278"><a href="#cb3-278" aria-hidden="true" tabindex="-1"></a>=\sum_{i=1}^N\widetilde w_i h(X_i),</span>
+<span id="cb3-279"><a href="#cb3-279" aria-hidden="true" tabindex="-1"></a>\qquad \widetilde w_i=\frac{w_i}{\sum_jw_j}</span>
+<span id="cb3-280"><a href="#cb3-280" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-281"><a href="#cb3-281" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-282"><a href="#cb3-282" aria-hidden="true" tabindex="-1"></a>とします。分母が正である限り $\widetilde w_i\ge0$、$\sum_i\widetilde w_i=1$ です。そのため定数関数 $h(x)=c$ の期待値は抽出数に関係なく厳密に $c$ になります。$p$ が未知の正規化定数を含む密度に比例する形で与えられる場合も、同じ定数が分子と分母に掛かって相殺されます。</span>
+<span id="cb3-283"><a href="#cb3-283" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-284"><a href="#cb3-284" aria-hidden="true" tabindex="-1"></a><span class="fu">#### 一致性と有限標本でのバイアス</span></span>
+<span id="cb3-285"><a href="#cb3-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-286"><a href="#cb3-286" aria-hidden="true" tabindex="-1"></a>$E_q<span class="co">[</span><span class="ot">|wh|</span><span class="co">]</span>&lt;\infty$ とします。大数の法則で $\bar A_N\to_p I$、$\bar B_N\to_p1$ です。正の分母で比を計算する関数は連続なので $\widetilde I_N\to_p I$ となります。有限標本では一般に $E<span class="co">[</span><span class="ot">\bar A_N/\bar B_N</span><span class="co">]</span>\ne E<span class="co">[</span><span class="ot">\bar A_N</span><span class="co">]</span>/E<span class="co">[</span><span class="ot">\bar B_N</span><span class="co">]</span>$ であり、不偏性は保証されません。</span>
+<span id="cb3-287"><a href="#cb3-287" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-288"><a href="#cb3-288" aria-hidden="true" tabindex="-1"></a>例えば目標分布が二点 $<span class="sc">\{</span>0,1<span class="sc">\}</span>$ に確率 $(1/4,3/4)$ を割り当て、抽出分布が $(1/2,1/2)$、$h(x)=x$ とします。重みは $w(0)=1/2,w(1)=3/2$、目標期待値は $I=3/4$ です。抽出数1では $\widetilde I_1=X_1$ なので期待値は $1/2$ です。通常の推定量 $w(X_1)X_1$ の期待値は $(1/2)(3/2)=3/4$ です。この例では自己正規化によって不偏性を失いますが、抽出数が増えれば真値へ収束します。$q$ が $p$ の零である領域にも質量を持つ場合は、すべての抽出で重みが零となることがあります。この場合に比は定義できないため、抽出分布と分母の正値性を確認します。</span>
+<span id="cb3-289"><a href="#cb3-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-290"><a href="#cb3-290" aria-hidden="true" tabindex="-1"></a><span class="fu">#### 漸近分布</span></span>
+<span id="cb3-291"><a href="#cb3-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-292"><a href="#cb3-292" aria-hidden="true" tabindex="-1"></a>$A_i=w_i h(X_i),B_i=w_i$ とし有限二次モーメントを仮定します。二変量の中心極限定理とDelta法を使うと、比 $g(a,b)=a/b$ の真値 $(I,1)$ での微分は $(1,-I)$ です。より直接的には</span>
+<span id="cb3-293"><a href="#cb3-293" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-294"><a href="#cb3-294" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-295"><a href="#cb3-295" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb3-296"><a href="#cb3-296" aria-hidden="true" tabindex="-1"></a>\sqrt N(\widetilde I_N-I)</span>
+<span id="cb3-297"><a href="#cb3-297" aria-hidden="true" tabindex="-1"></a>&amp;=\frac{\sqrt N(\bar A_N-I\bar B_N)}{\bar B_N}<span class="sc">\\</span></span>
+<span id="cb3-298"><a href="#cb3-298" aria-hidden="true" tabindex="-1"></a>&amp;=\frac{N^{-1/2}\sum_i w_i<span class="co">[</span><span class="ot">h(X_i)-I</span><span class="co">]</span>}{\bar B_N}.</span>
+<span id="cb3-299"><a href="#cb3-299" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb3-300"><a href="#cb3-300" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-301"><a href="#cb3-301" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-302"><a href="#cb3-302" aria-hidden="true" tabindex="-1"></a>分子の各項の期待値は $I-I=0$、分母は1へ確率収束するので</span>
+<span id="cb3-303"><a href="#cb3-303" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-304"><a href="#cb3-304" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-305"><a href="#cb3-305" aria-hidden="true" tabindex="-1"></a>\sqrt N(\widetilde I_N-I)\xrightarrow{d}</span>
+<span id="cb3-306"><a href="#cb3-306" aria-hidden="true" tabindex="-1"></a>N(0,E_q<span class="co">[</span><span class="ot">w(X)^2(h(X)-I)^2</span><span class="co">]</span>).</span>
+<span id="cb3-307"><a href="#cb3-307" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-308"><a href="#cb3-308" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-309"><a href="#cb3-309" aria-hidden="true" tabindex="-1"></a>この分散は通常の重点サンプリングの $\operatorname{Var}_q(wh)$ と一般には異なり、常に小さくなるわけではありません。重みがごく一部の抽出に集中すると実質的な情報が少なくなります。</span>
+<span id="cb3-310"><a href="#cb3-310" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-311"><a href="#cb3-311" aria-hidden="true" tabindex="-1"></a><span class="fu">#### 遷移期待値と縮小性</span></span>
+<span id="cb3-312"><a href="#cb3-312" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-313"><a href="#cb3-313" aria-hidden="true" tabindex="-1"></a>DCDPでは現在の状態と選択 $(x,a)$ ごとの条件付き分布 $p(y\mid x,a)$ について $E<span class="co">[</span><span class="ot">v(Y)\mid x,a</span><span class="co">]</span>$ を計算します。異なる $(x,a)$ に共通の抽出 $Y_i$ を使うなら、重み $p(Y_i\mid x,a)/q(Y_i)$ は現在状態と選択に応じて変わります。正規化した重みで近似期待値を $M_Nv(x,a)=\sum_i\widetilde w_i(x,a)v(Y_i)$ と定めると</span>
+<span id="cb3-314"><a href="#cb3-314" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-315"><a href="#cb3-315" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-316"><a href="#cb3-316" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>M_Nv(x,a)-M_Nu(x,a)<span class="pp">|</span></span>
+<span id="cb3-317"><a href="#cb3-317" aria-hidden="true" tabindex="-1"></a>\le\sum_i\widetilde w_i(x,a)|v(Y_i)-u(Y_i)|</span>
+<span id="cb3-318"><a href="#cb3-318" aria-hidden="true" tabindex="-1"></a>\le<span class="sc">\|</span>v-u<span class="sc">\|</span>_\infty.</span>
+<span id="cb3-319"><a href="#cb3-319" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-320"><a href="#cb3-320" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-321"><a href="#cb3-321" aria-hidden="true" tabindex="-1"></a>各重みの非負性と和が1である性質が最後の不等式に必要です。割引因子 $\beta&lt;1$ を掛けた期待価値の近似はこのノルムで縮小率 $\beta$ を維持します。この正規化の役割は、動的計画法のシミュレーションによる近似で重要になります <span class="co">[</span><span class="ot">@kristensen2021smoothing, §3.1, eqs. (3.2)–(3.4), p. 332</span><span class="co">]</span>。</span>
+<span id="cb3-322"><a href="#cb3-322" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-323"><a href="#cb3-323" aria-hidden="true" tabindex="-1"></a><span class="fu">### 条件付きMonte Carlo法 {#sec-nf-mc-conditional}</span></span>
+<span id="cb3-324"><a href="#cb3-324" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-325"><a href="#cb3-325" aria-hidden="true" tabindex="-1"></a>$Y=g(X,Z)$ の代わりに $h(X)=E<span class="co">[</span><span class="ot">Y\mid X</span><span class="co">]</span>$ を計算できるとします。反復期待値の法則から $E<span class="co">[</span><span class="ot">h(X)</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">Y</span><span class="co">]</span>$ であり、全分散の公式から</span>
+<span id="cb3-326"><a href="#cb3-326" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-327"><a href="#cb3-327" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-328"><a href="#cb3-328" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}(Y)</span>
+<span id="cb3-329"><a href="#cb3-329" aria-hidden="true" tabindex="-1"></a>=E<span class="co">[</span><span class="ot">\operatorname{Var}(Y\mid X)</span><span class="co">]</span></span>
+<span id="cb3-330"><a href="#cb3-330" aria-hidden="true" tabindex="-1"></a>+\operatorname{Var}(h(X)).</span>
+<span id="cb3-331"><a href="#cb3-331" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-332"><a href="#cb3-332" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-333"><a href="#cb3-333" aria-hidden="true" tabindex="-1"></a>従って $h(X)$ の標本平均は元の積分と同じ期待値を持ち、分散は増加しません <span class="co">[</span><span class="ot">@asmussen2018conditional, §1</span><span class="co">]</span>。例えば独立な $U,V\sim U(0,1)$ について $Y=\mathbf1<span class="sc">\{</span>V&lt;U<span class="sc">\}</span>$ とすると、$h(U)=U$ です。期待値はともに $1/2$ ですが、分散はそれぞれ $1/4$ と $1/12$ です。複数期の報酬が相互に依存する場合、各期の報酬だけを条件付き平均に置き換えることと、経路全体の報酬を同一の情報集合で条件付けることは異なります。全分散の公式による比較は条件付き期待値を取った対象に適用します。</span>
+<span id="cb3-334"><a href="#cb3-334" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-335"><a href="#cb3-335" aria-hidden="true" tabindex="-1"></a><span class="fu">### 共通乱数法（Common Random Numbers） {#sec-nf-mc-crn}</span></span>
+<span id="cb3-336"><a href="#cb3-336" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-337"><a href="#cb3-337" aria-hidden="true" tabindex="-1"></a>二つの期待値の差 $E<span class="co">[</span><span class="ot">f(X)</span><span class="co">]</span>-E<span class="co">[</span><span class="ot">g(Y)</span><span class="co">]</span>$ を計算するとします。各反復内で共通の一様乱数から $X$ と $Y$ を生成し、差 $D_i=f(X_i)-g(Y_i)$ を計算します。独立な反復について</span>
+<span id="cb3-338"><a href="#cb3-338" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-339"><a href="#cb3-339" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-340"><a href="#cb3-340" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}(\overline D)</span>
+<span id="cb3-341"><a href="#cb3-341" aria-hidden="true" tabindex="-1"></a>=\frac{\operatorname{Var}(f(X))+\operatorname{Var}(g(Y))</span>
+<span id="cb3-342"><a href="#cb3-342" aria-hidden="true" tabindex="-1"></a>-2\operatorname{Cov}(f(X),g(Y))}{S}.</span>
+<span id="cb3-343"><a href="#cb3-343" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-344"><a href="#cb3-344" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-345"><a href="#cb3-345" aria-hidden="true" tabindex="-1"></a>共分散が正なら独立抽出より分散が小さくなります <span class="co">[</span><span class="ot">@glassermanyao1992, §1</span><span class="co">]</span>。例えば確率が0.6と0.3のBernoulli変数を比較すると、独立抽出では差の分散が $0.6(0.4)+0.3(0.7)=0.45$ です。共通の $U$ を用いれば差は $\mathbf1<span class="sc">\{</span>0.3\le U&lt;0.6<span class="sc">\}</span>$ となり、分散は $0.3(0.7)=0.21$ になります。</span>
+<span id="cb3-346"><a href="#cb3-346" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-349"><a href="#cb3-349" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-350"><a href="#cb3-350" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-nf-mc-conditional-crn</span></span>
+<span id="cb3-351"><a href="#cb3-351" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: 条件付きMonte Carlo法と共通乱数法（1,000抽出・200反復）</span></span>
+<span id="cb3-352"><a href="#cb3-352" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">subset</span>(evidence,S<span class="sc">==</span><span class="dv">1000</span>L <span class="sc">&amp;</span> experiment<span class="sc">%in%</span><span class="fu">c</span>(<span class="st">"Conditional Monte Carlo"</span>,<span class="st">"Common random numbers"</span>))</span>
+<span id="cb3-353"><a href="#cb3-353" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdp_table</span>(<span class="fu">data.frame</span>(<span class="at">Experiment=</span>z<span class="sc">$</span>experiment,<span class="at">Method=</span>z<span class="sc">$</span>method,</span>
+<span id="cb3-354"><a href="#cb3-354" aria-hidden="true" tabindex="-1"></a>  <span class="at">Mean=</span>z<span class="sc">$</span>mean_estimate,<span class="st">`</span><span class="at">Empirical SE</span><span class="st">`</span><span class="ot">=</span>z<span class="sc">$</span>sd,<span class="st">`</span><span class="at">Theoretical SE</span><span class="st">`</span><span class="ot">=</span>z<span class="sc">$</span>theoretical_se,<span class="at">check.names=</span><span class="cn">FALSE</span>))</span>
+<span id="cb3-355"><a href="#cb3-355" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-356"><a href="#cb3-356" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-357"><a href="#cb3-357" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-358"><a href="#cb3-358" aria-hidden="true" tabindex="-1"></a><span class="fu">## 固定したシミュレーションによる最適化 {#sec-nf-mc-fixed-draws}</span></span>
+<span id="cb3-359"><a href="#cb3-359" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-360"><a href="#cb3-360" aria-hidden="true" tabindex="-1"></a>期待値で定義された目的関数 $f(\theta)=E<span class="co">[</span><span class="ot">g(\theta,Z)</span><span class="co">]</span>$ を最小化するとき、独立な $Z_i$ を一度生成し、同じ標本をすべての候補値で使用することで</span>
+<span id="cb3-361"><a href="#cb3-361" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-362"><a href="#cb3-362" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-363"><a href="#cb3-363" aria-hidden="true" tabindex="-1"></a>\widehat f_S(\theta)=\frac1S\sum_{i=1}^Sg(\theta,Z_i)</span>
+<span id="cb3-364"><a href="#cb3-364" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-365"><a href="#cb3-365" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-366"><a href="#cb3-366" aria-hidden="true" tabindex="-1"></a>という決定的な標本目的関数が得られます <span class="co">[</span><span class="ot">@judd1998, §8.5, p. 304</span><span class="co">]</span>。各関数評価で乱数を生成し直すと、目的関数の値の違いにシミュレーション誤差の違いも含まれます。固定した乱数を使用すれば、@sec-nf-optimization で解説した最適化法を標本目的関数に適用できます。ただし、離散的な状態や行動を生成する確率自体が $\theta$ に依存するときには、固定乱数でもシミュレータが不連続になり得ます。推定量の一様収束などについては @sec-nf-ml-consistency を参照してください。</span>
+<span id="cb3-367"><a href="#cb3-367" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-368"><a href="#cb3-368" aria-hidden="true" tabindex="-1"></a><span class="fu">### 目的関数の近似誤差と最適化解の誤差 {#sec-nf-mc-optimizer-error}</span></span>
+<span id="cb3-369"><a href="#cb3-369" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-370"><a href="#cb3-370" aria-hidden="true" tabindex="-1"></a>目的関数の期待値を正確に近似することと、その最小化点を正確に求めることは異なります。@judd1998 <span class="co">[</span><span class="ot">§8.5, pp. 303–305, eqs. (8.5.1)–(8.5.5)</span><span class="co">]</span> は、固定した乱数による目的関数の最適化を二つの例で説明しています。</span>
+<span id="cb3-371"><a href="#cb3-371" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-372"><a href="#cb3-372" aria-hidden="true" tabindex="-1"></a>まず $Z\sim U<span class="co">[</span><span class="ot">0,1</span><span class="co">]</span>$ として $E<span class="co">[</span><span class="ot">(Z-x)^2</span><span class="co">]</span>$ を $0\leq x\leq1$ で最小化します。期待値を直接計算すると</span>
+<span id="cb3-373"><a href="#cb3-373" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-374"><a href="#cb3-374" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-375"><a href="#cb3-375" aria-hidden="true" tabindex="-1"></a>f(x)=\frac{1}{12}+\left(x-\frac12\right)^2,</span>
+<span id="cb3-376"><a href="#cb3-376" aria-hidden="true" tabindex="-1"></a>\qquad x^*=\frac12.</span>
+<span id="cb3-377"><a href="#cb3-377" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-378"><a href="#cb3-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-379"><a href="#cb3-379" aria-hidden="true" tabindex="-1"></a>一方、独立な乱数 $Z_1,\ldots,Z_S$ による標本目的関数は</span>
+<span id="cb3-380"><a href="#cb3-380" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-381"><a href="#cb3-381" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-382"><a href="#cb3-382" aria-hidden="true" tabindex="-1"></a>\widehat f_S(x)</span>
+<span id="cb3-383"><a href="#cb3-383" aria-hidden="true" tabindex="-1"></a>=\frac1S\sum_{s=1}^S(Z_s-\overline Z_S)^2</span>
+<span id="cb3-384"><a href="#cb3-384" aria-hidden="true" tabindex="-1"></a>+(x-\overline Z_S)^2,</span>
+<span id="cb3-385"><a href="#cb3-385" aria-hidden="true" tabindex="-1"></a>\qquad</span>
+<span id="cb3-386"><a href="#cb3-386" aria-hidden="true" tabindex="-1"></a>\widehat x_S=\overline Z_S.</span>
+<span id="cb3-387"><a href="#cb3-387" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-388"><a href="#cb3-388" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-389"><a href="#cb3-389" aria-hidden="true" tabindex="-1"></a>したがって標本目的関数を厳密に最小化しても、解にはシミュレーション誤差が残ります。その平均二乗誤差は</span>
+<span id="cb3-390"><a href="#cb3-390" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-391"><a href="#cb3-391" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-392"><a href="#cb3-392" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">(\widehat x_S-x^*)^2</span><span class="co">]</span></span>
+<span id="cb3-393"><a href="#cb3-393" aria-hidden="true" tabindex="-1"></a>=\operatorname{Var}(\overline Z_S)=\frac{1}{12S}.</span>
+<span id="cb3-394"><a href="#cb3-394" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-395"><a href="#cb3-395" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-396"><a href="#cb3-396" aria-hidden="true" tabindex="-1"></a>また、真の目的関数で評価した損失は $f(\widehat x_S)-f(x^*)=(\widehat x_S-x^*)^2$ です。</span>
+<span id="cb3-397"><a href="#cb3-397" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-398"><a href="#cb3-398" aria-hidden="true" tabindex="-1"></a>Juddのもう一つの例は、効用 $u(c)=-\exp(-c)$、安全資産の収益 $R$、危険資産の収益 $Z\sim N(\mu,\sigma^2)$ を用いるポートフォリオ選択です。危険資産の保有比率を $\omega$ とすると、正規分布の積率母関数から</span>
+<span id="cb3-399"><a href="#cb3-399" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-400"><a href="#cb3-400" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-401"><a href="#cb3-401" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">u((1-\omega)R+\omega Z)</span><span class="co">]</span></span>
+<span id="cb3-402"><a href="#cb3-402" aria-hidden="true" tabindex="-1"></a>=-\exp\left(-R-\omega(\mu-R)+\frac12\omega^2\sigma^2\right).</span>
+<span id="cb3-403"><a href="#cb3-403" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-404"><a href="#cb3-404" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-405"><a href="#cb3-405" aria-hidden="true" tabindex="-1"></a>これを $\omega\in\mathbb R$ で最大化した厳密解は $\omega^*=(\mu-R)/\sigma^2$ です。シミュレーションでは、期待効用を標本平均で置き換えて $\widehat\omega_S$ を求めます。Table 8.2 では、$S=10{,}000$ のとき、真の最適点における期待効用の推定値の相対標準偏差は約 $0.25\%$ ですが、最適保有比率の相対標準偏差は約 $4.3\%$ です。</span>
+<span id="cb3-406"><a href="#cb3-406" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-407"><a href="#cb3-407" aria-hidden="true" tabindex="-1"></a>この例では、期待値の近似精度だけでは解の精度を判断できません。乱数の標本サイズを変えて得られる目的関数値と最適化解の変動を別々に評価します。さらに、固定した標本目的関数をどの程度正確に最適化できたかは、シミュレーションによる解の誤差とは区別します（@sec-nf-errors）。</span>
+<span id="cb3-408"><a href="#cb3-408" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-409"><a href="#cb3-409" aria-hidden="true" tabindex="-1"></a><span class="fu">## Markov過程の報酬と復帰時間 {#sec-nf-mc-regeneration}</span></span>
+<span id="cb3-410"><a href="#cb3-410" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-411"><a href="#cb3-411" aria-hidden="true" tabindex="-1"></a><span class="fu">### 初回到達時間</span></span>
+<span id="cb3-412"><a href="#cb3-412" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-413"><a href="#cb3-413" aria-hidden="true" tabindex="-1"></a>有限状態Markov連鎖の遷移行列を $Q$、各状態での有界報酬を $r(x)$、割引因子を $0&lt;\beta&lt;1$ とします。初期状態 $i$ から状態 $j$ へ初めて到達する時点を</span>
+<span id="cb3-414"><a href="#cb3-414" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-415"><a href="#cb3-415" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-416"><a href="#cb3-416" aria-hidden="true" tabindex="-1"></a>\tau_j=\inf<span class="sc">\{</span>t\ge1:X_t=j<span class="sc">\}</span></span>
+<span id="cb3-417"><a href="#cb3-417" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-418"><a href="#cb3-418" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-419"><a href="#cb3-419" aria-hidden="true" tabindex="-1"></a>と定義します。$i=j$ の場合は最初の復帰時間です <span class="co">[</span><span class="ot">@gallager2011markov, §5.1.1</span><span class="co">]</span>。初回到達確率を $f_{ij}(n)=\Pr_i(\tau_j=n)$ とすると、最初の遷移について条件付けることにより、</span>
+<span id="cb3-420"><a href="#cb3-420" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-421"><a href="#cb3-421" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-422"><a href="#cb3-422" aria-hidden="true" tabindex="-1"></a>f_{ij}(1)=Q_{ij},\qquad</span>
+<span id="cb3-423"><a href="#cb3-423" aria-hidden="true" tabindex="-1"></a>f_{ij}(n)=\sum_{k\ne j}Q_{ik}f_{kj}(n-1),\quad n\ge2.</span>
+<span id="cb3-424"><a href="#cb3-424" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-425"><a href="#cb3-425" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-426"><a href="#cb3-426" aria-hidden="true" tabindex="-1"></a>和から状態 $j$ を除くのは、第1期に $j$ へ到達した経路を第2期以降の初回到達として数えないためです。時点 $n$ までに到達する確率は $\sum_{s=1}^n f_{ij}(s)$ であり、その極限が1であることがほとんど確実な到達の条件です。$i=j$ のときはこの条件によって状態の再帰性が定義されます。</span>
+<span id="cb3-427"><a href="#cb3-427" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-428"><a href="#cb3-428" aria-hidden="true" tabindex="-1"></a>初回到達前の割引報酬 $R_j$ と割引係数 $D_j$ を</span>
+<span id="cb3-429"><a href="#cb3-429" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-430"><a href="#cb3-430" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-431"><a href="#cb3-431" aria-hidden="true" tabindex="-1"></a>R_j=\sum_{t=0}^{\tau_j-1}\beta^t r(X_t),\qquad</span>
+<span id="cb3-432"><a href="#cb3-432" aria-hidden="true" tabindex="-1"></a>D_j=\beta^{\tau_j}</span>
+<span id="cb3-433"><a href="#cb3-433" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-434"><a href="#cb3-434" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-435"><a href="#cb3-435" aria-hidden="true" tabindex="-1"></a>とします。到達がほとんど確実に生じる場合、到達後の状態は $j$ であり、Markov性により将来の条件付き分布はそれ以前の経路に依存しません。価値 $V(i)=E_i<span class="co">[</span><span class="ot">\sum_{t=0}^\infty\beta^t r(X_t)</span><span class="co">]</span>$ は</span>
+<span id="cb3-436"><a href="#cb3-436" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-437"><a href="#cb3-437" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-438"><a href="#cb3-438" aria-hidden="true" tabindex="-1"></a>V(i)=E_i<span class="co">[</span><span class="ot">R_j</span><span class="co">]</span>+E_i<span class="co">[</span><span class="ot">D_j</span><span class="co">]</span>V(j)</span>
+<span id="cb3-439"><a href="#cb3-439" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-440"><a href="#cb3-440" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-441"><a href="#cb3-441" aria-hidden="true" tabindex="-1"></a>と表現できます。</span>
+<span id="cb3-442"><a href="#cb3-442" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-443"><a href="#cb3-443" aria-hidden="true" tabindex="-1"></a><span class="fu">### 復帰周期のシミュレーション</span></span>
+<span id="cb3-444"><a href="#cb3-444" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-445"><a href="#cb3-445" aria-hidden="true" tabindex="-1"></a>再帰的な状態 $j$ から開始すると、連続する復帰間の経路は同一の分布を持ち、相互に独立になります。この復帰時点による再生の性質を利用し、$i=j$ の上式を解くと、</span>
+<span id="cb3-446"><a href="#cb3-446" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-447"><a href="#cb3-447" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-448"><a href="#cb3-448" aria-hidden="true" tabindex="-1"></a>V(j)=\frac{E_j<span class="co">[</span><span class="ot">R_j</span><span class="co">]</span>}{1-E_j<span class="co">[</span><span class="ot">D_j</span><span class="co">]</span>}.</span>
+<span id="cb3-449"><a href="#cb3-449" aria-hidden="true" tabindex="-1"></a>$$ {#eq-nf-mc-renewal-ratio}</span>
+<span id="cb3-450"><a href="#cb3-450" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-451"><a href="#cb3-451" aria-hidden="true" tabindex="-1"></a>計算では初期状態を $j$ に固定し、現在状態の報酬にその時点の割引係数を掛けて加算した後、次の状態を抽出します。状態 $j$ に戻った時点で周期を終了し、その時点の報酬は次の周期に含めます。独立に生成した $S$ 個の周期の報酬と割引係数を $(R_s,D_s)$ とすれば、</span>
+<span id="cb3-452"><a href="#cb3-452" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-453"><a href="#cb3-453" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-454"><a href="#cb3-454" aria-hidden="true" tabindex="-1"></a>\widehat V_S=\frac{\overline R_S}{1-\overline D_S}.</span>
+<span id="cb3-455"><a href="#cb3-455" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-456"><a href="#cb3-456" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-457"><a href="#cb3-457" aria-hidden="true" tabindex="-1"></a>$\tau_j\ge1$ なので $D_j\le\beta&lt;1$ であり、有界報酬なら大数の法則によってこの推定量は $V(j)$ に収束します。周期ごとの比 $R_s/(1-D_s)$ の平均とは一般に一致しません。$\widehat V_S$ の標準誤差はデルタ法により求められます。写像 $h(a,d)=a/(1-d)$ の勾配は $(1,V(j))/(1-E_j<span class="co">[</span><span class="ot">D_j</span><span class="co">]</span>)$ なので、</span>
+<span id="cb3-458"><a href="#cb3-458" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-459"><a href="#cb3-459" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-460"><a href="#cb3-460" aria-hidden="true" tabindex="-1"></a>\sqrt S(\widehat V_S-V(j))</span>
+<span id="cb3-461"><a href="#cb3-461" aria-hidden="true" tabindex="-1"></a>\xrightarrow{d}</span>
+<span id="cb3-462"><a href="#cb3-462" aria-hidden="true" tabindex="-1"></a>N\left(0,\frac{\operatorname{Var}(R_j+V(j)D_j)}{(1-E_j<span class="co">[</span><span class="ot">D_j</span><span class="co">]</span>)^2}\right).</span>
+<span id="cb3-463"><a href="#cb3-463" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-464"><a href="#cb3-464" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-465"><a href="#cb3-465" aria-hidden="true" tabindex="-1"></a>標本標準偏差を $\operatorname{sd}(R_s+\widehat V_SD_s)$ とすると、MCSEの近似はこれを $(1-\overline D_S)\sqrt S$ で除した値です。</span>
+<span id="cb3-466"><a href="#cb3-466" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-467"><a href="#cb3-467" aria-hidden="true" tabindex="-1"></a><span class="fu">### 二状態の例</span></span>
+<span id="cb3-468"><a href="#cb3-468" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-469"><a href="#cb3-469" aria-hidden="true" tabindex="-1"></a>次の遷移行列と報酬を考えます。</span>
+<span id="cb3-470"><a href="#cb3-470" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-471"><a href="#cb3-471" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-472"><a href="#cb3-472" aria-hidden="true" tabindex="-1"></a>Q=\begin{pmatrix}1/2&amp;1/2<span class="sc">\\</span>1&amp;0\end{pmatrix},\qquad</span>
+<span id="cb3-473"><a href="#cb3-473" aria-hidden="true" tabindex="-1"></a>r=\begin{pmatrix}0<span class="sc">\\</span>1\end{pmatrix}.</span>
+<span id="cb3-474"><a href="#cb3-474" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-475"><a href="#cb3-475" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-476"><a href="#cb3-476" aria-hidden="true" tabindex="-1"></a>状態1からは確率 $1/2$ で1期後に復帰し、残りの確率で状態2を経て2期後に復帰します。従って $(R,D)$ は $(0,\beta)$ または $(\beta,\beta^2)$ を等確率で取ります。式 @eq-nf-mc-renewal-ratio は</span>
+<span id="cb3-477"><a href="#cb3-477" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-478"><a href="#cb3-478" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-479"><a href="#cb3-479" aria-hidden="true" tabindex="-1"></a>V(1)=\frac{\beta/2}{1-(\beta+\beta^2)/2}</span>
+<span id="cb3-480"><a href="#cb3-480" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-481"><a href="#cb3-481" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-482"><a href="#cb3-482" aria-hidden="true" tabindex="-1"></a>を与えます。これは @sec-nf-neumann の線形方程式 $(I-\beta Q)V=r$ の解と一致します。一方、周期ごとの比の期待値は $\beta/<span class="co">[</span><span class="ot">2(1-\beta^2)</span><span class="co">]</span>$ です。$\beta=0.95$ として両者を比較します。</span>
+<span id="cb3-483"><a href="#cb3-483" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-486"><a href="#cb3-486" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-487"><a href="#cb3-487" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-nf-mc-regeneration</span></span>
+<span id="cb3-488"><a href="#cb3-488" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: 線形方程式と復帰周期による価値の計算</span></span>
+<span id="cb3-489"><a href="#cb3-489" aria-hidden="true" tabindex="-1"></a><span class="fu">experiment_rng</span>({</span>
+<span id="cb3-490"><a href="#cb3-490" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">970005</span>L)</span>
+<span id="cb3-491"><a href="#cb3-491" aria-hidden="true" tabindex="-1"></a>  Q <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="fl">.5</span>,<span class="fl">.5</span>),<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">0</span>)); r <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>); beta <span class="ot">&lt;-</span> <span class="fl">.95</span></span>
+<span id="cb3-492"><a href="#cb3-492" aria-hidden="true" tabindex="-1"></a>  cycles <span class="ot">&lt;-</span> <span class="fu">mc_return_cycles</span>(Q,r,beta,<span class="dv">1</span>L,<span class="at">S=</span><span class="dv">1000</span>L,<span class="at">max_steps=</span><span class="dv">2</span>L)</span>
+<span id="cb3-493"><a href="#cb3-493" aria-hidden="true" tabindex="-1"></a>  est <span class="ot">&lt;-</span> <span class="fu">mc_cycle_ratio</span>(cycles)</span>
+<span id="cb3-494"><a href="#cb3-494" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dcdp_table</span>(<span class="fu">data.frame</span>(<span class="at">Method=</span><span class="fu">c</span>(<span class="st">"Exact linear system"</span>,<span class="st">"Ratio of means"</span>,<span class="st">"Mean of ratios"</span>),</span>
+<span id="cb3-495"><a href="#cb3-495" aria-hidden="true" tabindex="-1"></a>    <span class="at">Value=</span><span class="fu">c</span>(<span class="fu">solve</span>(<span class="fu">diag</span>(<span class="dv">2</span>)<span class="sc">-</span>beta<span class="sc">*</span>Q,r)[<span class="dv">1</span>],<span class="fu">unname</span>(est[<span class="st">"estimate"</span>]),</span>
+<span id="cb3-496"><a href="#cb3-496" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mean</span>(cycles<span class="sc">$</span>reward<span class="sc">/</span>(<span class="dv">1</span><span class="sc">-</span>cycles<span class="sc">$</span>discount))),</span>
+<span id="cb3-497"><a href="#cb3-497" aria-hidden="true" tabindex="-1"></a>    <span class="at">MCSE=</span><span class="fu">c</span>(<span class="cn">NA_real_</span>,<span class="fu">unname</span>(est[<span class="st">"mcse"</span>]),<span class="cn">NA_real_</span>)))</span>
+<span id="cb3-498"><a href="#cb3-498" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb3-499"><a href="#cb3-499" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-500"><a href="#cb3-500" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-503"><a href="#cb3-503" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-504"><a href="#cb3-504" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-nf-mc-regeneration</span></span>
+<span id="cb3-505"><a href="#cb3-505" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: 復帰周期数と真の割引価値からのRMSE</span></span>
+<span id="cb3-506"><a href="#cb3-506" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb3-507"><a href="#cb3-507" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.2</span></span>
+<span id="cb3-508"><a href="#cb3-508" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">subset</span>(evidence,experiment<span class="sc">==</span><span class="st">"Return cycle"</span>)</span>
+<span id="cb3-509"><a href="#cb3-509" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(z,<span class="fu">aes</span>(S,rmse,<span class="at">color=</span>method,<span class="at">linetype=</span>method))<span class="sc">+</span></span>
+<span id="cb3-510"><a href="#cb3-510" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>()<span class="sc">+</span><span class="fu">geom_point</span>()<span class="sc">+</span></span>
+<span id="cb3-511"><a href="#cb3-511" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values=</span><span class="fu">c</span>(<span class="st">"Ratio of means"</span><span class="ot">=</span>okabe_ito[<span class="dv">5</span>],<span class="st">"Mean of ratios"</span><span class="ot">=</span>okabe_ito[<span class="dv">6</span>]),<span class="at">name=</span><span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb3-512"><a href="#cb3-512" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values=</span><span class="fu">c</span>(<span class="st">"Ratio of means"</span><span class="ot">=</span><span class="st">"solid"</span>,<span class="st">"Mean of ratios"</span><span class="ot">=</span><span class="st">"dashed"</span>),<span class="at">name=</span><span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb3-513"><a href="#cb3-513" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks=</span><span class="fu">c</span>(<span class="dv">10</span>,<span class="dv">100</span>,<span class="dv">1000</span>),<span class="at">labels=</span>dcdp_count)<span class="sc">+</span><span class="fu">scale_y_log10</span>(<span class="at">labels=</span>dcdp_number)<span class="sc">+</span></span>
+<span id="cb3-514"><a href="#cb3-514" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Number of return cycles"</span>,<span class="at">y=</span><span class="st">"RMSE from true value"</span>)</span>
+<span id="cb3-515"><a href="#cb3-515" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-516"><a href="#cb3-516" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-517"><a href="#cb3-517" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-518"><a href="#cb3-518" aria-hidden="true" tabindex="-1"></a>復帰周期の比を個別に計算して平均する方法では、周期数を増やしても異なる期待値に収束します。再生時点を利用した評価と固定期間の打切りは異なる近似です。</span>
+</code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

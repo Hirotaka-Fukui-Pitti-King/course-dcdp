@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.12.3">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>42&nbsp; Index Invertibility – Dynamic Discrete Choice: Econometrics and Computation</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}@media print {
+  html {
+    color-scheme: light only;
+  }
+  html, body, pre, code {
+    background-color: transparent;
+  }
+  body, a, a:visited, blockquote {
+    color: black;
+  }
+  pre, code {
+    padding: 0;
+  }
+  p, h2, h3 {
+    orphans: 3;
+    widows: 3;
+  }
+  h2, h3, h4 {
+    page-break-after: avoid;
+  }
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../lesson/04-ccp.html" rel="next">
+<link href="../lesson/18-smoothing-sieve.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c65da67e2ccd7271deb104e05bb4b4d6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-7749293871c339a7c6910f03739b02b3.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c65da67e2ccd7271deb104e05bb4b4d6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-7690f895448d724757b186f362d634b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-54ed285af9645e7e897ee3a25c51181c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7690f895448d724757b186f362d634b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<script type="ojs-define">
+{"contents":[{"name":"indexBandwidth","value":{"bandwidth":[0.0286377879808658,0.0429566819712987,0.0572755759617316,0.0715944699521645,0.0859133639425974,0.10023225793303,0.114551151923463],"large":[0.735493406715074,0.739699212700271,0.739572973755486,0.738481146881893,0.737394619280335,0.736166037374494,0.734760021533508],"small":[0.429327065493787,0.434412127169647,0.433160383059553,0.432450538762996,0.432105147572329,0.432318140041669,0.432893559885965],"direction_1":[0.824685744294618,0.831523666971153,0.835104935231411,0.835365888937157,0.834962219330453,0.834726053271003,0.835056545479577],"direction_2":[-0.565591215594118,-0.555489325970218,-0.550090671755248,-0.549694307411159,-0.550307270795838,-0.550665430175724,-0.550164126285706]}}]}
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lesson/01-introduction.html">基準モデルと完全求解法</a></li><li class="breadcrumb-item"><a href="../lesson/15-index-invertibility.html"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Index Invertibility</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Dynamic Discrete Choice: Econometrics and Computation</a> 
+        <div class="sidebar-tools-main">
+    <a href="../Dynamic-Discrete-Choice--Econometrics-and-Computation.pdf" title="ダウンロード PDF" class="quarto-navigation-tool px-1" aria-label="ダウンロード PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">数学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/02-matrix-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">行列とベクトル</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/08-linear-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">連立一次方程式</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/09-eigenvalues.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">固有値、二次形式と直交射影</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/22-numerical-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">数値線形代数 (Numerical Linear Algebra)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/10-limits-and-continuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">極限と連続性</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/03-calculus-and-comparative-statics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">一変数関数の微分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/12-multivariable-calculus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">多変数関数の微分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/13-implicit-comparative-statics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">陰関数定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/14-univariate-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">一変数関数の最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/04-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Taylor展開</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/15-multivariate-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">多変数関数の最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/05-constrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">等式制約付き最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/16-inequality-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">不等式制約付き最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/06-integral-calculus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">不定積分と定積分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/19-improper-multiple-integrals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">広義積分と多重積分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/mathematics/21-markov-chains.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Markov連鎖</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率論・数理統計学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/01-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">確率の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/02-random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">確率変数と期待値</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/03-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">代表的な確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/04-joint-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">同時分布と条件付き期待値</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/05-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">標本と推定量</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/06-asymptotic-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">大数の法則と中心極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/statistics/07-estimation-and-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">モーメント推定と統計的推論</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">数値解析・計量経済学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/01-nfxp-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">数値解析の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/11-nonlinear-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">非線形方程式</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/12-unconstrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">非制約付き非線形最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/02-constrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">制約付き非線形最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/03-sparse-matrix-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">疎行列</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/09-spectral-quadrature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">固有値分解とGauss–Legendre求積</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/10-function-approximation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">関数近似と射影</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/08-monte-carlo-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Monte Carlo Integration and Simulation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/06-dynamic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">動的計画法</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/07-maximum-likelihood.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">最尤推定と二段階推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/04-gmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">一般化モーメント法 (Generalized Method of Moments)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/foundations/05-kernel-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">カーネル推定とノンパラメトリック回帰</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">基準モデルと完全求解法</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">自動車買い替えモデル</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/02-nfxp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Nested Fixed Point Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/03-mpec.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Mathematical Programming with Equilibrium Constraints</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/16-finite-horizon-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Finite-Horizon Maximum Likelihood</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/17-simulation-interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Simulation and Interpolation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/18-smoothing-sieve.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Smoothing and Sieve Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/15-index-invertibility.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Index Invertibility</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Conditional Choice Probability Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/04-ccp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Hotz–Miller Conditional Choice Probability Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/05-pml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">44</span>&nbsp; <span class="chapter-title">Two-Step Pseudo Maximum Likelihood Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/06-npl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">K-Stage Policy Iteration and Nested Pseudo Likelihood</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/07-modified-npl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">46</span>&nbsp; <span class="chapter-title">Modified Policy Iteration Estimators and Bootstrap Inference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/08-fixed-point-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">Sequential Estimation with a Fixed Point Constraint</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Conditional Choice Simulation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/10-conditional-choice-simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Conditional Choice Simulation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Finite Dependence</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/11-finite-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">Finite Dependence</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Euler Equation Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/12-euler-equation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">50</span>&nbsp; <span class="chapter-title">Euler Equation GMM</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/13-eccp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">Linear IV Regression and ECCP</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Simulation Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/14-smm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">Simulated Method of Moments</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">推定法の比較</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lesson/09-estimator-comparison.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">Comparison of Estimation Methods</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">参考文献</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#sec-index-inversion" id="toc-sec-index-inversion" class="nav-link active" data-scroll-target="#sec-index-inversion"><span class="header-section-number">42.1</span> 動学的二項選択とindex invertibility</a></li>
+  <li><a href="#sec-index-sigma" id="toc-sec-index-sigma" class="nav-link" data-scroll-target="#sec-index-sigma"><span class="header-section-number">42.2</span> 制約行列と探索次元</a></li>
+  <li><a href="#制約行列の推定" id="toc-制約行列の推定" class="nav-link" data-scroll-target="#制約行列の推定"><span class="header-section-number">42.3</span> 制約行列の推定</a></li>
+  <li><a href="#sec-index-estimator" id="toc-sec-index-estimator" class="nav-link" data-scroll-target="#sec-index-estimator"><span class="header-section-number">42.4</span> 制約付き推定とNewton–Raphson更新</a></li>
+  <li><a href="#sec-index-replacement" id="toc-sec-index-replacement" class="nav-link" data-scroll-target="#sec-index-replacement"><span class="header-section-number">42.5</span> 応用：自動車買い替えモデル</a>
+  <ul class="collapse">
+  <li><a href="#条件付き尤度の計算" id="toc-条件付き尤度の計算" class="nav-link" data-scroll-target="#条件付き尤度の計算"><span class="header-section-number">42.5.1</span> 条件付き尤度の計算</a></li>
+  <li><a href="#rによる実装と数値例" id="toc-rによる実装と数値例" class="nav-link" data-scroll-target="#rによる実装と数値例"><span class="header-section-number">42.5.2</span> Rによる実装と数値例</a></li>
+  <li><a href="#interactive-bandwidthと制約方向" id="toc-interactive-bandwidthと制約方向" class="nav-link" data-scroll-target="#interactive-bandwidthと制約方向"><span class="header-section-number">42.5.3</span> Interactive: bandwidthと制約方向</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lesson/01-introduction.html">基準モデルと完全求解法</a></li><li class="breadcrumb-item"><a href="../lesson/15-index-invertibility.html"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Index Invertibility</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-index-invertibility" class="quarto-section-identifier"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Index Invertibility</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> コード</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">すべてのコードを表示</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">すべてのコードを非表示</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">ソースコードを表示</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Index Invertibility は、構造パラメータについての線形等式制約を選択確率から推定し、極値推定の探索次元を削減する方法です。制約付きの推定値を初期値にして非制約の目的関数をNewton–Raphson法で更新することにより、目的とする極値推定量の漸近的性質を維持します <span class="citation" data-cites="buntingura2025">(<a href="../references.html#ref-buntingura2025" role="doc-biblioref">Bunting and Ura 2025, sec. 2–4</a>)</span>。</p>
+<section id="sec-index-inversion" class="level2" data-number="42.1">
+<h2 data-number="42.1" class="anchored" data-anchor-id="sec-index-inversion"><span class="header-section-number">42.1</span> 動学的二項選択とindex invertibility</h2>
+<p>観測状態を <span class="math inline">\(Z_t=z\)</span>、行動を <span class="math inline">\(a\in\{0,1\}\)</span> とします。効用ショックは個人・時点・選択肢間で独立な標準Gumbel分布に従い、割引因子 <span class="math inline">\(\beta\)</span> は既知とします。効用差は線形指数 <span class="math inline">\(z'\gamma_0\)</span> で表され、状態の条件付き遷移分布は <span class="math inline">\(F_Z(z'_{\mathrm{next}}\mid z,a)=G(z'_{\mathrm{next}},\delta_0'z,a)\)</span> とします。ここで <span class="math inline">\(\delta_0'z\)</span> は遷移を規定する指数です。</p>
+<p>選択別価値関数の差は</p>
+<p><span class="math display">\[v_1(z)-v_0(z)
+=z'\gamma_0+\beta\int V(s)
+\{dG(s,\delta_0'z,1)-dG(s,\delta_0'z,0)\}\]</span></p>
+<p>です。継続価値差を <span class="math inline">\(C(\delta_0'z)\)</span> と書けば</p>
+<p><span class="math display">\[\Pi_0(z)=\Pr(a=1\mid z)
+=\frac{\exp(z'\gamma_0+C(\delta_0'z))}
+{1+\exp(z'\gamma_0+C(\delta_0'z))}.\]</span></p>
+<p>従って <span class="math inline">\(\delta_0'z_1=\delta_0'z_2\)</span> を満たす二つの状態について、logitの単調性から</p>
+<p><span class="math display">\[\Pi_0(z_1)=\Pi_0(z_2)
+\quad\Longleftrightarrow\quad
+(z_1-z_2)'\gamma_0=0.\]</span></p>
+<p>これは <span class="citation" data-cites="buntingura2025">Bunting and Ura (<a href="../references.html#ref-buntingura2025" role="doc-biblioref">2025, sec. 2.1</a>, Lemma 1)</span> の独立Gumbelの場合です。効用差の指数の値は、遷移指数を固定したとき、条件付き選択確率と一対一に対応します。</p>
+</section>
+<section id="sec-index-sigma" class="level2" data-number="42.2">
+<h2 data-number="42.2" class="anchored" data-anchor-id="sec-index-sigma"><span class="header-section-number">42.2</span> 制約行列と探索次元</h2>
+<p>構造パラメータを <span class="math inline">\(\theta=(\operatorname{vec}(\gamma)',\rho')'\)</span> とします。<span class="math inline">\(\gamma\)</span> は <span class="math inline">\(d\times J_1\)</span> の線形効用指数係数、<span class="math inline">\(\rho\)</span> はその他の構造パラメータです。<span class="math inline">\(\Pi_0(Z)\)</span> は観測データから識別される誘導形、<span class="math inline">\(\delta_0'Z\)</span> は追加の指数です。Index invertibility の条件は、<span class="math inline">\(\delta_0'z_1=\delta_0'z_2\)</span> のもとで</p>
+<p><span class="math display">\[\Pi_0(z_1)=\Pi_0(z_2)
+\quad\Longleftrightarrow\quad
+\gamma_0'z_1=\gamma_0'z_2\]</span></p>
+<p>が成立することです <span class="citation" data-cites="buntingura2025">(<a href="../references.html#ref-buntingura2025" role="doc-biblioref">Bunting and Ura 2025</a>, Assumption 1)</span>。独立に同じ分布から抽出された <span class="math inline">\(Z_1,Z_2\)</span> について <span class="math inline">\(\Delta Z=Z_1-Z_2\)</span> と置き、</p>
+<p><span id="eq-index-sigma"><span class="math display">\[\Sigma_0
+=E[\Delta Z\Delta Z'\mid
+\Pi_0(Z_1)=\Pi_0(Z_2),\
+\delta_0'\Delta Z=0] \tag{42.1}\]</span></span></p>
+<p>と定義します。連続変数の場合には、条件付き期待値を零の差における値として評価します。</p>
+<div id="thm-index-constraint" class="theorem">
+<p><span class="theorem-title"><strong>定理 42.1</strong></span> Index invertibility のもとで <span class="math inline">\(\Sigma_0\gamma_0=0\)</span> が成立します <span class="citation" data-cites="buntingura2025">(<a href="../references.html#ref-buntingura2025" role="doc-biblioref">Bunting and Ura 2025</a>, Theorem 2)</span>。</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span>条件付き期待値の条件を <span class="math inline">\(\gamma_0'\Delta Z=0,\ \delta_0'\Delta Z=0\)</span> に置き換えられます。この条件のもとで <span class="math inline">\(\Delta Z\Delta Z'\gamma_0=0\)</span> ですから、条件付き期待値も零です。</p>
+</div>
+<p><span class="math inline">\(\Sigma_0\)</span> は対称半正定値です。階数を <span class="math inline">\(r\)</span> とすると、各効用指数係数について <span class="math inline">\(r\)</span> 本の独立な等式制約が得られ、零空間の次元は <span class="math inline">\(d-r\)</span> となります。</p>
+<p>連続成分 <span class="math inline">\(Z_A\)</span> と残りの成分 <span class="math inline">\(Z_B\)</span> に分け、ある条件付き支持集合で <span class="math inline">\(Z_A\)</span> が内点を持つとします。このとき <span class="citation" data-cites="buntingura2025">(<a href="../references.html#ref-buntingura2025" role="doc-biblioref">Bunting and Ura 2025</a>, Theorems 3–4)</span>、</p>
+<p><span class="math display">\[r\geq \dim(Z_A)-
+\operatorname{rank}\operatorname{Var}
+\left([\gamma_0,\delta_0]'
+\begin{pmatrix}Z_A\\0\end{pmatrix}\right).\]</span></p>
+<p>特に遷移指数が離散的であれば <span class="math inline">\(r\geq\dim(Z_A)-J_1\)</span> です。更に <span class="math inline">\(\operatorname{Var}(Z_B)\)</span> が非特異で、内点に対応する <span class="math inline">\(Z_B=z_B\)</span> のもとでの全指数の条件付き支持集合が無条件の支持集合に一致すれば、上式の <span class="math inline">\(\dim(Z_A)\)</span> を <span class="math inline">\(\dim(Z)\)</span> に置き換えた下限が得られます。連続共変量が多く、必要な指数が少ないほど、探索次元を縮小できる余地が大きくなります。</p>
+</section>
+<section id="制約行列の推定" class="level2" data-number="42.3">
+<h2 data-number="42.3" class="anchored" data-anchor-id="制約行列の推定"><span class="header-section-number">42.3</span> 制約行列の推定</h2>
+<p>誘導形と遷移指数の推定値を用いて <span class="math inline">\(\widehat\zeta_i=(\widehat\Pi(Z_i)', Z_i'\widehat\delta)'\)</span> と置きます。Kernel <span class="math inline">\(K\)</span>、bandwidth <span class="math inline">\(h\)</span> に対して</p>
+<p><span id="eq-index-kernel"><span class="math display">\[\widetilde\Sigma=
+\frac{\sum_{i,j}K((\widehat\zeta_i-\widehat\zeta_j)/h)
+(Z_i-Z_j)(Z_i-Z_j)'}
+{\sum_{i,j}K((\widehat\zeta_i-\widehat\zeta_j)/h)} \tag{42.2}\]</span></span></p>
+<p>を計算します <span class="citation" data-cites="buntingura2025">(<a href="../references.html#ref-buntingura2025" role="doc-biblioref">Bunting and Ura 2025</a>, Appendix B, eq. (B.1))</span>。離散指数については同じ値を持つ組を照合します。連続指数については、近い値を持つ組に大きな重みを与えます。独立標本、kernelとbandwidthの条件、誘導形・遷移指数の一様推定誤差が <span class="math inline">\(o_p(h)\)</span>、条件付きモーメントと密度の滑らかさ・有界性の条件のもとで、<span class="math inline">\(\widetilde\Sigma\)</span> は一致推定量です <span class="citation" data-cites="buntingura2025">(<a href="../references.html#ref-buntingura2025" role="doc-biblioref">Bunting and Ura 2025</a>, Assumptions 4–6 and Theorem 6)</span>。</p>
+<p>対称行列の固有値分解と階数切断については <a href="foundations/09-spectral-quadrature.html#sec-nf-spectral-cut" class="quarto-xref"><span>セクション 29.1.2</span></a> を参照してください。</p>
+<p>有限標本の <span class="math inline">\(\widetilde\Sigma\)</span> は、母集団では零である固有値を正の値として推定することがあります。そこで固有値分解 <span class="math inline">\(\widetilde\Sigma=U\operatorname{diag}(\lambda_1,\ldots,\lambda_d)U'\)</span> により</p>
+<p><span class="math display">\[\widehat\Sigma=U\operatorname{diag}
+(\lambda_j1\{\lambda_j&gt;\kappa_n\})_{j=1}^dU'\]</span></p>
+<p>とします。<span class="math inline">\(\kappa_n\to0\)</span>、<span class="math inline">\(\|\widetilde\Sigma-\Sigma_0\|=o_p(\kappa_n)\)</span> ならば、<span class="math inline">\(\widehat\Sigma\)</span> は一致し、その階数も確率が1に近づく形で真の階数と一致します <span class="citation" data-cites="buntingura2025">(<a href="../references.html#ref-buntingura2025" role="doc-biblioref">Bunting and Ura 2025</a>, Lemma 2)</span>。階数が既知の場合には、大きい方から既知の階数分の固有値を残します。</p>
+</section>
+<section id="sec-index-estimator" class="level2" data-number="42.4">
+<h2 data-number="42.4" class="anchored" data-anchor-id="sec-index-estimator"><span class="header-section-number">42.4</span> 制約付き推定とNewton–Raphson更新</h2>
+<p>目的とする推定量を <span class="math inline">\(\widehat\theta^*=\arg\max_{\theta\in\Theta}\widehat Q(\theta)\)</span> とします。まず</p>
+<p><span class="math display">\[\widetilde\theta
+=\arg\max_{\theta\in\Theta:\widehat\Sigma\gamma=0}
+\widehat Q(\theta)\]</span></p>
+<p>を求めます。<span class="math inline">\(\widehat\Sigma\)</span> の零空間の基底を列に持つ行列を <span class="math inline">\(B\)</span> とすれば、<span class="math inline">\(\gamma=B\alpha\)</span> と再パラメータ化できます。探索する変数は <span class="math inline">\(\alpha\)</span> と <span class="math inline">\(\rho\)</span> です。</p>
+<p>次に等式制約を解除し、<span class="math inline">\(\widehat\theta^{(0)}=\widetilde\theta\)</span> から</p>
+<p><span id="eq-index-newton"><span class="math display">\[\widehat\theta^{(\ell+1)}
+=\widehat\theta^{(\ell)}
+-[\nabla^2\widehat Q(\widehat\theta^{(\ell)})]^{-1}
+\nabla\widehat Q(\widehat\theta^{(\ell)}) \tag{42.3}\]</span></span></p>
+<p>を <span class="math inline">\(L\)</span> 回実行します。Newton更新自体は <a href="foundations/12-unconstrained-optimization.html#sec-nf-optimization" class="quarto-xref"><span>セクション 26.1</span></a> と同じです。制約は初期推定にのみ用います。</p>
+<div id="thm-index-equivalence" class="theorem">
+<p><span class="theorem-title"><strong>定理 42.2</strong></span> Index invertibility、<span class="math inline">\(\widehat\Sigma\)</span> の一致性と階数の一致性、および極値推定の正則性条件のもとで <span class="citation" data-cites="buntingura2025">(<a href="../references.html#ref-buntingura2025" role="doc-biblioref">Bunting and Ura 2025</a>, Assumptions 1–3 and Theorem 5)</span>、</p>
+<p><span class="math display">\[\widehat\theta^{(L)}-\widehat\theta^*
+=O_p\left(
+\max\{\|\widehat\Sigma-\Sigma_0\|,n^{-1/2}\}^{2^L}
+\right).\]</span></p>
+</div>
+<p>極値推定の条件は、コンパクトなパラメータ空間と内点にある一意な母集団最大化点、母集団目的関数の二階連続微分可能性と真値における非特異なHessian、目的関数の一様一致性、真値におけるscoreの <span class="math inline">\(O_p(n^{-1/2})\)</span> の誤差、近傍におけるHessianの一様一致性です。原著の証明は、制約付き推定量の誤差が <span class="math inline">\(O_p(\max\{\|\widehat\Sigma-\Sigma_0\|,n^{-1/2}\})\)</span> であることを先に示し、その後にNewton反復の確率的収束結果を用います。</p>
+<p>例えば <span class="math inline">\(\|\widehat\Sigma-\Sigma_0\|=o_p(n^{-1/4})\)</span> であれば、一回の更新で <span class="math inline">\(\widehat\theta^{(1)}-\widehat\theta^*=o_p(n^{-1/2})\)</span> となります。制約行列を推定する段階で通常の極値推定量と同じ収束率を達成する必要はありません。</p>
+</section>
+<section id="sec-index-replacement" class="level2" data-number="42.5">
+<h2 data-number="42.5" class="anchored" data-anchor-id="sec-index-replacement"><span class="header-section-number">42.5</span> 応用：自動車買い替えモデル</h2>
+<p>基準モデルの状態 <span class="math inline">\(x=(m,p)\)</span> は走行距離と価格の有限格子です。遷移指数として <span class="math inline">\(x\)</span> 全体を固定すると、照合する状態の差は零であり、制約行列は零になります。</p>
+<p>次元縮小のため、買い替え時の観測された一時的な効用シフター <span class="math inline">\(w=(w_1,w_2)'\)</span> を追加します。各成分は独立な <span class="math inline">\(U[-1,1]\)</span> に従い、時点間でも独立で、次期の価格・走行距離遷移には影響しません。維持と買い替えの効用は</p>
+<p><span class="math display">\[u_0(x,w)=-\theta_c m,\qquad
+u_1(x,w)=-\theta_p p+b'w\]</span></p>
+<p>です。基準モデルの二つの遷移行列と割引因子は維持します。観測状態 <span class="math inline">\(x\)</span> が等しい組について</p>
+<p><span class="math display">\[\operatorname{logit}\Pi(x,w_1)-
+\operatorname{logit}\Pi(x,w_2)=b'(w_1-w_2).\]</span></p>
+<p>ここでは <span class="math inline">\(w_1,w_2\)</span> は二つの観測のシフターベクトルです。等しいCCPの組から <span class="math inline">\(2\times2\)</span> の制約行列 <span class="math inline">\(\Sigma_w\)</span> を構成すると <span class="math inline">\(\Sigma_w b=0\)</span> です。連続成分が二つ、効用指数が一つで、<span class="math inline">\(b\ne0\)</span> であるため、このブロックの階数は1です。</p>
+<section id="条件付き尤度の計算" class="level3" data-number="42.5.1">
+<h3 data-number="42.5.1" class="anchored" data-anchor-id="条件付き尤度の計算"><span class="header-section-number">42.5.1</span> 条件付き尤度の計算</h3>
+<p>次期シフターは独立に抽出されるので、シフターの抽出前の価値を <span class="math inline">\(\overline V(x)\)</span> として</p>
+<p><span class="math display">\[\begin{aligned}
+a_0(x)&amp;=-\theta_c m+\beta P_0\overline V(x),\\
+a_1(x)&amp;=-\theta_p p+\beta P_1\overline V(x),\\
+\overline V(x)&amp;=\gamma_E+
+E_w\log\left(\exp(a_0(x))+\exp(a_1(x)+b'w)\right).
+\end{aligned}\]</span></p>
+<p>ここで <span class="math inline">\(\gamma_E\)</span> はEuler定数です。期待値は二次元の積Gauss–Legendre求積で評価します（<a href="foundations/09-spectral-quadrature.html#sec-nf-product-quadrature" class="quarto-xref"><span>セクション 29.3</span></a>）。これにより既存の126状態の価値関数を求めれば、各観測の選択確率 <span class="math inline">\(\Pi_\theta(x,w)=\operatorname{logit}^{-1}(a_1(x)-a_0(x)+b'w)\)</span> を計算できます。目的関数は通常の条件付き対数尤度です（<a href="foundations/07-maximum-likelihood.html" class="quarto-xref"><span>チャプター 33</span></a>）。</p>
+<p>推定では遷移パラメータを既知とし、六つの初期状態から独立に抽出した状態・選択の標本を使います。効用シフターの係数の真値は <span class="math inline">\((3,-2)'\)</span> です。各離散状態内の近傍回帰でCCPを推定し、近傍数はleave-one-outの二乗予測誤差で選びます。推定CCPの差にbiweight kernelを適用し、最大固有値一つを残します。</p>
+<p>零空間の単位ベクトルを <span class="math inline">\(\widehat v\)</span> とすると <span class="math inline">\(b=\widehat v\alpha\)</span> です。第一段階では <span class="math inline">\((\theta_c,\theta_p,\alpha)\)</span> の三次元の尤度最大化を行います。次に四次元の元のパラメータでNewton更新します。非制約の完全求解最尤推定との距離を計算します。</p>
+</section>
+<section id="rによる実装と数値例" class="level3" data-number="42.5.2">
+<h3 data-number="42.5.2" class="anchored" data-anchor-id="rによる実装と数値例"><span class="header-section-number">42.5.2</span> Rによる実装と数値例</h3>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>コードを表示</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>tr <span class="ot">&lt;-</span> <span class="fu">replacement_truth</span>()</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> <span class="fu">replacement_transition</span>(tr<span class="sc">$</span>kappa, tr<span class="sc">$</span>H)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>quad <span class="ot">&lt;-</span> <span class="fu">index_quadrature</span>(<span class="dv">13</span>L)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">index_sample</span>(<span class="at">quad =</span> quad)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>ccp <span class="ot">&lt;-</span> <span class="fu">index_ccp</span>(data)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fl">.005</span>, <span class="fl">.25</span> <span class="sc">*</span> <span class="fu">sd</span>(ccp<span class="sc">$</span>p))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">index_sigma</span>(data, ccp<span class="sc">$</span>p, h)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>restriction <span class="ot">&lt;-</span> <span class="fu">index_restriction</span>(S)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">index_estimate</span>(data, P, restriction, tr<span class="sc">$</span>beta, quad, <span class="at">L =</span> <span class="dv">3</span>L)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div id="tbl-index-constraint" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-index-constraint-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;42.1: 制約行列の固有値と零空間の方向
+</figcaption>
+<div aria-describedby="tbl-index-constraint-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_r5mrvc1lw0o0hew8wkvm = TinyTable.createTableFunctions("tinytable_r5mrvc1lw0o0hew8wkvm");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '5', j: 1 }, { i: '5', j: 2 } ], css_id: 'tinytable_css_voqoi7s2yz6b52chj6lt',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 } ], css_id: 'tinytable_css_6rn5063gshatod4daovd',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_r5mrvc1lw0o0hew8wkvm.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_r5mrvc1lw0o0hew8wkvm td.tinytable_css_voqoi7s2yz6b52chj6lt, #tinytable_r5mrvc1lw0o0hew8wkvm th.tinytable_css_voqoi7s2yz6b52chj6lt {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_r5mrvc1lw0o0hew8wkvm td.tinytable_css_6rn5063gshatod4daovd, #tinytable_r5mrvc1lw0o0hew8wkvm th.tinytable_css_6rn5063gshatod4daovd {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_r5mrvc1lw0o0hew8wkvm" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">Quantity</th>
+                <th scope="col" data-row="0" data-col="2">Value</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">Largest eigenvalue</td>
+                  <td data-row="1" data-col="2">0.740</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1">Smallest eigenvalue</td>
+                  <td data-row="2" data-col="2">0.433</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">Null direction 1</td>
+                  <td data-row="3" data-col="2">0.835</td>
+                </tr>
+                <tr>
+                  <td data-row="4" data-col="1">Null direction 2</td>
+                  <td data-row="4" data-col="2">-0.550</td>
+                </tr>
+                <tr>
+                  <td data-row="5" data-col="1">CCP neighbors</td>
+                  <td data-row="5" data-col="2">60</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div id="tbl-index-estimates" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-index-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;42.2: 制約付き推定、Newton更新と非制約最尤推定
+</figcaption>
+<div aria-describedby="tbl-index-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
+
+    <script>
+      // Create table-specific functions using external factory
+      const tableFns_qod3ysmudoqim41l2n9z = TinyTable.createTableFunctions("tinytable_qod3ysmudoqim41l2n9z");
+      // tinytable span after
+      window.addEventListener('load', function () {
+          var cellsToStyle = [
+            // tinytable style arrays after
+          { positions: [ { i: '5', j: 1 }, { i: '5', j: 2 }, { i: '5', j: 3 }, { i: '5', j: 4 }, { i: '5', j: 5 }, { i: '5', j: 6 }, { i: '5', j: 7 }, { i: '5', j: 8 } ], css_id: 'tinytable_css_ssajjavx7wpcg5xa6avq',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 }, { i: '0', j: 6 }, { i: '0', j: 7 }, { i: '0', j: 8 } ], css_id: 'tinytable_css_shvrm4q4qhzid11cwr39',}, 
+          ];
+
+          // Loop over the arrays to style the cells
+          cellsToStyle.forEach(function (group) {
+              group.positions.forEach(function (cell) {
+                  tableFns_qod3ysmudoqim41l2n9z.styleCell(cell.i, cell.j, group.css_id);
+              });
+          });
+      });
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <style>
+    /* tinytable css entries after */
+    #tinytable_qod3ysmudoqim41l2n9z td.tinytable_css_ssajjavx7wpcg5xa6avq, #tinytable_qod3ysmudoqim41l2n9z th.tinytable_css_ssajjavx7wpcg5xa6avq {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_qod3ysmudoqim41l2n9z td.tinytable_css_shvrm4q4qhzid11cwr39, #tinytable_qod3ysmudoqim41l2n9z th.tinytable_css_shvrm4q4qhzid11cwr39 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_qod3ysmudoqim41l2n9z" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1">Method</th>
+                <th scope="col" data-row="0" data-col="2">Maintenance</th>
+                <th scope="col" data-row="0" data-col="3">Replacement</th>
+                <th scope="col" data-row="0" data-col="4">Shifter1</th>
+                <th scope="col" data-row="0" data-col="5">Shifter2</th>
+                <th scope="col" data-row="0" data-col="6">Criterion</th>
+                <th scope="col" data-row="0" data-col="7">Distance</th>
+                <th scope="col" data-row="0" data-col="8">Evaluations</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr>
+                  <td data-row="1" data-col="1">Restricted</td>
+                  <td data-row="1" data-col="2">13.958</td>
+                  <td data-row="1" data-col="3">5.517</td>
+                  <td data-row="1" data-col="4">2.680</td>
+                  <td data-row="1" data-col="5">-1.765</td>
+                  <td data-row="1" data-col="6">0.232</td>
+                  <td data-row="1" data-col="7">0.236</td>
+                  <td data-row="1" data-col="8">161</td>
+                </tr>
+                <tr>
+                  <td data-row="2" data-col="1">Newton 1</td>
+                  <td data-row="2" data-col="2">13.891</td>
+                  <td data-row="2" data-col="3">5.501</td>
+                  <td data-row="2" data-col="4">2.802</td>
+                  <td data-row="2" data-col="5">-1.567</td>
+                  <td data-row="2" data-col="6">0.231</td>
+                  <td data-row="2" data-col="7">0.039</td>
+                  <td data-row="2" data-col="8">169</td>
+                </tr>
+                <tr>
+                  <td data-row="3" data-col="1">Newton 2</td>
+                  <td data-row="3" data-col="2">13.926</td>
+                  <td data-row="3" data-col="3">5.516</td>
+                  <td data-row="3" data-col="4">2.811</td>
+                  <td data-row="3" data-col="5">-1.571</td>
+                  <td data-row="3" data-col="6">0.231</td>
+                  <td data-row="3" data-col="7">2.200e-4</td>
+                  <td data-row="3" data-col="8">178</td>
+                </tr>
+                <tr>
+                  <td data-row="4" data-col="1">Newton 3</td>
+                  <td data-row="4" data-col="2">13.926</td>
+                  <td data-row="4" data-col="3">5.516</td>
+                  <td data-row="4" data-col="4">2.811</td>
+                  <td data-row="4" data-col="5">-1.571</td>
+                  <td data-row="4" data-col="6">0.231</td>
+                  <td data-row="4" data-col="7">3.389e-4</td>
+                  <td data-row="4" data-col="8">187</td>
+                </tr>
+                <tr>
+                  <td data-row="5" data-col="1">NFXP</td>
+                  <td data-row="5" data-col="2">13.925</td>
+                  <td data-row="5" data-col="3">5.516</td>
+                  <td data-row="5" data-col="4">2.811</td>
+                  <td data-row="5" data-col="5">-1.571</td>
+                  <td data-row="5" data-col="6">0.231</td>
+                  <td data-row="5" data-col="7">0</td>
+                  <td data-row="5" data-col="8">232</td>
+                </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>表のCriterionは負の平均対数尤度、Distanceは非制約推定値からのEuclidean距離です。Evaluationsは目的関数と解析的勾配を一組として計算した回数で、制約推定そのものの費用は含みません。</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-index-spectrum" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-index-spectrum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="15-index-invertibility_files/figure-html/fig-index-spectrum-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="図&nbsp;42.1: Bandwidthと制約行列の固有値"><img src="15-index-invertibility_files/figure-html/fig-index-spectrum-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-index-spectrum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;42.1: Bandwidthと制約行列の固有値
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>bandwidthを変えると照合される組と固有値が変わり、制約として採用する零空間の方向も変わります。</p>
+</section>
+<section id="interactive-bandwidthと制約方向" class="level3" data-number="42.5.3">
+<h3 data-number="42.5.3" class="anchored" data-anchor-id="interactive-bandwidthと制約方向"><span class="header-section-number">42.5.3</span> Interactive: bandwidthと制約方向</h3>
+<p>青線は推定された零空間、破線は真の係数方向です。bandwidthを変えて第一段階の制約がどのように変化するか確認します。</p>
+<div class="cell">
+<details class="code-fold">
+<summary>コードを表示</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" data-startfrom="263" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 262;"><span id="cb2-263"><a href="#cb2-263" aria-hidden="true" tabindex="-1"></a>dcdpNumber <span class="op">=</span> x <span class="kw">=&gt;</span> {</span>
+<span id="cb2-264"><a href="#cb2-264" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="kw">typeof</span> x <span class="op">!==</span> <span class="st">"number"</span>) <span class="cf">return</span> x <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="bu">String</span>(x)<span class="op">;</span></span>
+<span id="cb2-265"><a href="#cb2-265" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span><span class="bu">Number</span><span class="op">.</span><span class="fu">isFinite</span>(x)) <span class="cf">return</span> <span class="bu">String</span>(x)<span class="op">;</span></span>
+<span id="cb2-266"><a href="#cb2-266" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (x <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="st">"0"</span><span class="op">;</span></span>
+<span id="cb2-267"><a href="#cb2-267" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&lt;</span> <span class="fl">0.001</span> <span class="op">||</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&gt;=</span> <span class="fl">1e12</span>) <span class="cf">return</span> x<span class="op">.</span><span class="fu">toExponential</span>(<span class="dv">3</span>)<span class="op">;</span></span>
+<span id="cb2-268"><a href="#cb2-268" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isInteger</span>(x) <span class="op">?</span> <span class="bu">String</span>(x) <span class="op">:</span> x<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="op">;</span></span>
+<span id="cb2-269"><a href="#cb2-269" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-270"><a href="#cb2-270" aria-hidden="true" tabindex="-1"></a>dcdpLogTicks <span class="op">=</span> (values<span class="op">,</span> limit) <span class="kw">=&gt;</span> {</span>
+<span id="cb2-271"><a href="#cb2-271" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> positive <span class="op">=</span> values<span class="op">.</span><span class="fu">filter</span>(v <span class="kw">=&gt;</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isFinite</span>(v) <span class="op">&amp;&amp;</span> v <span class="op">&gt;</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb2-272"><a href="#cb2-272" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>positive<span class="op">.</span><span class="at">length</span>) <span class="cf">return</span> []<span class="op">;</span></span>
+<span id="cb2-273"><a href="#cb2-273" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> lo <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="op">...</span>positive)<span class="op">,</span> hi <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="op">...</span>positive)<span class="op">;</span></span>
+<span id="cb2-274"><a href="#cb2-274" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (lo <span class="op">===</span> hi) <span class="cf">return</span> [lo]<span class="op">;</span></span>
+<span id="cb2-275"><a href="#cb2-275" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> a <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(lo)<span class="op">,</span> b <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(hi)<span class="op">;</span></span>
+<span id="cb2-276"><a href="#cb2-276" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> major <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-277"><a href="#cb2-277" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>(a<span class="op">-</span><span class="fl">1e-12</span>)<span class="op">;</span> k <span class="op">&lt;=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(b<span class="op">+</span><span class="fl">1e-12</span>)<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb2-278"><a href="#cb2-278" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> v <span class="op">=</span> <span class="dv">10</span><span class="op">**</span>k<span class="op">;</span></span>
+<span id="cb2-279"><a href="#cb2-279" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (v <span class="op">&gt;=</span> lo <span class="op">&amp;&amp;</span> v <span class="op">&lt;=</span> hi) major<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb2-280"><a href="#cb2-280" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-281"><a href="#cb2-281" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> ticks<span class="op">;</span></span>
+<span id="cb2-282"><a href="#cb2-282" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (major<span class="op">.</span><span class="at">length</span> <span class="op">&gt;=</span> <span class="dv">2</span>) {</span>
+<span id="cb2-283"><a href="#cb2-283" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> stride <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">1</span><span class="op">,</span><span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((major<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>))<span class="op">,</span></span>
+<span id="cb2-284"><a href="#cb2-284" aria-hidden="true" tabindex="-1"></a>      <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((b<span class="op">-</span>a)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>)<span class="op">-</span><span class="fl">1e-12</span>))<span class="op">;</span></span>
+<span id="cb2-285"><a href="#cb2-285" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> major<span class="op">.</span><span class="fu">filter</span>((v<span class="op">,</span>i) <span class="kw">=&gt;</span> i <span class="op">%</span> stride <span class="op">===</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb2-286"><a href="#cb2-286" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb2-287"><a href="#cb2-287" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> candidates <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-288"><a href="#cb2-288" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(a)<span class="op">;</span> k <span class="op">&lt;=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(b)<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb2-289"><a href="#cb2-289" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (<span class="kw">const</span> m <span class="kw">of</span> [<span class="dv">1</span><span class="op">,</span><span class="dv">2</span><span class="op">,</span><span class="dv">5</span>]) {</span>
+<span id="cb2-290"><a href="#cb2-290" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> v <span class="op">=</span> m<span class="op">*</span><span class="dv">10</span><span class="op">**</span>k<span class="op">;</span></span>
+<span id="cb2-291"><a href="#cb2-291" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (v <span class="op">&gt;=</span> lo <span class="op">&amp;&amp;</span> v <span class="op">&lt;=</span> hi) candidates<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb2-292"><a href="#cb2-292" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb2-293"><a href="#cb2-293" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-294"><a href="#cb2-294" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> gap <span class="op">=</span> (b<span class="op">-</span>a)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb2-295"><a href="#cb2-295" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> candidates<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb2-296"><a href="#cb2-296" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">const</span> v <span class="kw">of</span> candidates<span class="op">.</span><span class="fu">slice</span>(<span class="dv">1</span>)) {</span>
+<span id="cb2-297"><a href="#cb2-297" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(v)<span class="op">-</span><span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(ticks[ticks<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>]) <span class="op">&gt;=</span> gap<span class="op">-</span><span class="fl">1e-12</span>)</span>
+<span id="cb2-298"><a href="#cb2-298" aria-hidden="true" tabindex="-1"></a>        ticks<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb2-299"><a href="#cb2-299" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-300"><a href="#cb2-300" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ticks<span class="op">.</span><span class="at">length</span> <span class="op">&lt;</span> <span class="dv">2</span> <span class="op">&amp;&amp;</span> hi <span class="op">&gt;</span> lo) ticks <span class="op">=</span> [lo<span class="op">,</span>hi]<span class="op">;</span></span>
+<span id="cb2-301"><a href="#cb2-301" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-302"><a href="#cb2-302" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ticks<span class="op">.</span><span class="fu">filter</span>((v<span class="op">,</span>i) <span class="kw">=&gt;</span> i <span class="op">===</span> <span class="dv">0</span> <span class="op">||</span></span>
+<span id="cb2-303"><a href="#cb2-303" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dcdpNumber</span>(v) <span class="op">!==</span> <span class="fu">dcdpNumber</span>(ticks[i<span class="op">-</span><span class="dv">1</span>]))<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span>limit)<span class="op">;</span></span>
+<span id="cb2-304"><a href="#cb2-304" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-305"><a href="#cb2-305" aria-hidden="true" tabindex="-1"></a>dcdpAxis <span class="op">=</span> (axis<span class="op">,</span> pixels<span class="op">,</span> spacing) <span class="kw">=&gt;</span> {</span>
+<span id="cb2-306"><a href="#cb2-306" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> {logValues<span class="op">,</span> <span class="op">...</span>settings} <span class="op">=</span> axis <span class="op">??</span> {}<span class="op">;</span></span>
+<span id="cb2-307"><a href="#cb2-307" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> limit <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">2</span><span class="op">,</span><span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(pixels<span class="op">/</span>spacing)<span class="op">+</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb2-308"><a href="#cb2-308" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {</span>
+<span id="cb2-309"><a href="#cb2-309" aria-hidden="true" tabindex="-1"></a>    <span class="dt">line</span><span class="op">:</span><span class="kw">true</span><span class="op">,</span><span class="dt">grid</span><span class="op">:</span><span class="kw">false</span><span class="op">,</span><span class="dt">tickFormat</span><span class="op">:</span>dcdpNumber<span class="op">,</span><span class="dt">tickSpacing</span><span class="op">:</span>spacing<span class="op">,</span></span>
+<span id="cb2-310"><a href="#cb2-310" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>(settings<span class="op">.</span><span class="at">type</span> <span class="op">===</span> <span class="st">"log"</span> <span class="op">&amp;&amp;</span> settings<span class="op">.</span><span class="at">ticks</span> <span class="op">===</span> <span class="kw">undefined</span></span>
+<span id="cb2-311"><a href="#cb2-311" aria-hidden="true" tabindex="-1"></a>      <span class="op">?</span> {<span class="dt">ticks</span><span class="op">:</span><span class="fu">dcdpLogTicks</span>(settings<span class="op">.</span><span class="at">domain</span> <span class="op">??</span> logValues <span class="op">??</span> []<span class="op">,</span>limit)}</span>
+<span id="cb2-312"><a href="#cb2-312" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> {})<span class="op">,</span></span>
+<span id="cb2-313"><a href="#cb2-313" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>settings</span>
+<span id="cb2-314"><a href="#cb2-314" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb2-315"><a href="#cb2-315" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-316"><a href="#cb2-316" aria-hidden="true" tabindex="-1"></a>dcdpPlot <span class="op">=</span> options <span class="kw">=&gt;</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb2-317"><a href="#cb2-317" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginLeft</span><span class="op">:</span><span class="dv">76</span><span class="op">,</span> <span class="dt">marginRight</span><span class="op">:</span><span class="dv">22</span><span class="op">,</span> <span class="dt">marginTop</span><span class="op">:</span><span class="dv">34</span><span class="op">,</span> <span class="dt">marginBottom</span><span class="op">:</span><span class="dv">46</span><span class="op">,</span></span>
+<span id="cb2-318"><a href="#cb2-318" aria-hidden="true" tabindex="-1"></a>  <span class="op">...</span>options<span class="op">,</span></span>
+<span id="cb2-319"><a href="#cb2-319" aria-hidden="true" tabindex="-1"></a>  <span class="dt">style</span><span class="op">:</span>{<span class="dt">fontFamily</span><span class="op">:</span><span class="st">"sans-serif"</span><span class="op">,</span><span class="dt">fontSize</span><span class="op">:</span><span class="st">"12px"</span><span class="op">,...</span>options<span class="op">.</span><span class="at">style</span>}<span class="op">,</span></span>
+<span id="cb2-320"><a href="#cb2-320" aria-hidden="true" tabindex="-1"></a>  <span class="dt">color</span><span class="op">:</span>{<span class="dt">range</span><span class="op">:</span>[<span class="st">"#0072B2"</span><span class="op">,</span><span class="st">"#D55E00"</span><span class="op">,</span><span class="st">"#009E73"</span><span class="op">,</span><span class="st">"#CC79A7"</span><span class="op">,</span><span class="st">"#E69F00"</span><span class="op">,</span><span class="st">"#56B4E9"</span><span class="op">,</span><span class="st">"#000000"</span><span class="op">,</span><span class="st">"#F0E442"</span>]<span class="op">,...</span>options<span class="op">.</span><span class="at">color</span>}<span class="op">,</span></span>
+<span id="cb2-321"><a href="#cb2-321" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span><span class="fu">dcdpAxis</span>(options<span class="op">.</span><span class="at">x</span><span class="op">,</span>(options<span class="op">.</span><span class="at">width</span><span class="op">??</span><span class="dv">640</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginLeft</span><span class="op">??</span><span class="dv">76</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginRight</span><span class="op">??</span><span class="dv">22</span>)<span class="op">,</span><span class="dv">100</span>)<span class="op">,</span></span>
+<span id="cb2-322"><a href="#cb2-322" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span><span class="fu">dcdpAxis</span>(options<span class="op">.</span><span class="at">y</span><span class="op">,</span>(options<span class="op">.</span><span class="at">height</span><span class="op">??</span><span class="dv">320</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginTop</span><span class="op">??</span><span class="dv">34</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginBottom</span><span class="op">??</span><span class="dv">46</span>)<span class="op">,</span><span class="dv">42</span>)})</span>
+<span id="cb2-323"><a href="#cb2-323" aria-hidden="true" tabindex="-1"></a>indexRows <span class="op">=</span> <span class="fu">transpose</span>(indexBandwidth)</span>
+<span id="cb2-324"><a href="#cb2-324" aria-hidden="true" tabindex="-1"></a>viewof indexH <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span>indexRows<span class="op">.</span><span class="at">length</span>]<span class="op">,</span>{<span class="dt">step</span><span class="op">:</span><span class="dv">1</span><span class="op">,</span><span class="dt">value</span><span class="op">:</span><span class="dv">3</span><span class="op">,</span><span class="dt">label</span><span class="op">:</span><span class="st">"Bandwidth index"</span>})</span>
+<span id="cb2-325"><a href="#cb2-325" aria-hidden="true" tabindex="-1"></a>indexRow <span class="op">=</span> indexRows[indexH<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb2-326"><a href="#cb2-326" aria-hidden="true" tabindex="-1"></a><span class="st">"Bandwidth = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(indexRow<span class="op">.</span><span class="at">bandwidth</span>)<span class="op">+</span><span class="st">"; largest eigenvalue = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(indexRow<span class="op">.</span><span class="at">large</span>)<span class="op">+</span><span class="st">"; smallest eigenvalue = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(indexRow<span class="op">.</span><span class="at">small</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-7" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-8" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>コードを表示</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" data-startfrom="329" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 328;"><span id="cb3-329"><a href="#cb3-329" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdpPlot</span>({</span>
+<span id="cb3-330"><a href="#cb3-330" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span><span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span><span class="dv">650</span>)<span class="op">,</span><span class="dt">height</span><span class="op">:</span><span class="dv">340</span><span class="op">,</span></span>
+<span id="cb3-331"><a href="#cb3-331" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span>{<span class="dt">label</span><span class="op">:</span><span class="st">"Shifter 1 direction"</span><span class="op">,</span><span class="dt">domain</span><span class="op">:</span>[<span class="op">-</span><span class="fl">1.05</span><span class="op">,</span><span class="fl">1.05</span>]<span class="op">,</span><span class="dt">ticks</span><span class="op">:</span><span class="dv">5</span>}<span class="op">,</span></span>
+<span id="cb3-332"><a href="#cb3-332" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span>{<span class="dt">label</span><span class="op">:</span><span class="st">"Shifter 2 direction"</span><span class="op">,</span><span class="dt">domain</span><span class="op">:</span>[<span class="op">-</span><span class="fl">1.05</span><span class="op">,</span><span class="fl">1.05</span>]<span class="op">,</span><span class="dt">ticks</span><span class="op">:</span><span class="dv">5</span>}<span class="op">,</span></span>
+<span id="cb3-333"><a href="#cb3-333" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span>[</span>
+<span id="cb3-334"><a href="#cb3-334" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([<span class="dv">0</span>]<span class="op">,</span>{<span class="dt">stroke</span><span class="op">:</span><span class="st">"#999999"</span><span class="op">,</span><span class="dt">strokeOpacity</span><span class="op">:.</span><span class="dv">5</span>})<span class="op">,</span></span>
+<span id="cb3-335"><a href="#cb3-335" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>]<span class="op">,</span>{<span class="dt">stroke</span><span class="op">:</span><span class="st">"#999999"</span><span class="op">,</span><span class="dt">strokeOpacity</span><span class="op">:.</span><span class="dv">5</span>})<span class="op">,</span></span>
+<span id="cb3-336"><a href="#cb3-336" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([{<span class="dt">x</span><span class="op">:-</span><span class="dv">3</span><span class="op">/</span><span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="dv">13</span>)<span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="dv">2</span><span class="op">/</span><span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="dv">13</span>)}<span class="op">,</span></span>
+<span id="cb3-337"><a href="#cb3-337" aria-hidden="true" tabindex="-1"></a>               {<span class="dt">x</span><span class="op">:</span><span class="dv">3</span><span class="op">/</span><span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="dv">13</span>)<span class="op">,</span><span class="dt">y</span><span class="op">:-</span><span class="dv">2</span><span class="op">/</span><span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="dv">13</span>)}]<span class="op">,</span></span>
+<span id="cb3-338"><a href="#cb3-338" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">x</span><span class="op">:</span><span class="st">"x"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"y"</span><span class="op">,</span><span class="dt">stroke</span><span class="op">:</span><span class="st">"#000000"</span><span class="op">,</span><span class="dt">strokeDasharray</span><span class="op">:</span><span class="st">"5,3"</span>})<span class="op">,</span></span>
+<span id="cb3-339"><a href="#cb3-339" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([{<span class="dt">x</span><span class="op">:-</span>indexRow<span class="op">.</span><span class="at">direction_1</span><span class="op">,</span><span class="dt">y</span><span class="op">:-</span>indexRow<span class="op">.</span><span class="at">direction_2</span>}<span class="op">,</span></span>
+<span id="cb3-340"><a href="#cb3-340" aria-hidden="true" tabindex="-1"></a>               {<span class="dt">x</span><span class="op">:</span>indexRow<span class="op">.</span><span class="at">direction_1</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span>indexRow<span class="op">.</span><span class="at">direction_2</span>}]<span class="op">,</span></span>
+<span id="cb3-341"><a href="#cb3-341" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">x</span><span class="op">:</span><span class="st">"x"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"y"</span><span class="op">,</span><span class="dt">stroke</span><span class="op">:</span><span class="st">"#0072B2"</span><span class="op">,</span><span class="dt">strokeWidth</span><span class="op">:</span><span class="dv">2</span>})</span>
+<span id="cb3-342"><a href="#cb3-342" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb3-343"><a href="#cb3-343" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-buntingura2025" class="csl-entry" role="listitem">
+Bunting, Jackson, and Takuya Ura. 2025. <span>“Faster estimation of dynamic discrete choice models using index invertibility”</span>. <em>Journal of Econometrics</em> 250: 106004. <a href="https://doi.org/10.1016/j.jeconom.2025.106004">https://doi.org/10.1016/j.jeconom.2025.106004</a>.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImRjZHBOdW1iZXIgPSB4ID0+IHtcbiAgaWYgKHR5cGVvZiB4ICE9PSBcIm51bWJlclwiKSByZXR1cm4geCA9PSBudWxsID8gXCJcIiA6IFN0cmluZyh4KTtcbiAgaWYgKCFOdW1iZXIuaXNGaW5pdGUoeCkpIHJldHVybiBTdHJpbmcoeCk7XG4gIGlmICh4ID09PSAwKSByZXR1cm4gXCIwXCI7XG4gIGlmIChNYXRoLmFicyh4KSA8IDAuMDAxIHx8IE1hdGguYWJzKHgpID49IDFlMTIpIHJldHVybiB4LnRvRXhwb25lbnRpYWwoMyk7XG4gIHJldHVybiBOdW1iZXIuaXNJbnRlZ2VyKHgpID8gU3RyaW5nKHgpIDogeC50b0ZpeGVkKDMpO1xufVxuZGNkcExvZ1RpY2tzID0gKHZhbHVlcywgbGltaXQpID0+IHtcbiAgY29uc3QgcG9zaXRpdmUgPSB2YWx1ZXMuZmlsdGVyKHYgPT4gTnVtYmVyLmlzRmluaXRlKHYpICYmIHYgPiAwKTtcbiAgaWYgKCFwb3NpdGl2ZS5sZW5ndGgpIHJldHVybiBbXTtcbiAgY29uc3QgbG8gPSBNYXRoLm1pbiguLi5wb3NpdGl2ZSksIGhpID0gTWF0aC5tYXgoLi4ucG9zaXRpdmUpO1xuICBpZiAobG8gPT09IGhpKSByZXR1cm4gW2xvXTtcbiAgY29uc3QgYSA9IE1hdGgubG9nMTAobG8pLCBiID0gTWF0aC5sb2cxMChoaSk7XG4gIGNvbnN0IG1ham9yID0gW107XG4gIGZvciAobGV0IGsgPSBNYXRoLmNlaWwoYS0xZS0xMik7IGsgPD0gTWF0aC5mbG9vcihiKzFlLTEyKTsgaysrKSB7XG4gICAgY29uc3QgdiA9IDEwKiprO1xuICAgIGlmICh2ID49IGxvICYmIHYgPD0gaGkpIG1ham9yLnB1c2godik7XG4gIH1cbiAgbGV0IHRpY2tzO1xuICBpZiAobWFqb3IubGVuZ3RoID49IDIpIHtcbiAgICBjb25zdCBzdHJpZGUgPSBNYXRoLm1heCgxLE1hdGguY2VpbCgobWFqb3IubGVuZ3RoLTEpLyhsaW1pdC0xKSksXG4gICAgICBNYXRoLmNlaWwoKGItYSkvKGxpbWl0LTEpLTFlLTEyKSk7XG4gICAgdGlja3MgPSBtYWpvci5maWx0ZXIoKHYsaSkgPT4gaSAlIHN0cmlkZSA9PT0gMCk7XG4gIH0gZWxzZSB7XG4gICAgY29uc3QgY2FuZGlkYXRlcyA9IFtdO1xuICAgIGZvciAobGV0IGsgPSBNYXRoLmZsb29yKGEpOyBrIDw9IE1hdGguZmxvb3IoYik7IGsrKykge1xuICAgICAgZm9yIChjb25zdCBtIG9mIFsxLDIsNV0pIHtcbiAgICAgICAgY29uc3QgdiA9IG0qMTAqKms7XG4gICAgICAgIGlmICh2ID49IGxvICYmIHYgPD0gaGkpIGNhbmRpZGF0ZXMucHVzaCh2KTtcbiAgICAgIH1cbiAgICB9XG4gICAgY29uc3QgZ2FwID0gKGItYSkvKGxpbWl0LTEpO1xuICAgIHRpY2tzID0gY2FuZGlkYXRlcy5zbGljZSgwLDEpO1xuICAgIGZvciAoY29uc3QgdiBvZiBjYW5kaWRhdGVzLnNsaWNlKDEpKSB7XG4gICAgICBpZiAoTWF0aC5sb2cxMCh2KS1NYXRoLmxvZzEwKHRpY2tzW3RpY2tzLmxlbmd0aC0xXSkgPj0gZ2FwLTFlLTEyKVxuICAgICAgICB0aWNrcy5wdXNoKHYpO1xuICAgIH1cbiAgICBpZiAodGlja3MubGVuZ3RoIDwgMiAmJiBoaSA+IGxvKSB0aWNrcyA9IFtsbyxoaV07XG4gIH1cbiAgcmV0dXJuIHRpY2tzLmZpbHRlcigodixpKSA9PiBpID09PSAwIHx8XG4gICAgZGNkcE51bWJlcih2KSAhPT0gZGNkcE51bWJlcih0aWNrc1tpLTFdKSkuc2xpY2UoMCxsaW1pdCk7XG59XG5kY2RwQXhpcyA9IChheGlzLCBwaXhlbHMsIHNwYWNpbmcpID0+IHtcbiAgY29uc3Qge2xvZ1ZhbHVlcywgLi4uc2V0dGluZ3N9ID0gYXhpcyA/PyB7fTtcbiAgY29uc3QgbGltaXQgPSBNYXRoLm1heCgyLE1hdGguZmxvb3IocGl4ZWxzL3NwYWNpbmcpKzEpO1xuICByZXR1cm4ge1xuICAgIGxpbmU6dHJ1ZSxncmlkOmZhbHNlLHRpY2tGb3JtYXQ6ZGNkcE51bWJlcix0aWNrU3BhY2luZzpzcGFjaW5nLFxuICAgIC4uLihzZXR0aW5ncy50eXBlID09PSBcImxvZ1wiICYmIHNldHRpbmdzLnRpY2tzID09PSB1bmRlZmluZWRcbiAgICAgID8ge3RpY2tzOmRjZHBMb2dUaWNrcyhzZXR0aW5ncy5kb21haW4gPz8gbG9nVmFsdWVzID8/IFtdLGxpbWl0KX1cbiAgICAgIDoge30pLFxuICAgIC4uLnNldHRpbmdzXG4gIH07XG59XG5kY2RwUGxvdCA9IG9wdGlvbnMgPT4gUGxvdC5wbG90KHtcbiAgbWFyZ2luTGVmdDo3NiwgbWFyZ2luUmlnaHQ6MjIsIG1hcmdpblRvcDozNCwgbWFyZ2luQm90dG9tOjQ2LFxuICAuLi5vcHRpb25zLFxuICBzdHlsZTp7Zm9udEZhbWlseTpcInNhbnMtc2VyaWZcIixmb250U2l6ZTpcIjEycHhcIiwuLi5vcHRpb25zLnN0eWxlfSxcbiAgY29sb3I6e3JhbmdlOltcIiMwMDcyQjJcIixcIiNENTVFMDBcIixcIiMwMDlFNzNcIixcIiNDQzc5QTdcIixcIiNFNjlGMDBcIixcIiM1NkI0RTlcIixcIiMwMDAwMDBcIixcIiNGMEU0NDJcIl0sLi4ub3B0aW9ucy5jb2xvcn0sXG4gIHg6ZGNkcEF4aXMob3B0aW9ucy54LChvcHRpb25zLndpZHRoPz82NDApLShvcHRpb25zLm1hcmdpbkxlZnQ/Pzc2KS0ob3B0aW9ucy5tYXJnaW5SaWdodD8/MjIpLDEwMCksXG4gIHk6ZGNkcEF4aXMob3B0aW9ucy55LChvcHRpb25zLmhlaWdodD8/MzIwKS0ob3B0aW9ucy5tYXJnaW5Ub3A/PzM0KS0ob3B0aW9ucy5tYXJnaW5Cb3R0b20/PzQ2KSw0Mil9KVxuaW5kZXhSb3dzID0gdHJhbnNwb3NlKGluZGV4QmFuZHdpZHRoKVxudmlld29mIGluZGV4SCA9IElucHV0cy5yYW5nZShbMSxpbmRleFJvd3MubGVuZ3RoXSx7c3RlcDoxLHZhbHVlOjMsbGFiZWw6XCJCYW5kd2lkdGggaW5kZXhcIn0pXG5pbmRleFJvdyA9IGluZGV4Um93c1tpbmRleEgtMV1cblwiQmFuZHdpZHRoID0gXCIrZGNkcE51bWJlcihpbmRleFJvdy5iYW5kd2lkdGgpK1wiOyBsYXJnZXN0IGVpZ2VudmFsdWUgPSBcIitkY2RwTnVtYmVyKGluZGV4Um93LmxhcmdlKStcIjsgc21hbGxlc3QgZWlnZW52YWx1ZSA9IFwiK2RjZHBOdW1iZXIoaW5kZXhSb3cuc21hbGwpXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTIiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJkY2RwUGxvdCh7XG4gIHdpZHRoOk1hdGgubWluKHdpZHRoLDY1MCksaGVpZ2h0OjM0MCxcbiAgeDp7bGFiZWw6XCJTaGlmdGVyIDEgZGlyZWN0aW9uXCIsZG9tYWluOlstMS4wNSwxLjA1XSx0aWNrczo1fSxcbiAgeTp7bGFiZWw6XCJTaGlmdGVyIDIgZGlyZWN0aW9uXCIsZG9tYWluOlstMS4wNSwxLjA1XSx0aWNrczo1fSxcbiAgbWFya3M6W1xuICAgIFBsb3QucnVsZVgoWzBdLHtzdHJva2U6XCIjOTk5OTk5XCIsc3Ryb2tlT3BhY2l0eTouNX0pLFxuICAgIFBsb3QucnVsZVkoWzBdLHtzdHJva2U6XCIjOTk5OTk5XCIsc3Ryb2tlT3BhY2l0eTouNX0pLFxuICAgIFBsb3QubGluZShbe3g6LTMvTWF0aC5zcXJ0KDEzKSx5OjIvTWF0aC5zcXJ0KDEzKX0sXG4gICAgICAgICAgICAgICB7eDozL01hdGguc3FydCgxMykseTotMi9NYXRoLnNxcnQoMTMpfV0sXG4gICAgICB7eDpcInhcIix5OlwieVwiLHN0cm9rZTpcIiMwMDAwMDBcIixzdHJva2VEYXNoYXJyYXk6XCI1LDNcIn0pLFxuICAgIFBsb3QubGluZShbe3g6LWluZGV4Um93LmRpcmVjdGlvbl8xLHk6LWluZGV4Um93LmRpcmVjdGlvbl8yfSxcbiAgICAgICAgICAgICAgIHt4OmluZGV4Um93LmRpcmVjdGlvbl8xLHk6aW5kZXhSb3cuZGlyZWN0aW9uXzJ9XSxcbiAgICAgIHt4OlwieFwiLHk6XCJ5XCIsc3Ryb2tlOlwiIzAwNzJCMlwiLHN0cm9rZVdpZHRoOjJ9KVxuICBdXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdpbmRleEgnKSJ9XX0=
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../lesson";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "（新しいタブで開きます）";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var opensNewContext = (link) => {
+        var target = (link.getAttribute("target") || "").toLowerCase();
+        return target !== "" && !["_self", "_parent", "_top"].includes(target);
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+        if (opensNewContext(link)) {
+          describeNewWindow(link);
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="../lesson/18-smoothing-sieve.html" class="pagination-link" aria-label="Smoothing and Sieve Methods">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Smoothing and Sieve Methods</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../lesson/04-ccp.html" class="pagination-link" aria-label="Hotz–Miller Conditional Choice Probability Estimation">
+        <span class="nav-page-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Hotz–Miller Conditional Choice Probability Estimation</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">ソースコード</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Index Invertibility {#sec-index-invertibility}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>Index Invertibility は、構造パラメータについての線形等式制約を選択確率から推定し、極値推定の探索次元を削減する方法です。制約付きの推定値を初期値にして非制約の目的関数をNewton–Raphson法で更新することにより、目的とする極値推定量の漸近的性質を維持します <span class="co">[</span><span class="ot">@buntingura2025, §§2–4</span><span class="co">]</span>。</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## 動学的二項選択とindex invertibility {#sec-index-inversion}</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>観測状態を $Z_t=z$、行動を $a\in<span class="sc">\{</span>0,1<span class="sc">\}</span>$ とします。効用ショックは個人・時点・選択肢間で独立な標準Gumbel分布に従い、割引因子 $\beta$ は既知とします。効用差は線形指数 $z'\gamma_0$ で表され、状態の条件付き遷移分布は $F_Z(z'_{\mathrm{next}}\mid z,a)=G(z'_{\mathrm{next}},\delta_0'z,a)$ とします。ここで $\delta_0'z$ は遷移を規定する指数です。</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>選択別価値関数の差は</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>v_1(z)-v_0(z)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>=z'\gamma_0+\beta\int V(s)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="sc">\{</span>dG(s,\delta_0'z,1)-dG(s,\delta_0'z,0)<span class="sc">\}</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>です。継続価値差を $C(\delta_0'z)$ と書けば</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>\Pi_0(z)=\Pr(a=1\mid z)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>=\frac{\exp(z'\gamma_0+C(\delta_0'z))}</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a> {1+\exp(z'\gamma_0+C(\delta_0'z))}.</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>従って $\delta_0'z_1=\delta_0'z_2$ を満たす二つの状態について、logitの単調性から</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>\Pi_0(z_1)=\Pi_0(z_2)</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>\quad\Longleftrightarrow\quad</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>(z_1-z_2)'\gamma_0=0.</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>これは @buntingura2025 <span class="co">[</span><span class="ot">§2.1, Lemma 1</span><span class="co">]</span> の独立Gumbelの場合です。効用差の指数の値は、遷移指数を固定したとき、条件付き選択確率と一対一に対応します。</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## 制約行列と探索次元 {#sec-index-sigma}</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>構造パラメータを $\theta=(\operatorname{vec}(\gamma)',\rho')'$ とします。$\gamma$ は $d\times J_1$ の線形効用指数係数、$\rho$ はその他の構造パラメータです。$\Pi_0(Z)$ は観測データから識別される誘導形、$\delta_0'Z$ は追加の指数です。Index invertibility の条件は、$\delta_0'z_1=\delta_0'z_2$ のもとで</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>\Pi_0(z_1)=\Pi_0(z_2)</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>\quad\Longleftrightarrow\quad</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>\gamma_0'z_1=\gamma_0'z_2</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>が成立することです <span class="co">[</span><span class="ot">@buntingura2025, Assumption 1</span><span class="co">]</span>。独立に同じ分布から抽出された $Z_1,Z_2$ について $\Delta Z=Z_1-Z_2$ と置き、</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>\Sigma_0</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>=E[\Delta Z\Delta Z'\mid</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>\Pi_0(Z_1)=\Pi_0(Z_2),\ </span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>\delta_0'\Delta Z=0]</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>$$ {#eq-index-sigma}</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>と定義します。連続変数の場合には、条件付き期待値を零の差における値として評価します。</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>::: {#thm-index-constraint}</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>Index invertibility のもとで $\Sigma_0\gamma_0=0$ が成立します <span class="co">[</span><span class="ot">@buntingura2025, Theorem 2</span><span class="co">]</span>。</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>::: {.proof}</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>条件付き期待値の条件を $\gamma_0'\Delta Z=0,\ \delta_0'\Delta Z=0$ に置き換えられます。この条件のもとで $\Delta Z\Delta Z'\gamma_0=0$ ですから、条件付き期待値も零です。</span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>$\Sigma_0$ は対称半正定値です。階数を $r$ とすると、各効用指数係数について $r$ 本の独立な等式制約が得られ、零空間の次元は $d-r$ となります。</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>連続成分 $Z_A$ と残りの成分 $Z_B$ に分け、ある条件付き支持集合で $Z_A$ が内点を持つとします。このとき <span class="co">[</span><span class="ot">@buntingura2025, Theorems 3–4</span><span class="co">]</span>、</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a>r\geq \dim(Z_A)-</span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>\operatorname{rank}\operatorname{Var}</span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>\left(<span class="co">[</span><span class="ot">\gamma_0,\delta_0</span><span class="co">]</span>'</span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a>\begin{pmatrix}Z_A<span class="sc">\\</span>0\end{pmatrix}\right).</span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a>特に遷移指数が離散的であれば $r\geq\dim(Z_A)-J_1$ です。更に $\operatorname{Var}(Z_B)$ が非特異で、内点に対応する $Z_B=z_B$ のもとでの全指数の条件付き支持集合が無条件の支持集合に一致すれば、上式の $\dim(Z_A)$ を $\dim(Z)$ に置き換えた下限が得られます。連続共変量が多く、必要な指数が少ないほど、探索次元を縮小できる余地が大きくなります。</span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a><span class="fu">## 制約行列の推定</span></span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a>誘導形と遷移指数の推定値を用いて $\widehat\zeta_i=(\widehat\Pi(Z_i)', Z_i'\widehat\delta)'$ と置きます。Kernel $K$、bandwidth $h$ に対して</span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a>\widetilde\Sigma=</span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>\frac{\sum_{i,j}K((\widehat\zeta_i-\widehat\zeta_j)/h)</span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a> (Z_i-Z_j)(Z_i-Z_j)'}</span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a>{\sum_{i,j}K((\widehat\zeta_i-\widehat\zeta_j)/h)}</span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a>$$ {#eq-index-kernel}</span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>を計算します <span class="co">[</span><span class="ot">@buntingura2025, Appendix B, eq. (B.1)</span><span class="co">]</span>。離散指数については同じ値を持つ組を照合します。連続指数については、近い値を持つ組に大きな重みを与えます。独立標本、kernelとbandwidthの条件、誘導形・遷移指数の一様推定誤差が $o_p(h)$、条件付きモーメントと密度の滑らかさ・有界性の条件のもとで、$\widetilde\Sigma$ は一致推定量です <span class="co">[</span><span class="ot">@buntingura2025, Assumptions 4–6 and Theorem 6</span><span class="co">]</span>。</span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>対称行列の固有値分解と階数切断については @sec-nf-spectral-cut を参照してください。</span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>有限標本の $\widetilde\Sigma$ は、母集団では零である固有値を正の値として推定することがあります。そこで固有値分解 $\widetilde\Sigma=U\operatorname{diag}(\lambda_1,\ldots,\lambda_d)U'$ により</span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>\widehat\Sigma=U\operatorname{diag}</span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>(\lambda_j1<span class="sc">\{</span>\lambda_j&gt;\kappa_n<span class="sc">\}</span>)_{j=1}^dU'</span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a>とします。$\kappa_n\to0$、$<span class="sc">\|</span>\widetilde\Sigma-\Sigma_0<span class="sc">\|</span>=o_p(\kappa_n)$ ならば、$\widehat\Sigma$ は一致し、その階数も確率が1に近づく形で真の階数と一致します <span class="co">[</span><span class="ot">@buntingura2025, Lemma 2</span><span class="co">]</span>。階数が既知の場合には、大きい方から既知の階数分の固有値を残します。</span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a><span class="fu">## 制約付き推定とNewton–Raphson更新 {#sec-index-estimator}</span></span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a>目的とする推定量を $\widehat\theta^*=\arg\max_{\theta\in\Theta}\widehat Q(\theta)$ とします。まず</span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a>\widetilde\theta</span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a>=\arg\max_{\theta\in\Theta:\widehat\Sigma\gamma=0}</span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a>\widehat Q(\theta)</span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>を求めます。$\widehat\Sigma$ の零空間の基底を列に持つ行列を $B$ とすれば、$\gamma=B\alpha$ と再パラメータ化できます。探索する変数は $\alpha$ と $\rho$ です。</span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a>次に等式制約を解除し、$\widehat\theta^{(0)}=\widetilde\theta$ から</span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a>\widehat\theta^{(\ell+1)}</span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a>=\widehat\theta^{(\ell)}</span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a>-<span class="co">[</span><span class="ot">\nabla^2\widehat Q(\widehat\theta^{(\ell)})</span><span class="co">]</span>^{-1}</span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a>\nabla\widehat Q(\widehat\theta^{(\ell)})</span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a>$$ {#eq-index-newton}</span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>を $L$ 回実行します。Newton更新自体は @sec-nf-optimization と同じです。制約は初期推定にのみ用います。</span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a>::: {#thm-index-equivalence}</span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a>Index invertibility、$\widehat\Sigma$ の一致性と階数の一致性、および極値推定の正則性条件のもとで <span class="co">[</span><span class="ot">@buntingura2025, Assumptions 1–3 and Theorem 5</span><span class="co">]</span>、</span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a>\widehat\theta^{(L)}-\widehat\theta^*</span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a>=O_p\left(</span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a>\max<span class="sc">\{\|</span>\widehat\Sigma-\Sigma_0<span class="sc">\|</span>,n^{-1/2}<span class="sc">\}</span>^{2^L}</span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a>\right).</span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a>極値推定の条件は、コンパクトなパラメータ空間と内点にある一意な母集団最大化点、母集団目的関数の二階連続微分可能性と真値における非特異なHessian、目的関数の一様一致性、真値におけるscoreの $O_p(n^{-1/2})$ の誤差、近傍におけるHessianの一様一致性です。原著の証明は、制約付き推定量の誤差が $O_p(\max<span class="sc">\{\|</span>\widehat\Sigma-\Sigma_0<span class="sc">\|</span>,n^{-1/2}<span class="sc">\}</span>)$ であることを先に示し、その後にNewton反復の確率的収束結果を用います。</span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a>例えば $<span class="sc">\|</span>\widehat\Sigma-\Sigma_0<span class="sc">\|</span>=o_p(n^{-1/4})$ であれば、一回の更新で $\widehat\theta^{(1)}-\widehat\theta^*=o_p(n^{-1/2})$ となります。制約行列を推定する段階で通常の極値推定量と同じ収束率を達成する必要はありません。</span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a><span class="fu">## 応用：自動車買い替えモデル {#sec-index-replacement}</span></span>
+<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a>基準モデルの状態 $x=(m,p)$ は走行距離と価格の有限格子です。遷移指数として $x$ 全体を固定すると、照合する状態の差は零であり、制約行列は零になります。</span>
+<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-143"><a href="#cb4-143" aria-hidden="true" tabindex="-1"></a>次元縮小のため、買い替え時の観測された一時的な効用シフター $w=(w_1,w_2)'$ を追加します。各成分は独立な $U<span class="co">[</span><span class="ot">-1,1</span><span class="co">]</span>$ に従い、時点間でも独立で、次期の価格・走行距離遷移には影響しません。維持と買い替えの効用は</span>
+<span id="cb4-144"><a href="#cb4-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-145"><a href="#cb4-145" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-146"><a href="#cb4-146" aria-hidden="true" tabindex="-1"></a>u_0(x,w)=-\theta_c m,\qquad</span>
+<span id="cb4-147"><a href="#cb4-147" aria-hidden="true" tabindex="-1"></a>u_1(x,w)=-\theta_p p+b'w</span>
+<span id="cb4-148"><a href="#cb4-148" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-149"><a href="#cb4-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-150"><a href="#cb4-150" aria-hidden="true" tabindex="-1"></a>です。基準モデルの二つの遷移行列と割引因子は維持します。観測状態 $x$ が等しい組について</span>
+<span id="cb4-151"><a href="#cb4-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-152"><a href="#cb4-152" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-153"><a href="#cb4-153" aria-hidden="true" tabindex="-1"></a>\operatorname{logit}\Pi(x,w_1)-</span>
+<span id="cb4-154"><a href="#cb4-154" aria-hidden="true" tabindex="-1"></a>\operatorname{logit}\Pi(x,w_2)=b'(w_1-w_2).</span>
+<span id="cb4-155"><a href="#cb4-155" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-156"><a href="#cb4-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-157"><a href="#cb4-157" aria-hidden="true" tabindex="-1"></a>ここでは $w_1,w_2$ は二つの観測のシフターベクトルです。等しいCCPの組から $2\times2$ の制約行列 $\Sigma_w$ を構成すると $\Sigma_w b=0$ です。連続成分が二つ、効用指数が一つで、$b\ne0$ であるため、このブロックの階数は1です。</span>
+<span id="cb4-158"><a href="#cb4-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-159"><a href="#cb4-159" aria-hidden="true" tabindex="-1"></a><span class="fu">### 条件付き尤度の計算</span></span>
+<span id="cb4-160"><a href="#cb4-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-161"><a href="#cb4-161" aria-hidden="true" tabindex="-1"></a>次期シフターは独立に抽出されるので、シフターの抽出前の価値を $\overline V(x)$ として</span>
+<span id="cb4-162"><a href="#cb4-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-163"><a href="#cb4-163" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-164"><a href="#cb4-164" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb4-165"><a href="#cb4-165" aria-hidden="true" tabindex="-1"></a>a_0(x)&amp;=-\theta_c m+\beta P_0\overline V(x),<span class="sc">\\</span></span>
+<span id="cb4-166"><a href="#cb4-166" aria-hidden="true" tabindex="-1"></a>a_1(x)&amp;=-\theta_p p+\beta P_1\overline V(x),<span class="sc">\\</span></span>
+<span id="cb4-167"><a href="#cb4-167" aria-hidden="true" tabindex="-1"></a>\overline V(x)&amp;=\gamma_E+</span>
+<span id="cb4-168"><a href="#cb4-168" aria-hidden="true" tabindex="-1"></a>E_w\log\left(\exp(a_0(x))+\exp(a_1(x)+b'w)\right).</span>
+<span id="cb4-169"><a href="#cb4-169" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb4-170"><a href="#cb4-170" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb4-171"><a href="#cb4-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-172"><a href="#cb4-172" aria-hidden="true" tabindex="-1"></a>ここで $\gamma_E$ はEuler定数です。期待値は二次元の積Gauss–Legendre求積で評価します（@sec-nf-product-quadrature）。これにより既存の126状態の価値関数を求めれば、各観測の選択確率 $\Pi_\theta(x,w)=\operatorname{logit}^{-1}(a_1(x)-a_0(x)+b'w)$ を計算できます。目的関数は通常の条件付き対数尤度です（@sec-nf-ml）。</span>
+<span id="cb4-173"><a href="#cb4-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-174"><a href="#cb4-174" aria-hidden="true" tabindex="-1"></a>推定では遷移パラメータを既知とし、六つの初期状態から独立に抽出した状態・選択の標本を使います。効用シフターの係数の真値は $(3,-2)'$ です。各離散状態内の近傍回帰でCCPを推定し、近傍数はleave-one-outの二乗予測誤差で選びます。推定CCPの差にbiweight kernelを適用し、最大固有値一つを残します。</span>
+<span id="cb4-175"><a href="#cb4-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-176"><a href="#cb4-176" aria-hidden="true" tabindex="-1"></a>零空間の単位ベクトルを $\widehat v$ とすると $b=\widehat v\alpha$ です。第一段階では $(\theta_c,\theta_p,\alpha)$ の三次元の尤度最大化を行います。次に四次元の元のパラメータでNewton更新します。非制約の完全求解最尤推定との距離を計算します。</span>
+<span id="cb4-177"><a href="#cb4-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-178"><a href="#cb4-178" aria-hidden="true" tabindex="-1"></a><span class="fu">### Rによる実装と数値例</span></span>
+<span id="cb4-179"><a href="#cb4-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-182"><a href="#cb4-182" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-183"><a href="#cb4-183" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup-index</span></span>
+<span id="cb4-184"><a href="#cb4-184" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb4-185"><a href="#cb4-185" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/replacement.R"</span>)</span>
+<span id="cb4-186"><a href="#cb4-186" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/index_invertibility.R"</span>)</span>
+<span id="cb4-187"><a href="#cb4-187" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/visualization.R"</span>)</span>
+<span id="cb4-188"><a href="#cb4-188" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb4-189"><a href="#cb4-189" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">cache.extra =</span> tools<span class="sc">::</span><span class="fu">md5sum</span>(<span class="fu">c</span>(</span>
+<span id="cb4-190"><a href="#cb4-190" aria-hidden="true" tabindex="-1"></a>  <span class="st">"R/replacement.R"</span>, <span class="st">"R/index_invertibility.R"</span>, <span class="st">"R/visualization.R"</span>)))</span>
+<span id="cb4-191"><a href="#cb4-191" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-192"><a href="#cb4-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-195"><a href="#cb4-195" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-196"><a href="#cb4-196" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fit-index</span></span>
+<span id="cb4-197"><a href="#cb4-197" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb4-198"><a href="#cb4-198" aria-hidden="true" tabindex="-1"></a>tr <span class="ot">&lt;-</span> <span class="fu">replacement_truth</span>()</span>
+<span id="cb4-199"><a href="#cb4-199" aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> <span class="fu">replacement_transition</span>(tr<span class="sc">$</span>kappa, tr<span class="sc">$</span>H)</span>
+<span id="cb4-200"><a href="#cb4-200" aria-hidden="true" tabindex="-1"></a>quad <span class="ot">&lt;-</span> <span class="fu">index_quadrature</span>(<span class="dv">13</span>L)</span>
+<span id="cb4-201"><a href="#cb4-201" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">index_sample</span>(<span class="at">quad =</span> quad)</span>
+<span id="cb4-202"><a href="#cb4-202" aria-hidden="true" tabindex="-1"></a>ccp <span class="ot">&lt;-</span> <span class="fu">index_ccp</span>(data)</span>
+<span id="cb4-203"><a href="#cb4-203" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fl">.005</span>, <span class="fl">.25</span> <span class="sc">*</span> <span class="fu">sd</span>(ccp<span class="sc">$</span>p))</span>
+<span id="cb4-204"><a href="#cb4-204" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">index_sigma</span>(data, ccp<span class="sc">$</span>p, h)</span>
+<span id="cb4-205"><a href="#cb4-205" aria-hidden="true" tabindex="-1"></a>restriction <span class="ot">&lt;-</span> <span class="fu">index_restriction</span>(S)</span>
+<span id="cb4-206"><a href="#cb4-206" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">index_estimate</span>(data, P, restriction, tr<span class="sc">$</span>beta, quad, <span class="at">L =</span> <span class="dv">3</span>L)</span>
+<span id="cb4-207"><a href="#cb4-207" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-208"><a href="#cb4-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-211"><a href="#cb4-211" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-212"><a href="#cb4-212" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-index-constraint</span></span>
+<span id="cb4-213"><a href="#cb4-213" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "制約行列の固有値と零空間の方向"</span></span>
+<span id="cb4-214"><a href="#cb4-214" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdp_table</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb4-215"><a href="#cb4-215" aria-hidden="true" tabindex="-1"></a>  <span class="at">Quantity =</span> <span class="fu">c</span>(<span class="st">"Largest eigenvalue"</span>, <span class="st">"Smallest eigenvalue"</span>,</span>
+<span id="cb4-216"><a href="#cb4-216" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Null direction 1"</span>, <span class="st">"Null direction 2"</span>, <span class="st">"CCP neighbors"</span>),</span>
+<span id="cb4-217"><a href="#cb4-217" aria-hidden="true" tabindex="-1"></a>  <span class="at">Value =</span> <span class="fu">c</span>(restriction<span class="sc">$</span>eigenvalues, restriction<span class="sc">$</span>direction, ccp<span class="sc">$</span>k)))</span>
+<span id="cb4-218"><a href="#cb4-218" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-219"><a href="#cb4-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-222"><a href="#cb4-222" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-223"><a href="#cb4-223" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-index-estimates</span></span>
+<span id="cb4-224"><a href="#cb4-224" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "制約付き推定、Newton更新と非制約最尤推定"</span></span>
+<span id="cb4-225"><a href="#cb4-225" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> fit<span class="sc">$</span>stages</span>
+<span id="cb4-226"><a href="#cb4-226" aria-hidden="true" tabindex="-1"></a>estimates <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-227"><a href="#cb4-227" aria-hidden="true" tabindex="-1"></a>  <span class="at">Method =</span> <span class="fu">c</span>(<span class="st">"Restricted"</span>, <span class="fu">paste</span>(<span class="st">"Newton"</span>, st<span class="sc">$</span>iteration[<span class="sc">-</span><span class="dv">1</span>]), <span class="st">"NFXP"</span>),</span>
+<span id="cb4-228"><a href="#cb4-228" aria-hidden="true" tabindex="-1"></a>  <span class="at">Maintenance =</span> <span class="fu">c</span>(st<span class="sc">$</span>maintenance, fit<span class="sc">$</span>target[<span class="dv">1</span>]),</span>
+<span id="cb4-229"><a href="#cb4-229" aria-hidden="true" tabindex="-1"></a>  <span class="at">Replacement =</span> <span class="fu">c</span>(st<span class="sc">$</span>replacement, fit<span class="sc">$</span>target[<span class="dv">2</span>]),</span>
+<span id="cb4-230"><a href="#cb4-230" aria-hidden="true" tabindex="-1"></a>  <span class="at">Shifter1 =</span> <span class="fu">c</span>(st<span class="sc">$</span>shifter_1, fit<span class="sc">$</span>target[<span class="dv">3</span>]),</span>
+<span id="cb4-231"><a href="#cb4-231" aria-hidden="true" tabindex="-1"></a>  <span class="at">Shifter2 =</span> <span class="fu">c</span>(st<span class="sc">$</span>shifter_2, fit<span class="sc">$</span>target[<span class="dv">4</span>]),</span>
+<span id="cb4-232"><a href="#cb4-232" aria-hidden="true" tabindex="-1"></a>  <span class="at">Criterion =</span> <span class="fu">c</span>(st<span class="sc">$</span>criterion, fit<span class="sc">$</span>target_criterion),</span>
+<span id="cb4-233"><a href="#cb4-233" aria-hidden="true" tabindex="-1"></a>  <span class="at">Distance =</span> <span class="fu">c</span>(st<span class="sc">$</span>distance, <span class="dv">0</span>),</span>
+<span id="cb4-234"><a href="#cb4-234" aria-hidden="true" tabindex="-1"></a>  <span class="at">Evaluations =</span> <span class="fu">c</span>(st<span class="sc">$</span>evaluations, fit<span class="sc">$</span>target_calls))</span>
+<span id="cb4-235"><a href="#cb4-235" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdp_table</span>(estimates)</span>
+<span id="cb4-236"><a href="#cb4-236" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-237"><a href="#cb4-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-238"><a href="#cb4-238" aria-hidden="true" tabindex="-1"></a>表のCriterionは負の平均対数尤度、Distanceは非制約推定値からのEuclidean距離です。Evaluationsは目的関数と解析的勾配を一組として計算した回数で、制約推定そのものの費用は含みません。</span>
+<span id="cb4-239"><a href="#cb4-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-242"><a href="#cb4-242" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-243"><a href="#cb4-243" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-index-spectrum</span></span>
+<span id="cb4-244"><a href="#cb4-244" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Bandwidthと制約行列の固有値"</span></span>
+<span id="cb4-245"><a href="#cb4-245" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb4-246"><a href="#cb4-246" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb4-247"><a href="#cb4-247" aria-hidden="true" tabindex="-1"></a>band <span class="ot">&lt;-</span> <span class="fu">index_bandwidths</span>(data, ccp<span class="sc">$</span>p, h <span class="sc">*</span> <span class="fu">seq</span>(<span class="fl">.5</span>, <span class="dv">2</span>, <span class="at">length.out =</span> <span class="dv">7</span>))</span>
+<span id="cb4-248"><a href="#cb4-248" aria-hidden="true" tabindex="-1"></a>spectrum <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb4-249"><a href="#cb4-249" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">bandwidth =</span> band<span class="sc">$</span>bandwidth, <span class="at">Eigenvalue =</span> <span class="st">"Largest"</span>, <span class="at">value =</span> band<span class="sc">$</span>large),</span>
+<span id="cb4-250"><a href="#cb4-250" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">bandwidth =</span> band<span class="sc">$</span>bandwidth, <span class="at">Eigenvalue =</span> <span class="st">"Smallest"</span>, <span class="at">value =</span> band<span class="sc">$</span>small))</span>
+<span id="cb4-251"><a href="#cb4-251" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(spectrum, <span class="fu">aes</span>(bandwidth, value, <span class="at">color =</span> Eigenvalue, <span class="at">linetype =</span> Eigenvalue)) <span class="sc">+</span></span>
+<span id="cb4-252"><a href="#cb4-252" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">.8</span>) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb4-253"><a href="#cb4-253" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_okabe_ito</span>() <span class="sc">+</span> <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> dcdp_number) <span class="sc">+</span></span>
+<span id="cb4-254"><a href="#cb4-254" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> dcdp_number) <span class="sc">+</span></span>
+<span id="cb4-255"><a href="#cb4-255" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Bandwidth"</span>, <span class="at">y =</span> <span class="st">"Eigenvalue"</span>) <span class="sc">+</span> <span class="fu">theme_dcdp</span>()</span>
+<span id="cb4-256"><a href="#cb4-256" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-257"><a href="#cb4-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-258"><a href="#cb4-258" aria-hidden="true" tabindex="-1"></a>bandwidthを変えると照合される組と固有値が変わり、制約として採用する零空間の方向も変わります。</span>
+<span id="cb4-259"><a href="#cb4-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-262"><a href="#cb4-262" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-263"><a href="#cb4-263" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: export-index-interactive</span></span>
+<span id="cb4-264"><a href="#cb4-264" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb4-265"><a href="#cb4-265" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (knitr<span class="sc">::</span><span class="fu">is_html_output</span>()) <span class="fu">ojs_define</span>(<span class="at">indexBandwidth =</span> band)</span>
+<span id="cb4-266"><a href="#cb4-266" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-267"><a href="#cb4-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-268"><a href="#cb4-268" aria-hidden="true" tabindex="-1"></a>::: {.content-visible when-format="html"}</span>
+<span id="cb4-269"><a href="#cb4-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-270"><a href="#cb4-270" aria-hidden="true" tabindex="-1"></a><span class="fu">### Interactive: bandwidthと制約方向</span></span>
+<span id="cb4-271"><a href="#cb4-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-272"><a href="#cb4-272" aria-hidden="true" tabindex="-1"></a>青線は推定された零空間、破線は真の係数方向です。bandwidthを変えて第一段階の制約がどのように変化するか確認します。</span>
+<span id="cb4-273"><a href="#cb4-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-276"><a href="#cb4-276" aria-hidden="true" tabindex="-1"></a><span class="in">```{ojs}</span></span>
+<span id="cb4-277"><a href="#cb4-277" aria-hidden="true" tabindex="-1"></a>dcdpNumber <span class="op">=</span> x <span class="kw">=&gt;</span> {</span>
+<span id="cb4-278"><a href="#cb4-278" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="kw">typeof</span> x <span class="op">!==</span> <span class="st">"number"</span>) <span class="cf">return</span> x <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="bu">String</span>(x)<span class="op">;</span></span>
+<span id="cb4-279"><a href="#cb4-279" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span><span class="bu">Number</span><span class="op">.</span><span class="fu">isFinite</span>(x)) <span class="cf">return</span> <span class="bu">String</span>(x)<span class="op">;</span></span>
+<span id="cb4-280"><a href="#cb4-280" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (x <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="st">"0"</span><span class="op">;</span></span>
+<span id="cb4-281"><a href="#cb4-281" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&lt;</span> <span class="fl">0.001</span> <span class="op">||</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&gt;=</span> <span class="fl">1e12</span>) <span class="cf">return</span> x<span class="op">.</span><span class="fu">toExponential</span>(<span class="dv">3</span>)<span class="op">;</span></span>
+<span id="cb4-282"><a href="#cb4-282" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isInteger</span>(x) <span class="op">?</span> <span class="bu">String</span>(x) <span class="op">:</span> x<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="op">;</span></span>
+<span id="cb4-283"><a href="#cb4-283" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-284"><a href="#cb4-284" aria-hidden="true" tabindex="-1"></a>dcdpLogTicks <span class="op">=</span> (values<span class="op">,</span> limit) <span class="kw">=&gt;</span> {</span>
+<span id="cb4-285"><a href="#cb4-285" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> positive <span class="op">=</span> values<span class="op">.</span><span class="fu">filter</span>(v <span class="kw">=&gt;</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isFinite</span>(v) <span class="op">&amp;&amp;</span> v <span class="op">&gt;</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb4-286"><a href="#cb4-286" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>positive<span class="op">.</span><span class="at">length</span>) <span class="cf">return</span> []<span class="op">;</span></span>
+<span id="cb4-287"><a href="#cb4-287" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> lo <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="op">...</span>positive)<span class="op">,</span> hi <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="op">...</span>positive)<span class="op">;</span></span>
+<span id="cb4-288"><a href="#cb4-288" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (lo <span class="op">===</span> hi) <span class="cf">return</span> [lo]<span class="op">;</span></span>
+<span id="cb4-289"><a href="#cb4-289" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> a <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(lo)<span class="op">,</span> b <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(hi)<span class="op">;</span></span>
+<span id="cb4-290"><a href="#cb4-290" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> major <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb4-291"><a href="#cb4-291" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>(a<span class="op">-</span><span class="fl">1e-12</span>)<span class="op">;</span> k <span class="op">&lt;=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(b<span class="op">+</span><span class="fl">1e-12</span>)<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb4-292"><a href="#cb4-292" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> v <span class="op">=</span> <span class="dv">10</span><span class="op">**</span>k<span class="op">;</span></span>
+<span id="cb4-293"><a href="#cb4-293" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (v <span class="op">&gt;=</span> lo <span class="op">&amp;&amp;</span> v <span class="op">&lt;=</span> hi) major<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb4-294"><a href="#cb4-294" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-295"><a href="#cb4-295" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> ticks<span class="op">;</span></span>
+<span id="cb4-296"><a href="#cb4-296" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (major<span class="op">.</span><span class="at">length</span> <span class="op">&gt;=</span> <span class="dv">2</span>) {</span>
+<span id="cb4-297"><a href="#cb4-297" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> stride <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">1</span><span class="op">,</span><span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((major<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>))<span class="op">,</span></span>
+<span id="cb4-298"><a href="#cb4-298" aria-hidden="true" tabindex="-1"></a>      <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((b<span class="op">-</span>a)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>)<span class="op">-</span><span class="fl">1e-12</span>))<span class="op">;</span></span>
+<span id="cb4-299"><a href="#cb4-299" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> major<span class="op">.</span><span class="fu">filter</span>((v<span class="op">,</span>i) <span class="kw">=&gt;</span> i <span class="op">%</span> stride <span class="op">===</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb4-300"><a href="#cb4-300" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb4-301"><a href="#cb4-301" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> candidates <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb4-302"><a href="#cb4-302" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> k <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(a)<span class="op">;</span> k <span class="op">&lt;=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(b)<span class="op">;</span> k<span class="op">++</span>) {</span>
+<span id="cb4-303"><a href="#cb4-303" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (<span class="kw">const</span> m <span class="kw">of</span> [<span class="dv">1</span><span class="op">,</span><span class="dv">2</span><span class="op">,</span><span class="dv">5</span>]) {</span>
+<span id="cb4-304"><a href="#cb4-304" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> v <span class="op">=</span> m<span class="op">*</span><span class="dv">10</span><span class="op">**</span>k<span class="op">;</span></span>
+<span id="cb4-305"><a href="#cb4-305" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (v <span class="op">&gt;=</span> lo <span class="op">&amp;&amp;</span> v <span class="op">&lt;=</span> hi) candidates<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb4-306"><a href="#cb4-306" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-307"><a href="#cb4-307" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-308"><a href="#cb4-308" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> gap <span class="op">=</span> (b<span class="op">-</span>a)<span class="op">/</span>(limit<span class="op">-</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb4-309"><a href="#cb4-309" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> candidates<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb4-310"><a href="#cb4-310" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">const</span> v <span class="kw">of</span> candidates<span class="op">.</span><span class="fu">slice</span>(<span class="dv">1</span>)) {</span>
+<span id="cb4-311"><a href="#cb4-311" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(v)<span class="op">-</span><span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(ticks[ticks<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>]) <span class="op">&gt;=</span> gap<span class="op">-</span><span class="fl">1e-12</span>)</span>
+<span id="cb4-312"><a href="#cb4-312" aria-hidden="true" tabindex="-1"></a>        ticks<span class="op">.</span><span class="fu">push</span>(v)<span class="op">;</span></span>
+<span id="cb4-313"><a href="#cb4-313" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-314"><a href="#cb4-314" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ticks<span class="op">.</span><span class="at">length</span> <span class="op">&lt;</span> <span class="dv">2</span> <span class="op">&amp;&amp;</span> hi <span class="op">&gt;</span> lo) ticks <span class="op">=</span> [lo<span class="op">,</span>hi]<span class="op">;</span></span>
+<span id="cb4-315"><a href="#cb4-315" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-316"><a href="#cb4-316" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ticks<span class="op">.</span><span class="fu">filter</span>((v<span class="op">,</span>i) <span class="kw">=&gt;</span> i <span class="op">===</span> <span class="dv">0</span> <span class="op">||</span></span>
+<span id="cb4-317"><a href="#cb4-317" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dcdpNumber</span>(v) <span class="op">!==</span> <span class="fu">dcdpNumber</span>(ticks[i<span class="op">-</span><span class="dv">1</span>]))<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span>limit)<span class="op">;</span></span>
+<span id="cb4-318"><a href="#cb4-318" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-319"><a href="#cb4-319" aria-hidden="true" tabindex="-1"></a>dcdpAxis <span class="op">=</span> (axis<span class="op">,</span> pixels<span class="op">,</span> spacing) <span class="kw">=&gt;</span> {</span>
+<span id="cb4-320"><a href="#cb4-320" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> {logValues<span class="op">,</span> <span class="op">...</span>settings} <span class="op">=</span> axis <span class="op">??</span> {}<span class="op">;</span></span>
+<span id="cb4-321"><a href="#cb4-321" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> limit <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">2</span><span class="op">,</span><span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(pixels<span class="op">/</span>spacing)<span class="op">+</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb4-322"><a href="#cb4-322" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {</span>
+<span id="cb4-323"><a href="#cb4-323" aria-hidden="true" tabindex="-1"></a>    <span class="dt">line</span><span class="op">:</span><span class="kw">true</span><span class="op">,</span><span class="dt">grid</span><span class="op">:</span><span class="kw">false</span><span class="op">,</span><span class="dt">tickFormat</span><span class="op">:</span>dcdpNumber<span class="op">,</span><span class="dt">tickSpacing</span><span class="op">:</span>spacing<span class="op">,</span></span>
+<span id="cb4-324"><a href="#cb4-324" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>(settings<span class="op">.</span><span class="at">type</span> <span class="op">===</span> <span class="st">"log"</span> <span class="op">&amp;&amp;</span> settings<span class="op">.</span><span class="at">ticks</span> <span class="op">===</span> <span class="kw">undefined</span></span>
+<span id="cb4-325"><a href="#cb4-325" aria-hidden="true" tabindex="-1"></a>      <span class="op">?</span> {<span class="dt">ticks</span><span class="op">:</span><span class="fu">dcdpLogTicks</span>(settings<span class="op">.</span><span class="at">domain</span> <span class="op">??</span> logValues <span class="op">??</span> []<span class="op">,</span>limit)}</span>
+<span id="cb4-326"><a href="#cb4-326" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> {})<span class="op">,</span></span>
+<span id="cb4-327"><a href="#cb4-327" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>settings</span>
+<span id="cb4-328"><a href="#cb4-328" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb4-329"><a href="#cb4-329" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-330"><a href="#cb4-330" aria-hidden="true" tabindex="-1"></a>dcdpPlot <span class="op">=</span> options <span class="kw">=&gt;</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb4-331"><a href="#cb4-331" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginLeft</span><span class="op">:</span><span class="dv">76</span><span class="op">,</span> <span class="dt">marginRight</span><span class="op">:</span><span class="dv">22</span><span class="op">,</span> <span class="dt">marginTop</span><span class="op">:</span><span class="dv">34</span><span class="op">,</span> <span class="dt">marginBottom</span><span class="op">:</span><span class="dv">46</span><span class="op">,</span></span>
+<span id="cb4-332"><a href="#cb4-332" aria-hidden="true" tabindex="-1"></a>  <span class="op">...</span>options<span class="op">,</span></span>
+<span id="cb4-333"><a href="#cb4-333" aria-hidden="true" tabindex="-1"></a>  <span class="dt">style</span><span class="op">:</span>{<span class="dt">fontFamily</span><span class="op">:</span><span class="st">"sans-serif"</span><span class="op">,</span><span class="dt">fontSize</span><span class="op">:</span><span class="st">"12px"</span><span class="op">,...</span>options<span class="op">.</span><span class="at">style</span>}<span class="op">,</span></span>
+<span id="cb4-334"><a href="#cb4-334" aria-hidden="true" tabindex="-1"></a>  <span class="dt">color</span><span class="op">:</span>{<span class="dt">range</span><span class="op">:</span>[<span class="st">"#0072B2"</span><span class="op">,</span><span class="st">"#D55E00"</span><span class="op">,</span><span class="st">"#009E73"</span><span class="op">,</span><span class="st">"#CC79A7"</span><span class="op">,</span><span class="st">"#E69F00"</span><span class="op">,</span><span class="st">"#56B4E9"</span><span class="op">,</span><span class="st">"#000000"</span><span class="op">,</span><span class="st">"#F0E442"</span>]<span class="op">,...</span>options<span class="op">.</span><span class="at">color</span>}<span class="op">,</span></span>
+<span id="cb4-335"><a href="#cb4-335" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span><span class="fu">dcdpAxis</span>(options<span class="op">.</span><span class="at">x</span><span class="op">,</span>(options<span class="op">.</span><span class="at">width</span><span class="op">??</span><span class="dv">640</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginLeft</span><span class="op">??</span><span class="dv">76</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginRight</span><span class="op">??</span><span class="dv">22</span>)<span class="op">,</span><span class="dv">100</span>)<span class="op">,</span></span>
+<span id="cb4-336"><a href="#cb4-336" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span><span class="fu">dcdpAxis</span>(options<span class="op">.</span><span class="at">y</span><span class="op">,</span>(options<span class="op">.</span><span class="at">height</span><span class="op">??</span><span class="dv">320</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginTop</span><span class="op">??</span><span class="dv">34</span>)<span class="op">-</span>(options<span class="op">.</span><span class="at">marginBottom</span><span class="op">??</span><span class="dv">46</span>)<span class="op">,</span><span class="dv">42</span>)})</span>
+<span id="cb4-337"><a href="#cb4-337" aria-hidden="true" tabindex="-1"></a>indexRows <span class="op">=</span> <span class="fu">transpose</span>(indexBandwidth)</span>
+<span id="cb4-338"><a href="#cb4-338" aria-hidden="true" tabindex="-1"></a>viewof indexH <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span>indexRows<span class="op">.</span><span class="at">length</span>]<span class="op">,</span>{<span class="dt">step</span><span class="op">:</span><span class="dv">1</span><span class="op">,</span><span class="dt">value</span><span class="op">:</span><span class="dv">3</span><span class="op">,</span><span class="dt">label</span><span class="op">:</span><span class="st">"Bandwidth index"</span>})</span>
+<span id="cb4-339"><a href="#cb4-339" aria-hidden="true" tabindex="-1"></a>indexRow <span class="op">=</span> indexRows[indexH<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb4-340"><a href="#cb4-340" aria-hidden="true" tabindex="-1"></a><span class="st">"Bandwidth = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(indexRow<span class="op">.</span><span class="at">bandwidth</span>)<span class="op">+</span><span class="st">"; largest eigenvalue = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(indexRow<span class="op">.</span><span class="at">large</span>)<span class="op">+</span><span class="st">"; smallest eigenvalue = "</span><span class="op">+</span><span class="fu">dcdpNumber</span>(indexRow<span class="op">.</span><span class="at">small</span>)</span>
+<span id="cb4-341"><a href="#cb4-341" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-342"><a href="#cb4-342" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-345"><a href="#cb4-345" aria-hidden="true" tabindex="-1"></a><span class="in">```{ojs}</span></span>
+<span id="cb4-346"><a href="#cb4-346" aria-hidden="true" tabindex="-1"></a><span class="fu">dcdpPlot</span>({</span>
+<span id="cb4-347"><a href="#cb4-347" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span><span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(width<span class="op">,</span><span class="dv">650</span>)<span class="op">,</span><span class="dt">height</span><span class="op">:</span><span class="dv">340</span><span class="op">,</span></span>
+<span id="cb4-348"><a href="#cb4-348" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span>{<span class="dt">label</span><span class="op">:</span><span class="st">"Shifter 1 direction"</span><span class="op">,</span><span class="dt">domain</span><span class="op">:</span>[<span class="op">-</span><span class="fl">1.05</span><span class="op">,</span><span class="fl">1.05</span>]<span class="op">,</span><span class="dt">ticks</span><span class="op">:</span><span class="dv">5</span>}<span class="op">,</span></span>
+<span id="cb4-349"><a href="#cb4-349" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span>{<span class="dt">label</span><span class="op">:</span><span class="st">"Shifter 2 direction"</span><span class="op">,</span><span class="dt">domain</span><span class="op">:</span>[<span class="op">-</span><span class="fl">1.05</span><span class="op">,</span><span class="fl">1.05</span>]<span class="op">,</span><span class="dt">ticks</span><span class="op">:</span><span class="dv">5</span>}<span class="op">,</span></span>
+<span id="cb4-350"><a href="#cb4-350" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span>[</span>
+<span id="cb4-351"><a href="#cb4-351" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([<span class="dv">0</span>]<span class="op">,</span>{<span class="dt">stroke</span><span class="op">:</span><span class="st">"#999999"</span><span class="op">,</span><span class="dt">strokeOpacity</span><span class="op">:.</span><span class="dv">5</span>})<span class="op">,</span></span>
+<span id="cb4-352"><a href="#cb4-352" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>]<span class="op">,</span>{<span class="dt">stroke</span><span class="op">:</span><span class="st">"#999999"</span><span class="op">,</span><span class="dt">strokeOpacity</span><span class="op">:.</span><span class="dv">5</span>})<span class="op">,</span></span>
+<span id="cb4-353"><a href="#cb4-353" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([{<span class="dt">x</span><span class="op">:-</span><span class="dv">3</span><span class="op">/</span><span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="dv">13</span>)<span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="dv">2</span><span class="op">/</span><span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="dv">13</span>)}<span class="op">,</span></span>
+<span id="cb4-354"><a href="#cb4-354" aria-hidden="true" tabindex="-1"></a>               {<span class="dt">x</span><span class="op">:</span><span class="dv">3</span><span class="op">/</span><span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="dv">13</span>)<span class="op">,</span><span class="dt">y</span><span class="op">:-</span><span class="dv">2</span><span class="op">/</span><span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(<span class="dv">13</span>)}]<span class="op">,</span></span>
+<span id="cb4-355"><a href="#cb4-355" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">x</span><span class="op">:</span><span class="st">"x"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"y"</span><span class="op">,</span><span class="dt">stroke</span><span class="op">:</span><span class="st">"#000000"</span><span class="op">,</span><span class="dt">strokeDasharray</span><span class="op">:</span><span class="st">"5,3"</span>})<span class="op">,</span></span>
+<span id="cb4-356"><a href="#cb4-356" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([{<span class="dt">x</span><span class="op">:-</span>indexRow<span class="op">.</span><span class="at">direction_1</span><span class="op">,</span><span class="dt">y</span><span class="op">:-</span>indexRow<span class="op">.</span><span class="at">direction_2</span>}<span class="op">,</span></span>
+<span id="cb4-357"><a href="#cb4-357" aria-hidden="true" tabindex="-1"></a>               {<span class="dt">x</span><span class="op">:</span>indexRow<span class="op">.</span><span class="at">direction_1</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span>indexRow<span class="op">.</span><span class="at">direction_2</span>}]<span class="op">,</span></span>
+<span id="cb4-358"><a href="#cb4-358" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">x</span><span class="op">:</span><span class="st">"x"</span><span class="op">,</span><span class="dt">y</span><span class="op">:</span><span class="st">"y"</span><span class="op">,</span><span class="dt">stroke</span><span class="op">:</span><span class="st">"#0072B2"</span><span class="op">,</span><span class="dt">strokeWidth</span><span class="op">:</span><span class="dv">2</span>})</span>
+<span id="cb4-359"><a href="#cb4-359" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb4-360"><a href="#cb4-360" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb4-361"><a href="#cb4-361" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-362"><a href="#cb4-362" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-363"><a href="#cb4-363" aria-hidden="true" tabindex="-1"></a>:::</span>
+</code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

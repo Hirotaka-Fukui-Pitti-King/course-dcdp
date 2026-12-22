@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.12.3">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>18&nbsp; 確率変数と期待値 – Dynamic Discrete Choice: Econometrics and Computation</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}@media print {
+  html {
+    color-scheme: light only;
+  }
+  html, body, pre, code {
+    background-color: transparent;
+  }
+  body, a, a:visited, blockquote {
+    color: black;
+  }
+  pre, code {
+    padding: 0;
+  }
+  p, h2, h3 {
+    orphans: 3;
+    widows: 3;
+  }
+  h2, h3, h4 {
+    page-break-after: avoid;
+  }
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../lesson/statistics/03-distributions.html" rel="next">
+<link href="../../lesson/statistics/01-probability.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c65da67e2ccd7271deb104e05bb4b4d6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-7749293871c339a7c6910f03739b02b3.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c65da67e2ccd7271deb104e05bb4b4d6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-7690f895448d724757b186f362d634b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-54ed285af9645e7e897ee3a25c51181c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-7690f895448d724757b186f362d634b8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../lesson/statistics/01-probability.html">確率論・数理統計学の基礎</a></li><li class="breadcrumb-item"><a href="../../lesson/statistics/02-random-variables.html"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">確率変数と期待値</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Dynamic Discrete Choice: Econometrics and Computation</a> 
+        <div class="sidebar-tools-main">
+    <a href="../../Dynamic-Discrete-Choice--Econometrics-and-Computation.pdf" title="ダウンロード PDF" class="quarto-navigation-tool px-1" aria-label="ダウンロード PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">数学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/02-matrix-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">行列とベクトル</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/08-linear-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">連立一次方程式</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/09-eigenvalues.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">固有値、二次形式と直交射影</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/22-numerical-linear-algebra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">数値線形代数 (Numerical Linear Algebra)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/10-limits-and-continuity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">極限と連続性</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/03-calculus-and-comparative-statics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">一変数関数の微分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/12-multivariable-calculus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">多変数関数の微分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/13-implicit-comparative-statics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">陰関数定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/14-univariate-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">一変数関数の最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/04-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Taylor展開</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/15-multivariate-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">多変数関数の最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/05-constrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">等式制約付き最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/16-inequality-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">不等式制約付き最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/06-integral-calculus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">不定積分と定積分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/19-improper-multiple-integrals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">広義積分と多重積分</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/mathematics/21-markov-chains.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Markov連鎖</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率論・数理統計学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/01-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">確率の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/02-random-variables.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">確率変数と期待値</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/03-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">代表的な確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/04-joint-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">同時分布と条件付き期待値</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/05-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">標本と推定量</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/06-asymptotic-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">大数の法則と中心極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/statistics/07-estimation-and-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">モーメント推定と統計的推論</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">数値解析・計量経済学の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/01-nfxp-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">数値解析の基礎</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/11-nonlinear-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">非線形方程式</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/12-unconstrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">非制約付き非線形最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/02-constrained-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">制約付き非線形最適化</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/03-sparse-matrix-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">疎行列</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/09-spectral-quadrature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">固有値分解とGauss–Legendre求積</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/10-function-approximation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">関数近似と射影</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/08-monte-carlo-integration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Monte Carlo Integration and Simulation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/06-dynamic-programming.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">動的計画法</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/07-maximum-likelihood.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">最尤推定と二段階推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/04-gmm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">一般化モーメント法 (Generalized Method of Moments)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/foundations/05-kernel-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">カーネル推定とノンパラメトリック回帰</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">基準モデルと完全求解法</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">自動車買い替えモデル</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/02-nfxp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Nested Fixed Point Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/03-mpec.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Mathematical Programming with Equilibrium Constraints</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/16-finite-horizon-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Finite-Horizon Maximum Likelihood</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/17-simulation-interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Simulation and Interpolation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/18-smoothing-sieve.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Smoothing and Sieve Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/15-index-invertibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Index Invertibility</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Conditional Choice Probability Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/04-ccp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Hotz–Miller Conditional Choice Probability Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/05-pml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">44</span>&nbsp; <span class="chapter-title">Two-Step Pseudo Maximum Likelihood Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/06-npl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">K-Stage Policy Iteration and Nested Pseudo Likelihood</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/07-modified-npl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">46</span>&nbsp; <span class="chapter-title">Modified Policy Iteration Estimators and Bootstrap Inference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/08-fixed-point-estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">Sequential Estimation with a Fixed Point Constraint</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Conditional Choice Simulation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/10-conditional-choice-simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Conditional Choice Simulation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Finite Dependence</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/11-finite-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">Finite Dependence</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Euler Equation Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/12-euler-equation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">50</span>&nbsp; <span class="chapter-title">Euler Equation GMM</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/13-eccp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">Linear IV Regression and ECCP</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Simulation Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/14-smm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">Simulated Method of Moments</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">推定法の比較</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lesson/09-estimator-comparison.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">Comparison of Estimation Methods</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">参考文献</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#確率変数と確率質量関数" id="toc-確率変数と確率質量関数" class="nav-link active" data-scroll-target="#確率変数と確率質量関数"><span class="header-section-number">18.1</span> 確率変数と確率質量関数</a>
+  <ul class="collapse">
+  <li><a href="#結果と確率変数の区別" id="toc-結果と確率変数の区別" class="nav-link" data-scroll-target="#結果と確率変数の区別"><span class="header-section-number">18.1.1</span> 結果と確率変数の区別</a></li>
+  </ul></li>
+  <li><a href="#分布関数密度分位点" id="toc-分布関数密度分位点" class="nav-link" data-scroll-target="#分布関数密度分位点"><span class="header-section-number">18.2</span> 分布関数、密度、分位点</a>
+  <ul class="collapse">
+  <li><a href="#cdfと密度の計算" id="toc-cdfと密度の計算" class="nav-link" data-scroll-target="#cdfと密度の計算"><span class="header-section-number">18.2.1</span> CDFと密度の計算</a></li>
+  </ul></li>
+  <li><a href="#変数変換" id="toc-変数変換" class="nav-link" data-scroll-target="#変数変換"><span class="header-section-number">18.3</span> 変数変換</a>
+  <ul class="collapse">
+  <li><a href="#単調でない変換" id="toc-単調でない変換" class="nav-link" data-scroll-target="#単調でない変換"><span class="header-section-number">18.3.1</span> 単調でない変換</a></li>
+  </ul></li>
+  <li><a href="#期待値とモーメント" id="toc-期待値とモーメント" class="nav-link" data-scroll-target="#期待値とモーメント"><span class="header-section-number">18.4</span> 期待値とモーメント</a>
+  <ul class="collapse">
+  <li><a href="#期待値と分散の性質を定義から導く" id="toc-期待値と分散の性質を定義から導く" class="nav-link" data-scroll-target="#期待値と分散の性質を定義から導く"><span class="header-section-number">18.4.1</span> 期待値と分散の性質を定義から導く</a></li>
+  </ul></li>
+  <li><a href="#jensenの不等式" id="toc-jensenの不等式" class="nav-link" data-scroll-target="#jensenの不等式"><span class="header-section-number">18.5</span> Jensenの不等式</a></li>
+  <li><a href="#切断と打切り" id="toc-切断と打切り" class="nav-link" data-scroll-target="#切断と打切り"><span class="header-section-number">18.6</span> 切断と打切り</a></li>
+  <li><a href="#積率母関数と特性関数" id="toc-積率母関数と特性関数" class="nav-link" data-scroll-target="#積率母関数と特性関数"><span class="header-section-number">18.7</span> 積率母関数と特性関数</a>
+  <ul class="collapse">
+  <li><a href="#積率母関数の微分と存在条件" id="toc-積率母関数の微分と存在条件" class="nav-link" data-scroll-target="#積率母関数の微分と存在条件"><span class="header-section-number">18.7.1</span> 積率母関数の微分と存在条件</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../lesson/statistics/01-probability.html">確率論・数理統計学の基礎</a></li><li class="breadcrumb-item"><a href="../../lesson/statistics/02-random-variables.html"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">確率変数と期待値</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-stat-random" class="quarto-section-identifier"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">確率変数と期待値</span></span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> コード</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>確率変数によって不確実な結果を数値として表現し、その分布を記述します <span class="citation" data-cites="bhansenprob2021">(<a href="../../references.html#ref-bhansenprob2021" role="doc-biblioref">Hansen 2021, sec. 2.2–2.18, 2.21–2.25</a>)</span>。</p>
+<section id="確率変数と確率質量関数" class="level2" data-number="18.1">
+<h2 data-number="18.1" class="anchored" data-anchor-id="確率変数と確率質量関数"><span class="header-section-number">18.1</span> 確率変数と確率質量関数</h2>
+<p>確率変数 <span class="math inline">\(X:S\to\mathbb R\)</span> は結果を実数に対応させる関数です。大文字 <span class="math inline">\(X\)</span> は確率変数、小文字 <span class="math inline">\(x\)</span> は実現値です。事象 <span class="math inline">\(A\)</span> の指示関数 <span class="math inline">\(\mathbf1\{A\}\)</span> は <span class="math inline">\(A\)</span> が成立するとき1、それ以外は0です。</p>
+<p>離散確率変数の確率質量関数を <span class="math inline">\(\pi(x)=P(X=x)\)</span> と書きます。台を <span class="math inline">\(\{x_j\}\)</span> とすれば <span class="math inline">\(\pi(x_j)&gt;0\)</span>、<span class="math inline">\(\sum_j\pi(x_j)=1\)</span> です。変換 <span class="math inline">\(Y=g(X)\)</span> では</p>
+<p><span class="math display">\[P(Y=y)=\sum_{j:g(x_j)=y}\pi(x_j).\]</span></p>
+<p>例えば <span class="math inline">\(X=-1,0,1\)</span> の確率が <span class="math inline">\(0.2,0.3,0.5\)</span> なら <span class="math inline">\(Y=X^2\)</span> の確率は <span class="math inline">\(P(Y=0)=0.3,P(Y=1)=0.7\)</span> です。</p>
+<section id="結果と確率変数の区別" class="level3" data-number="18.1.1">
+<h3 data-number="18.1.1" class="anchored" data-anchor-id="結果と確率変数の区別"><span class="header-section-number">18.1.1</span> 結果と確率変数の区別</h3>
+<p>同じ標本空間の上に異なる確率変数を定義できます。例えば <span class="math inline">\(\omega\in\{(E,E),(E,U),(U,E),(U,U)\}\)</span> とし、<span class="math inline">\(X(\omega)\)</span> を <span class="math inline">\(E\)</span> の個数とします。<span class="math inline">\(X(E,E)=2\)</span>、<span class="math inline">\(X(E,U)=X(U,E)=1\)</span>、<span class="math inline">\(X(U,U)=0\)</span> です。四つの結果の確率を順に <span class="math inline">\(0.4,0.2,0.1,0.3\)</span> とすれば、</p>
+<p><span class="math display">\[P(X=0)=0.3,\quad P(X=1)=0.2+0.1=0.3,\quad P(X=2)=0.4.\]</span></p>
+<p>異なる結果が同じ数に写されるときには、それらの確率を合計します。<span class="math inline">\(X\)</span> の分布はこの三つの値と確率で決まり、もとの四結果の確率を完全に復元できるとは限りません。一般に <span class="math inline">\(P(X\in B)=P(\{\omega:X(\omega)\in B\})\)</span> です。</p>
+</section>
+</section>
+<section id="分布関数密度分位点" class="level2" data-number="18.2">
+<h2 data-number="18.2" class="anchored" data-anchor-id="分布関数密度分位点"><span class="header-section-number">18.2</span> 分布関数、密度、分位点</h2>
+<p>累積分布関数 (CDF) は <span class="math inline">\(F(x)=P(X\le x)\)</span> です。非減少、右連続であり、両端の極限はそれぞれ0と1です。離散分布では各台の点で確率質量だけ上昇する階段関数になります。<span class="math inline">\(P(a&lt;X\le b)=F(b)-F(a)\)</span> です。</p>
+<p>密度を持つ連続分布では（<a href="../mathematics/06-integral-calculus.html" class="quarto-xref"><span>チャプター 14</span></a>）</p>
+<p><span class="math display">\[F(x)=\int_{-\infty}^{x} f(t)dt,\qquad
+f(x)\ge0,\qquad \int_{\mathbb R} f(x)dx=1.\]</span></p>
+<p>微分可能な点では <span class="math inline">\(F'(x)=f(x)\)</span> です。密度の高さそのものは確率ではなく、区間にわたる積分が確率です。</p>
+<p><span class="math inline">\(0&lt;u&lt;1\)</span> に対し分位点は <span class="math inline">\(q(u)=\inf\{x:F(x)\ge u\}\)</span> です。連続で狭義単調な部分では <span class="math inline">\(F(q(u))=u\)</span> を解けば求められます。例えば指数分布 <span class="math inline">\(F(x)=1-e^{-x}\)</span> (<span class="math inline">\(x\ge0\)</span>) では <span class="math inline">\(q(u)=-\log(1-u)\)</span> です。<span class="math inline">\(U\)</span> が標準一様分布なら <span class="math inline">\(q(U)\)</span> のCDFは <span class="math inline">\(P(q(U)\le x)=P(U\le F(x))=F(x)\)</span> です。この性質を利用して乱数を変換します（<a href="../foundations/01-nfxp-foundations.html#sec-nf-simulation" class="quarto-xref"><span>セクション 24.10</span></a>）。</p>
+<section id="cdfと密度の計算" class="level3" data-number="18.2.1">
+<h3 data-number="18.2.1" class="anchored" data-anchor-id="cdfと密度の計算"><span class="header-section-number">18.2.1</span> CDFと密度の計算</h3>
+<p>任意の確率変数について <span class="math inline">\(F(x)=P(X\le x)\)</span> は非減少、右連続で、両端の極限は0と1です。<span class="math inline">\(a&lt;b\)</span> なら <span class="math inline">\(\{X\le b\}\)</span> は <span class="math inline">\(\{X\le a\}\)</span> と <span class="math inline">\(\{a&lt;X\le b\}\)</span> に排反に分かれるので</p>
+<p><span class="math display">\[P(a&lt;X\le b)=F(b)-F(a).\]</span></p>
+<p>絶対連続な分布で <span class="math inline">\(F(x)=\int_{-\infty}^x f(t)dt\)</span> なら <span class="math inline">\(P(a&lt;X\le b)=\int_a^b f(t)dt\)</span> です。例えば <span class="math inline">\(f(x)=2x\)</span> (<span class="math inline">\(0&lt;x&lt;1\)</span>)、それ以外で零なら</p>
+<p><span class="math display">\[F(x)=\begin{cases}
+0&amp;x\le0,\\
+x^2&amp;0&lt;x&lt;1,\\
+1&amp;x\ge1.
+\end{cases}\]</span></p>
+<p>この密度の全積分は <span class="math inline">\([x^2]_0^1=1\)</span>、<span class="math inline">\(P(0.2&lt;X\le0.6)=0.36-0.04=0.32\)</span> です。点の確率は零ですが、密度自体が零である必要はありません。密度が1を超えても、その区間で積分した確率が1を超えなければ矛盾しません。分位点 <span class="math inline">\(q_p=\inf\{x:F(x)\ge p\}\)</span> は累積確率が <span class="math inline">\(p\)</span> に達する位置です。この例では <span class="math inline">\(q_p=\sqrt p\)</span> です。離散分布では跳躍があるため <span class="math inline">\(F(q_p)=p\)</span> が成立しないことがあります。</p>
+</section>
+</section>
+<section id="変数変換" class="level2" data-number="18.3">
+<h2 data-number="18.3" class="anchored" data-anchor-id="変数変換"><span class="header-section-number">18.3</span> 変数変換</h2>
+<p>狭義増加で微分可能な変換 <span class="math inline">\(Y=g(X)\)</span> の逆関数を <span class="math inline">\(h\)</span> とします。<span class="math inline">\(F_Y(y)=P(X\le h(y))=F_X(h(y))\)</span> です。微分すると</p>
+<p><span class="math display">\[f_Y(y)=f_X(h(y))h'(y).\]</span></p>
+<p>減少変換なら不等号が逆になるため絶対値を取り <span class="math inline">\(f_Y(y)=f_X(h(y))|h'(y)|\)</span> です。例えば <span class="math inline">\(Y=2X+3\)</span> の密度は <span class="math inline">\(f_X((y-3)/2)/2\)</span> です。非単調な変換を単調な区間に分けられるなら、それぞれの逆像に対応する密度を足します。<span class="math inline">\(Y=X^2\)</span> では <span class="math inline">\(y&gt;0\)</span> において</p>
+<p><span class="math display">\[f_Y(y)=\frac{f_X(\sqrt y)+f_X(-\sqrt y)}{2\sqrt y}.\]</span></p>
+<section id="単調でない変換" class="level3" data-number="18.3.1">
+<h3 data-number="18.3.1" class="anchored" data-anchor-id="単調でない変換"><span class="header-section-number">18.3.1</span> 単調でない変換</h3>
+<p><span class="math inline">\(X\)</span> が <span class="math inline">\([-1,2]\)</span> 上の一様分布、<span class="math inline">\(Y=X^2\)</span> とします。<span class="math inline">\(Y\)</span> の値域は <span class="math inline">\([0,4]\)</span> です。<span class="math inline">\(0&lt;y&lt;1\)</span> なら <span class="math inline">\(\{X^2\le y\}=\{-\sqrt y\le X\le\sqrt y\}\)</span> の全体が定義域内にあるため <span class="math inline">\(F_Y(y)=2\sqrt y/3\)</span> です。<span class="math inline">\(1&lt;y&lt;4\)</span> では左端が <span class="math inline">\(-1\)</span> で切られ、<span class="math inline">\(F_Y(y)=(1+\sqrt y)/3\)</span> になります。CDFを微分すると</p>
+<p><span class="math display">\[f_Y(y)=\begin{cases}
+1/(3\sqrt y)&amp;0&lt;y&lt;1,\\
+1/(6\sqrt y)&amp;1&lt;y&lt;4,\\
+0&amp;\text{otherwise}.
+\end{cases}\]</span></p>
+<p><span class="math inline">\(0&lt;y&lt;1\)</span> では二つの原像 <span class="math inline">\(-\sqrt y,\sqrt y\)</span> があり、それぞれの変換後の密度が加算されます。実際、二つの区間の積分はそれぞれ <span class="math inline">\(2/3,1/3\)</span> で、合計1です。変数変換の公式を使う前に、どの原像が元の定義域に含まれるかを確定する必要があります。</p>
+</section>
+</section>
+<section id="期待値とモーメント" class="level2" data-number="18.4">
+<h2 data-number="18.4" class="anchored" data-anchor-id="期待値とモーメント"><span class="header-section-number">18.4</span> 期待値とモーメント</h2>
+<p>離散・密度を持つ連続分布それぞれについて</p>
+<p><span class="math display">\[E[g(X)]=\sum_j g(x_j)\pi(x_j),\qquad
+E[g(X)]=\int_{\mathbb R}g(x)f(x)dx\]</span></p>
+<p>です。有限の期待値を扱うには <span class="math inline">\(E|g(X)|&lt;\infty\)</span> を課します。例えば <span class="math inline">\(P(X=2^k)=2^{-k}\)</span> (<span class="math inline">\(k=1,2,\ldots\)</span>) なら確率の和は1ですが <span class="math inline">\(E[X]=\sum_{k\ge1}1=\infty\)</span> です。正の部分と負の部分がともに無限なら期待値は定義できません。</p>
+<p>和と積分の線形性から <span class="math inline">\(E[a+bX]=a+bE[X]\)</span> です。平均 <span class="math inline">\(\mu=E[X]\)</span> と分散を</p>
+<p><span class="math display">\[\sigma^2=E[(X-\mu)^2]=E[X^2]-\mu^2\]</span></p>
+<p>と定義します。二乗を展開し <span class="math inline">\(E[X]=\mu\)</span> を代入すれば等式が得られます。<span class="math inline">\(\operatorname{Var}(a+bX)=b^2\sigma^2\)</span> です。<span class="math inline">\(E[X^r]\)</span> を原点周りの <span class="math inline">\(r\)</span> 次モーメント、<span class="math inline">\(E[(X-\mu)^r]\)</span> を中心モーメントといいます。</p>
+<p>例えば標準一様分布では <span class="math inline">\(E[X]=\int_0^1x dx=1/2\)</span>、<span class="math inline">\(E[X^2]=1/3\)</span>、<span class="math inline">\(\operatorname{Var}(X)=1/12\)</span> です。</p>
+<section id="期待値と分散の性質を定義から導く" class="level3" data-number="18.4.1">
+<h3 data-number="18.4.1" class="anchored" data-anchor-id="期待値と分散の性質を定義から導く"><span class="header-section-number">18.4.1</span> 期待値と分散の性質を定義から導く</h3>
+<p>離散変数で <span class="math inline">\(E|X|&lt;\infty\)</span> とすると、期待値の線形性は</p>
+<p><span class="math display">\[E[aX+b]=\sum_x(ax+b)P(X=x)=aEX+b\sum_xP(X=x)=aEX+b\]</span></p>
+<p>です。連続変数では和を密度に関する積分へ置き換えます。<span class="math inline">\(EX\)</span> を <span class="math inline">\(\mu\)</span> とし二次モーメントが有限なら</p>
+<p><span class="math display">\[\begin{aligned}
+E[(X-\mu)^2]
+&amp;=E[X^2-2\mu X+\mu^2]\\
+&amp;=E[X^2]-2\mu EX+\mu^2
+=E[X^2]-\mu^2.
+\end{aligned}\]</span></p>
+<p>さらに <span class="math inline">\(aX+b\)</span> の平均は <span class="math inline">\(a\mu+b\)</span> なので、分散は <span class="math inline">\(E[(a(X-\mu))^2]=a^2\operatorname{Var}(X)\)</span> です。定数を加えると平均は変化しますが、平均との差は変化しません。例えば上の離散分布では <span class="math inline">\(EX=0.3+2(0.4)=1.1\)</span>、<span class="math inline">\(E[X^2]=0.3+4(0.4)=1.9\)</span>、分散は <span class="math inline">\(1.9-1.21=0.69\)</span> です。</p>
+<p>任意の定数 <span class="math inline">\(c\)</span> に対して</p>
+<p><span class="math display">\[E[(X-c)^2]=E[(X-\mu)^2]+(\mu-c)^2\]</span></p>
+<p>となります。交差項 <span class="math inline">\(2(\mu-c)E[X-\mu]\)</span> は零です。この式から、二乗誤差を最小にする定数による予測は <span class="math inline">\(\mu\)</span> だと分かります。</p>
+</section>
+</section>
+<section id="jensenの不等式" class="level2" data-number="18.5">
+<h2 data-number="18.5" class="anchored" data-anchor-id="jensenの不等式"><span class="header-section-number">18.5</span> Jensenの不等式</h2>
+<p>微分可能な凸関数 <span class="math inline">\(g\)</span> について <a href="../mathematics/14-univariate-optimization.html" class="quarto-xref"><span>チャプター 9</span></a> の接線不等式から <span class="math inline">\(g(X)\ge g(\mu)+g'(\mu)(X-\mu)\)</span> です。期待値を取ると、期待値が有限である場合</p>
+<p><span class="math display">\[E[g(X)]\ge g(E[X]).\]</span></p>
+<p>凹関数では不等号が反転します。例えば <span class="math inline">\(P(X=1)=P(X=9)=1/2\)</span> なら <span class="math inline">\(E[X]=5\)</span>、<span class="math inline">\(E[\sqrt X]=2&lt;\sqrt5=\sqrt{E[X]}\)</span> です。</p>
+</section>
+<section id="切断と打切り" class="level2" data-number="18.6">
+<h2 data-number="18.6" class="anchored" data-anchor-id="切断と打切り"><span class="header-section-number">18.6</span> 切断と打切り</h2>
+<p><span class="math inline">\(P(X\in A)&gt;0\)</span> のとき集合 <span class="math inline">\(A\)</span> に切断した分布の密度は <span class="math inline">\(f(x)\mathbf1\{x\in A\}/P(X\in A)\)</span> です。一方 <span class="math inline">\(Y=\min(X,c)\)</span> という上側打切りは <span class="math inline">\(X&gt;c\)</span> の確率を <span class="math inline">\(c\)</span> に集約します。切断は条件付き分布、打切りは変数変換です。</p>
+</section>
+<section id="積率母関数と特性関数" class="level2" data-number="18.7">
+<h2 data-number="18.7" class="anchored" data-anchor-id="積率母関数と特性関数"><span class="header-section-number">18.7</span> 積率母関数と特性関数</h2>
+<p>積率母関数 <span class="math inline">\(M_X(t)=E[e^{tX}]\)</span> が零の近傍で有限なら、その <span class="math inline">\(r\)</span> 階導関数の零における値が <span class="math inline">\(E[X^r]\)</span> になります。累積母関数は <span class="math inline">\(K_X(t)=\log M_X(t)\)</span> で、<span class="math inline">\(K'_X(0)=\mu\)</span>、<span class="math inline">\(K''_X(0)=E[X^2]-\mu^2\)</span> です。特性関数 <span class="math inline">\(\varphi_X(t)=E[e^{\mathrm i tX}]\)</span> は <span class="math inline">\(|e^{\mathrm i tX}|=1\)</span> のため常に存在します。標本平均の分布の収束を考える際に用います（<a href="06-asymptotic-theory.html" class="quarto-xref"><span>チャプター 22</span></a>）。</p>
+<section id="積率母関数の微分と存在条件" class="level3" data-number="18.7.1">
+<h3 data-number="18.7.1" class="anchored" data-anchor-id="積率母関数の微分と存在条件"><span class="header-section-number">18.7.1</span> 積率母関数の微分と存在条件</h3>
+<p><span class="math inline">\(M_X(t)=E[e^{tX}]\)</span> が零を含む開区間で有限であれば、零の十分小さな近傍で積分と微分を交換でき、</p>
+<p><span class="math display">\[M'_X(t)=E[Xe^{tX}],\qquad M''_X(t)=E[X^2e^{tX}]\]</span></p>
+<p>を得ます。従って <span class="math inline">\(M'_X(0)=EX\)</span>、<span class="math inline">\(M''_X(0)=E[X^2]\)</span> です。例えば <span class="math inline">\(X\)</span> が確率 <span class="math inline">\(p\)</span> で1、それ以外で0なら <span class="math inline">\(M_X(t)=1-p+pe^t\)</span>、一階・二階導関数はともに <span class="math inline">\(pe^t\)</span> で、平均・二次モーメントはともに <span class="math inline">\(p\)</span> です。独立な <span class="math inline">\(X,Y\)</span> について <span class="math inline">\(M_{X+Y}(t)=M_X(t)M_Y(t)\)</span> となるのは <span class="math inline">\(e^{t(X+Y)}=e^{tX}e^{tY}\)</span> と独立性を用いたためです。</p>
+<p>積率母関数はすべての分布に存在するわけではありません。特性関数では複素指数の絶対値が1なので常に期待値が定義できます。この違いが有限の二次モーメントだけを仮定する中心極限定理の証明に関係します。</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-bhansenprob2021" class="csl-entry" role="listitem">
+Hansen, Bruce E. 2021. <span>“Probability and Statistics for Economists”</span>. Manuscript.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "（新しいタブで開きます）";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var opensNewContext = (link) => {
+        var target = (link.getAttribute("target") || "").toLowerCase();
+        return target !== "" && !["_self", "_parent", "_top"].includes(target);
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+        if (opensNewContext(link)) {
+          describeNewWindow(link);
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="../../lesson/statistics/01-probability.html" class="pagination-link" aria-label="確率の基礎">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">確率の基礎</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../lesson/statistics/03-distributions.html" class="pagination-link" aria-label="代表的な確率分布">
+        <span class="nav-page-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">代表的な確率分布</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">ソースコード</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># 確率変数と期待値 {#sec-stat-random}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>確率変数によって不確実な結果を数値として表現し、その分布を記述します <span class="co">[</span><span class="ot">@bhansenprob2021, §§2.2–2.18, 2.21–2.25</span><span class="co">]</span>。</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## 確率変数と確率質量関数</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>確率変数 $X:S\to\mathbb R$ は結果を実数に対応させる関数です。大文字 $X$ は確率変数、小文字 $x$ は実現値です。事象 $A$ の指示関数 $\mathbf1<span class="sc">\{</span>A<span class="sc">\}</span>$ は $A$ が成立するとき1、それ以外は0です。</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>離散確率変数の確率質量関数を $\pi(x)=P(X=x)$ と書きます。台を $<span class="sc">\{</span>x_j<span class="sc">\}</span>$ とすれば $\pi(x_j)&gt;0$、$\sum_j\pi(x_j)=1$ です。変換 $Y=g(X)$ では</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>P(Y=y)=\sum_{j:g(x_j)=y}\pi(x_j).</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>例えば $X=-1,0,1$ の確率が $0.2,0.3,0.5$ なら $Y=X^2$ の確率は $P(Y=0)=0.3,P(Y=1)=0.7$ です。</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">### 結果と確率変数の区別</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>同じ標本空間の上に異なる確率変数を定義できます。例えば $\omega\in<span class="sc">\{</span>(E,E),(E,U),(U,E),(U,U)<span class="sc">\}</span>$ とし、$X(\omega)$ を $E$ の個数とします。$X(E,E)=2$、$X(E,U)=X(U,E)=1$、$X(U,U)=0$ です。四つの結果の確率を順に $0.4,0.2,0.1,0.3$ とすれば、</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>P(X=0)=0.3,\quad P(X=1)=0.2+0.1=0.3,\quad P(X=2)=0.4.</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>異なる結果が同じ数に写されるときには、それらの確率を合計します。$X$ の分布はこの三つの値と確率で決まり、もとの四結果の確率を完全に復元できるとは限りません。一般に $P(X\in B)=P(<span class="sc">\{</span>\omega:X(\omega)\in B<span class="sc">\}</span>)$ です。</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="fu">## 分布関数、密度、分位点</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>累積分布関数 (CDF) は $F(x)=P(X\le x)$ です。非減少、右連続であり、両端の極限はそれぞれ0と1です。離散分布では各台の点で確率質量だけ上昇する階段関数になります。$P(a&lt;X\le b)=F(b)-F(a)$ です。</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>密度を持つ連続分布では（@sec-math-integration）</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>F(x)=\int_{-\infty}^{x} f(t)dt,\qquad</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>f(x)\ge0,\qquad \int_{\mathbb R} f(x)dx=1.</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>微分可能な点では $F'(x)=f(x)$ です。密度の高さそのものは確率ではなく、区間にわたる積分が確率です。</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>$0&lt;u&lt;1$ に対し分位点は $q(u)=\inf<span class="sc">\{</span>x:F(x)\ge u<span class="sc">\}</span>$ です。連続で狭義単調な部分では $F(q(u))=u$ を解けば求められます。例えば指数分布 $F(x)=1-e^{-x}$ ($x\ge0$) では $q(u)=-\log(1-u)$ です。$U$ が標準一様分布なら $q(U)$ のCDFは $P(q(U)\le x)=P(U\le F(x))=F(x)$ です。この性質を利用して乱数を変換します（@sec-nf-simulation）。</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="fu">### CDFと密度の計算</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>任意の確率変数について $F(x)=P(X\le x)$ は非減少、右連続で、両端の極限は0と1です。$a&lt;b$ なら $<span class="sc">\{</span>X\le b<span class="sc">\}</span>$ は $<span class="sc">\{</span>X\le a<span class="sc">\}</span>$ と $<span class="sc">\{</span>a&lt;X\le b<span class="sc">\}</span>$ に排反に分かれるので</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>P(a&lt;X\le b)=F(b)-F(a).</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>絶対連続な分布で $F(x)=\int_{-\infty}^x f(t)dt$ なら $P(a&lt;X\le b)=\int_a^b f(t)dt$ です。例えば $f(x)=2x$ ($0&lt;x&lt;1$)、それ以外で零なら</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>F(x)=\begin{cases}</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>0&amp;x\le0,<span class="sc">\\</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>x^2&amp;0&lt;x&lt;1,<span class="sc">\\</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>1&amp;x\ge1.</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>\end{cases}</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>この密度の全積分は $<span class="co">[</span><span class="ot">x^2</span><span class="co">]</span>_0^1=1$、$P(0.2&lt;X\le0.6)=0.36-0.04=0.32$ です。点の確率は零ですが、密度自体が零である必要はありません。密度が1を超えても、その区間で積分した確率が1を超えなければ矛盾しません。分位点 $q_p=\inf<span class="sc">\{</span>x:F(x)\ge p<span class="sc">\}</span>$ は累積確率が $p$ に達する位置です。この例では $q_p=\sqrt p$ です。離散分布では跳躍があるため $F(q_p)=p$ が成立しないことがあります。</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="fu">## 変数変換</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>狭義増加で微分可能な変換 $Y=g(X)$ の逆関数を $h$ とします。$F_Y(y)=P(X\le h(y))=F_X(h(y))$ です。微分すると</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>f_Y(y)=f_X(h(y))h'(y).</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>減少変換なら不等号が逆になるため絶対値を取り $f_Y(y)=f_X(h(y))|h'(y)|$ です。例えば $Y=2X+3$ の密度は $f_X((y-3)/2)/2$ です。非単調な変換を単調な区間に分けられるなら、それぞれの逆像に対応する密度を足します。$Y=X^2$ では $y&gt;0$ において</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>f_Y(y)=\frac{f_X(\sqrt y)+f_X(-\sqrt y)}{2\sqrt y}.</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="fu">### 単調でない変換</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>$X$ が $<span class="co">[</span><span class="ot">-1,2</span><span class="co">]</span>$ 上の一様分布、$Y=X^2$ とします。$Y$ の値域は $<span class="co">[</span><span class="ot">0,4</span><span class="co">]</span>$ です。$0&lt;y&lt;1$ なら $<span class="sc">\{</span>X^2\le y<span class="sc">\}</span>=<span class="sc">\{</span>-\sqrt y\le X\le\sqrt y<span class="sc">\}</span>$ の全体が定義域内にあるため $F_Y(y)=2\sqrt y/3$ です。$1&lt;y&lt;4$ では左端が $-1$ で切られ、$F_Y(y)=(1+\sqrt y)/3$ になります。CDFを微分すると</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>f_Y(y)=\begin{cases}</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>1/(3\sqrt y)&amp;0&lt;y&lt;1,<span class="sc">\\</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>1/(6\sqrt y)&amp;1&lt;y&lt;4,<span class="sc">\\</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>0&amp;\text{otherwise}.</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>\end{cases}</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>$0&lt;y&lt;1$ では二つの原像 $-\sqrt y,\sqrt y$ があり、それぞれの変換後の密度が加算されます。実際、二つの区間の積分はそれぞれ $2/3,1/3$ で、合計1です。変数変換の公式を使う前に、どの原像が元の定義域に含まれるかを確定する必要があります。</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="fu">## 期待値とモーメント</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>離散・密度を持つ連続分布それぞれについて</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">g(X)</span><span class="co">]</span>=\sum_j g(x_j)\pi(x_j),\qquad</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">g(X)</span><span class="co">]</span>=\int_{\mathbb R}g(x)f(x)dx</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>です。有限の期待値を扱うには $E|g(X)|&lt;\infty$ を課します。例えば $P(X=2^k)=2^{-k}$ ($k=1,2,\ldots$) なら確率の和は1ですが $E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>=\sum_{k\ge1}1=\infty$ です。正の部分と負の部分がともに無限なら期待値は定義できません。</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>和と積分の線形性から $E<span class="co">[</span><span class="ot">a+bX</span><span class="co">]</span>=a+bE<span class="co">[</span><span class="ot">X</span><span class="co">]</span>$ です。平均 $\mu=E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>$ と分散を</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>\sigma^2=E<span class="co">[</span><span class="ot">(X-\mu)^2</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">X^2</span><span class="co">]</span>-\mu^2</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>と定義します。二乗を展開し $E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>=\mu$ を代入すれば等式が得られます。$\operatorname{Var}(a+bX)=b^2\sigma^2$ です。$E<span class="co">[</span><span class="ot">X^r</span><span class="co">]</span>$ を原点周りの $r$ 次モーメント、$E<span class="co">[</span><span class="ot">(X-\mu)^r</span><span class="co">]</span>$ を中心モーメントといいます。</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>例えば標準一様分布では $E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>=\int_0^1x dx=1/2$、$E<span class="co">[</span><span class="ot">X^2</span><span class="co">]</span>=1/3$、$\operatorname{Var}(X)=1/12$ です。</span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="fu">### 期待値と分散の性質を定義から導く</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>離散変数で $E|X|&lt;\infty$ とすると、期待値の線形性は</span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">aX+b</span><span class="co">]</span>=\sum_x(ax+b)P(X=x)=aEX+b\sum_xP(X=x)=aEX+b</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>です。連続変数では和を密度に関する積分へ置き換えます。$EX$ を $\mu$ とし二次モーメントが有限なら</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">(X-\mu)^2</span><span class="co">]</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>&amp;=E<span class="co">[</span><span class="ot">X^2-2\mu X+\mu^2</span><span class="co">]</span><span class="sc">\\</span></span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>&amp;=E<span class="co">[</span><span class="ot">X^2</span><span class="co">]</span>-2\mu EX+\mu^2</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>=E<span class="co">[</span><span class="ot">X^2</span><span class="co">]</span>-\mu^2.</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a>さらに $aX+b$ の平均は $a\mu+b$ なので、分散は $E<span class="co">[</span><span class="ot">(a(X-\mu))^2</span><span class="co">]</span>=a^2\operatorname{Var}(X)$ です。定数を加えると平均は変化しますが、平均との差は変化しません。例えば上の離散分布では $EX=0.3+2(0.4)=1.1$、$E<span class="co">[</span><span class="ot">X^2</span><span class="co">]</span>=0.3+4(0.4)=1.9$、分散は $1.9-1.21=0.69$ です。</span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a>任意の定数 $c$ に対して</span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">(X-c)^2</span><span class="co">]</span>=E<span class="co">[</span><span class="ot">(X-\mu)^2</span><span class="co">]</span>+(\mu-c)^2</span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>となります。交差項 $2(\mu-c)E<span class="co">[</span><span class="ot">X-\mu</span><span class="co">]</span>$ は零です。この式から、二乗誤差を最小にする定数による予測は $\mu$ だと分かります。</span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="fu">## Jensenの不等式</span></span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a>微分可能な凸関数 $g$ について @sec-math-univariate-opt の接線不等式から $g(X)\ge g(\mu)+g'(\mu)(X-\mu)$ です。期待値を取ると、期待値が有限である場合</span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">g(X)</span><span class="co">]</span>\ge g(E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>).</span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>凹関数では不等号が反転します。例えば $P(X=1)=P(X=9)=1/2$ なら $E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>=5$、$E<span class="co">[</span><span class="ot">\sqrt X</span><span class="co">]</span>=2&lt;\sqrt5=\sqrt{E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>}$ です。</span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="fu">## 切断と打切り</span></span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a>$P(X\in A)&gt;0$ のとき集合 $A$ に切断した分布の密度は $f(x)\mathbf1<span class="sc">\{</span>x\in A<span class="sc">\}</span>/P(X\in A)$ です。一方 $Y=\min(X,c)$ という上側打切りは $X&gt;c$ の確率を $c$ に集約します。切断は条件付き分布、打切りは変数変換です。</span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a><span class="fu">## 積率母関数と特性関数</span></span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a>積率母関数 $M_X(t)=E<span class="co">[</span><span class="ot">e^{tX}</span><span class="co">]</span>$ が零の近傍で有限なら、その $r$ 階導関数の零における値が $E<span class="co">[</span><span class="ot">X^r</span><span class="co">]</span>$ になります。累積母関数は $K_X(t)=\log M_X(t)$ で、$K'_X(0)=\mu$、$K''_X(0)=E<span class="co">[</span><span class="ot">X^2</span><span class="co">]</span>-\mu^2$ です。特性関数 $\varphi_X(t)=E<span class="co">[</span><span class="ot">e^{\mathrm i tX}</span><span class="co">]</span>$ は $|e^{\mathrm i tX}|=1$ のため常に存在します。標本平均の分布の収束を考える際に用います（@sec-stat-asymptotic）。</span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a><span class="fu">### 積率母関数の微分と存在条件</span></span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a>$M_X(t)=E<span class="co">[</span><span class="ot">e^{tX}</span><span class="co">]</span>$ が零を含む開区間で有限であれば、零の十分小さな近傍で積分と微分を交換でき、</span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a>M'_X(t)=E<span class="co">[</span><span class="ot">Xe^{tX}</span><span class="co">]</span>,\qquad M''_X(t)=E<span class="co">[</span><span class="ot">X^2e^{tX}</span><span class="co">]</span></span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a>を得ます。従って $M'_X(0)=EX$、$M''_X(0)=E[X^2]$ です。例えば $X$ が確率 $p$ で1、それ以外で0なら $M_X(t)=1-p+pe^t$、一階・二階導関数はともに $pe^t$ で、平均・二次モーメントはともに $p$ です。独立な $X,Y$ について $M_{X+Y}(t)=M_X(t)M_Y(t)$ となるのは $e^{t(X+Y)}=e^{tX}e^{tY}$ と独立性を用いたためです。</span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a>積率母関数はすべての分布に存在するわけではありません。特性関数では複素指数の絶対値が1なので常に期待値が定義できます。この違いが有限の二次モーメントだけを仮定する中心極限定理の証明に関係します。</span></code></pre></div><button title="コピー" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
